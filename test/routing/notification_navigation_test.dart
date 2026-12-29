@@ -60,4 +60,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('home'), findsOneWidget);
   });
+
+  testWidgets('a tap that starts the app keeps the dashboard underneath', (tester) async {
+    final router = GoRouter(
+      initialLocation: AppRoute.dashboard.path,
+      routes: [
+        GoRoute(
+          path: AppRoute.dashboard.path,
+          builder: (_, _) => const Text('home'),
+        ),
+        GoRoute(
+          path: AppRoute.smartRecordingReview.path,
+          builder: (_, _) => const Text('review'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    // Before the router has resolved its initial location, as on a cold start.
+    openNotificationPayload(router, AppRoute.smartRecordingReview.path);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    expect(find.text('review'), findsOneWidget);
+
+    expect(router.canPop(), isTrue);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
+  });
 }

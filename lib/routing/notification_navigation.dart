@@ -32,11 +32,22 @@ void openNotificationPayload(GoRouter router, String? payload) {
   final location = locationForNotificationPayload(payload);
   if (location == null) return;
 
-  // Avoid stacking the same screen when several notifications are tapped.
-  final current = router.routerDelegate.currentConfiguration;
-  if (current.isNotEmpty &&
-      current.last.matchedLocation == Uri.parse(location).path) {
+  final delegate = router.routerDelegate;
+  final current = delegate.currentConfiguration;
+  if (current.isEmpty) {
+    // On a cold start the initial location is not resolved yet. Pushing now
+    // would leave no screen underneath to go back to, so wait for it.
+    void openWhenReady() {
+      if (delegate.currentConfiguration.isEmpty) return;
+      delegate.removeListener(openWhenReady);
+      openNotificationPayload(router, payload);
+    }
+
+    delegate.addListener(openWhenReady);
     return;
   }
+
+  // Avoid stacking the same screen when several notifications are tapped.
+  if (current.last.matchedLocation == Uri.parse(location).path) return;
   router.push(location);
 }

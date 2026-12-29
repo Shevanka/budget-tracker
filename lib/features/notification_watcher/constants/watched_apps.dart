@@ -44,6 +44,7 @@ abstract final class WatchedApps {
     name: 'Bank Mandiri (Livin)',
     type: InstitutionType.bank,
     packageNames: [
+      'id.bmri.livin',
       'id.co.bankmandiri.livin',
       'com.bankmandiri.livin',
     ],
@@ -55,6 +56,7 @@ abstract final class WatchedApps {
     type: InstitutionType.bank,
     packageNames: [
       'id.co.bni.mobilebanking',
+      'id.bni.wondr',
       'id.co.bni.wondr',
     ],
   );

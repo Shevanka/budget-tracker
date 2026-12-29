@@ -41,6 +41,11 @@ void main() {
       expect(WatchedApps.isWatchedPackage('com.seabank.id'), isTrue);
     });
 
+    test('registers the package names Livin and wondr are published under', () {
+      expect(WatchedApps.mandiri.matches('id.bmri.livin'), isTrue);
+      expect(WatchedApps.bni.matches('id.bni.wondr'), isTrue);
+    });
+
     test('isWatchedPackage correctly identifies supported e-wallets', () {
       expect(WatchedApps.isWatchedPackage('com.shopee.id'), isTrue);
       expect(WatchedApps.isWatchedPackage('com.shopeepay.id'), isTrue);
