@@ -436,5 +436,45 @@ void main() {
         expect(parserInstance, isA<NotificationParser>());
       });
     });
+
+    group('payments that name the bill without "di" or "ke"', () {
+      const livin = 'id.bmri.livin';
+
+      test('reads amount, name and category', () {
+        final result = parser.parseNotification(
+          'Pembayaran PLN Prabayar Rp 205.000 berhasil.',
+          livin,
+        );
+
+        expect(result, isNotNull);
+        expect(result!.amount, 205000);
+        expect(result.merchant, 'PLN Prabayar');
+        expect(result.source, 'Mandiri');
+        expect(result.suggestedCategoryName, 'Bills');
+      });
+
+      test('reads a purchase with "sebesar" and "telah berhasil"', () {
+        final result = parser.parseNotification(
+          'Pembelian Pulsa Telkomsel sebesar Rp50.000 telah berhasil',
+          livin,
+        );
+
+        expect(result?.amount, 50000);
+        expect(result?.merchant, 'Pulsa Telkomsel');
+      });
+
+      for (final body in [
+        'Pembayaran PLN Prabayar Rp 205.000 gagal.',
+        'Pembayaran PLN Prabayar Rp 205.000 belum berhasil.',
+        'Bayar tagihan PLN dan dapatkan cashback Rp 20.000',
+        'Pembelian pulsa, cashback Rp 5.000 berhasil masuk',
+        'Refund pembayaran Tokopedia Rp 50.000 berhasil',
+        'Pembayaran sebesar Rp 50.000 berhasil',
+      ]) {
+        test('ignores "$body"', () {
+          expect(parser.parseNotification(body, livin), isNull);
+        });
+      }
+    });
   });
 }

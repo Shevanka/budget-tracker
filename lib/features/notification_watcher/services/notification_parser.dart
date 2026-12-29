@@ -296,6 +296,18 @@ class NotificationParser {
       merchantGroupIndex: 1,
       amountGroupIndex: 2,
     ),
+    // Bill or purchase named without "di"/"ke". The success word is required so
+    // offers and failed payments are not read as spending.
+    NotificationParserRule(
+      source: 'Bank / E-Wallet',
+      packageNames: const [],
+      regex: RegExp(
+        r'(?<!\b(?:refund|pengembalian|pembatalan)\s)\b(?:pembayaran|pembelian|bayar|beli)\s+(?!(?:sebesar|senilai|berhasil|sukses|rp|idr)\b)((?:(?!\b(?:promo|diskon|cashback|voucher)\b)[^!])+?)\s+(?:(?:sebesar|senilai)\s+)?(?:rp\.?|idr)\s*([\d.,]+)\s+(?:telah\s+|sudah\s+)?(?:berhasil|sukses)\b',
+        caseSensitive: false,
+      ),
+      merchantGroupIndex: 1,
+      amountGroupIndex: 2,
+    ),
   ];
 
   /// Parses a notification body with an optional package name, title, and timestamp.
@@ -332,7 +344,14 @@ class NotificationParser {
     }
 
     // 3. Fallback generic rules.
-    final institutionSource = WatchedApps.findByPackage(appPackage)?.name;
+    // Use the same short source name as the app's own rules, e.g. "Mandiri".
+    final institutionSource = appPackage == null
+        ? null
+        : rules
+                .where((r) => r.matchesPackage(appPackage))
+                .firstOrNull
+                ?.source ??
+            WatchedApps.findByPackage(appPackage)?.name;
     for (final rule in fallbackRules) {
       final customRule = institutionSource != null
           ? NotificationParserRule(
