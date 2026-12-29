@@ -1,62 +1,81 @@
 import 'package:flutter/material.dart';
 
-/// Standard Material 3 loading indicator with optional status message and height constraints.
+/// Says what is loading above grey rows that hold the place of the content.
 class AppLoadingState extends StatelessWidget {
-  /// Optional message displayed below the progress indicator (e.g. 'Loading transactions...').
-  final String? message;
-
-  /// Optional fixed height (useful for sections inside a scrollable screen).
-  final double? height;
-
-  /// Size of the circular progress indicator.
-  final double indicatorSize;
-
   const AppLoadingState({
     super.key,
-    this.message,
-    this.height,
-    this.indicatorSize = 36.0,
+    this.message = 'Memuat data',
+    this.rows = 3,
+    this.padding = const EdgeInsets.all(20),
   });
+
+  /// What is being loaded, e.g. "Memuat transaksi November".
+  final String message;
+
+  /// Number of placeholder rows.
+  final int rows;
+
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final color = theme.colorScheme.surfaceContainerLow;
 
-    final widgetContent = Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: indicatorSize,
-            height: indicatorSize,
-            child: CircularProgressIndicator(
-              strokeWidth: 3,
-              semanticsLabel: message ?? 'Memuat data',
-            ),
+    Widget bar(double width, double height) => Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(6),
           ),
-          if (message != null) ...[
-            const SizedBox(height: 14),
+        );
+
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: padding,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Text(
-              message!,
+              message,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+                color: theme.colorScheme.onSurfaceVariant,
               ),
-              textAlign: TextAlign.center,
             ),
+            for (var i = 0; i < rows; i++)
+              Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: color,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          bar(120, 14),
+                          const SizedBox(height: 8),
+                          bar(80, 12),
+                        ],
+                      ),
+                    ),
+                    bar(72, 14),
+                  ],
+                ),
+              ),
           ],
-        ],
+        ),
       ),
     );
-
-    if (height != null) {
-      return SizedBox(
-        height: height,
-        child: widgetContent,
-      );
-    }
-
-    return widgetContent;
   }
 }

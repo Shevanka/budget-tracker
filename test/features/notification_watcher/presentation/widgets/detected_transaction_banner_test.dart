@@ -77,43 +77,47 @@ void main() {
       await tester.pumpWidget(buildTestWidget(drafts: []));
       await tester.pumpAndSettle();
 
-      expect(find.text('Transaksi Baru Terdeteksi'), findsNothing);
+      expect(find.textContaining('menunggu ditinjau'), findsNothing);
       expect(find.byType(DetectedTransactionBanner), findsOneWidget);
-      expect(find.byType(Card), findsNothing);
     });
 
-    testWidgets('renders single detected transaction details and review button', (tester) async {
+    testWidgets('renders single detected transaction details', (tester) async {
       final draft = createDraft();
 
       await tester.pumpWidget(buildTestWidget(drafts: [draft]));
       await tester.pumpAndSettle();
 
-      expect(find.text('Transaksi Baru Terdeteksi'), findsOneWidget);
-      expect(find.textContaining('Rp 45.000 di INDOMARET (BCA)'), findsOneWidget);
-      expect(find.text('Review'), findsOneWidget);
+      expect(find.text('1 transaksi menunggu ditinjau'), findsOneWidget);
+      expect(find.text('INDOMARET Rp 45.000, dari BCA'), findsOneWidget);
     });
 
     testWidgets('renders multiple detected transactions summary count', (tester) async {
       final draft1 = createDraft(id: 'd1', merchant: 'INDOMARET');
-      final draft2 = createDraft(id: 'd2', merchant: 'ALFAMART');
+      final draft2 = createDraft(id: 'd2', merchant: 'ALFAMART', source: 'GoPay');
 
       await tester.pumpWidget(buildTestWidget(drafts: [draft1, draft2]));
       await tester.pumpAndSettle();
 
-      expect(find.text('2 Transaksi Baru Terdeteksi'), findsOneWidget);
-      expect(find.textContaining('Ketuk untuk meninjau dan mengonfirmasi'), findsOneWidget);
+      expect(find.text('2 transaksi menunggu ditinjau'), findsOneWidget);
+      expect(find.text('Dari notifikasi BCA dan GoPay'), findsOneWidget);
     });
 
-    testWidgets('tapping Review button navigates to Smart Recording Review Screen', (tester) async {
+    testWidgets('tapping it navigates to Smart Recording Review Screen', (tester) async {
       final draft = createDraft();
 
       await tester.pumpWidget(buildTestWidget(drafts: [draft]));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Review'));
+      await tester.tap(find.text('1 transaksi menunggu ditinjau'));
       await tester.pumpAndSettle();
 
       expect(find.text('Review Screen Page'), findsOneWidget);
+    });
+
+    test('joinNames shortens a long list', () {
+      expect(joinNames(['BCA']), 'BCA');
+      expect(joinNames(['BCA', 'OVO', 'DANA']), 'BCA, OVO, dan DANA');
+      expect(joinNames(['BCA', 'OVO', 'DANA', 'BRI']), 'BCA, OVO, dan 2 lainnya');
     });
   });
 }

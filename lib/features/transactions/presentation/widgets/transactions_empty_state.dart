@@ -1,60 +1,40 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/year_month_utils.dart';
+import '../../../../core/widgets/widgets.dart';
 import '../../../../routing/app_routes.dart';
+import '../../../notification_watcher/providers/notification_watcher_provider.dart';
 
-/// Empty state widget shown when there are no transactions in the database.
-class TransactionsEmptyState extends StatelessWidget {
-  const TransactionsEmptyState({super.key});
+/// Shown when [yearMonth] has no transactions.
+class TransactionsEmptyState extends ConsumerWidget {
+  const TransactionsEmptyState({super.key, required this.yearMonth});
+
+  final String yearMonth;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (year, _) = YearMonthUtils.parse(yearMonth);
+    final month = YearMonthUtils.formatDisplay(
+      yearMonth,
+      pattern: year == DateTime.now().year ? 'MMMM' : 'MMMM yyyy',
+    );
+    // Only offered while access is known to be missing.
+    final canTurnOnWatcher =
+        ref.watch(notificationAccessPermissionProvider).valueOrNull == false;
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.receipt_long_outlined,
-                size: 40,
-                color: colorScheme.outline,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'No transactions yet',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Tap + to record your first income or expense.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: () => context.push(AppRoute.addTransaction.path),
-              icon: const Icon(Icons.add),
-              label: const Text('Add Transaction'),
-            ),
-          ],
-        ),
-      ),
+    return AppEmptyState(
+      icon: Icons.receipt_long_outlined,
+      title: 'Belum ada transaksi di $month',
+      message: canTurnOnWatcher
+          ? 'Catat sendiri, atau biarkan aplikasi membacanya dari notifikasi '
+              'bank dan e-wallet.'
+          : 'Transaksi yang Anda catat akan muncul di sini.',
+      actionLabel: 'Catat transaksi',
+      onAction: () => context.push(AppRoute.addTransaction.path),
+      secondaryActionLabel: canTurnOnWatcher ? 'Nyalakan catat otomatis' : null,
+      onSecondaryAction: () => context.push(AppRoute.notificationAccess.path),
     );
   }
 }

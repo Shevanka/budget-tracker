@@ -34,15 +34,14 @@ void main() {
   }
 
   group('MonthSelectorHeader Widget Tests', () {
-    testWidgets('renders month title, calendar icon, and chevrons',
+    testWidgets('renders month title and chevrons',
         (tester) async {
       await tester.pumpWidget(buildTestHeader(selectedYearMonth: '2026-10'));
       await tester.pumpAndSettle();
 
       expect(find.text(YearMonthUtils.formatDisplay('2026-10')), findsOneWidget);
-      expect(find.byIcon(Icons.calendar_month_outlined), findsOneWidget);
-      expect(find.byTooltip('Previous month'), findsOneWidget);
-      expect(find.byTooltip('Next month'), findsOneWidget);
+      expect(find.byTooltip('Bulan sebelumnya'), findsOneWidget);
+      expect(find.byTooltip('Bulan berikutnya'), findsOneWidget);
     });
 
     testWidgets('triggers onPrevious and onNext callbacks on chevron taps',
@@ -59,15 +58,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Previous month'));
+      await tester.tap(find.byTooltip('Bulan sebelumnya'));
       expect(prevCalled, isTrue);
 
-      await tester.tap(find.byTooltip('Next month'));
+      await tester.tap(find.byTooltip('Bulan berikutnya'));
       expect(nextCalled, isTrue);
     });
 
     testWidgets(
-        'renders "This Month" chip for past month and triggers onResetCurrent on tap',
+        'renders reset link for past month and triggers onResetCurrent on tap',
         (tester) async {
       var resetCalled = false;
 
@@ -79,14 +78,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final thisMonthChip = find.text('This Month');
+      final thisMonthChip = find.text('Kembali ke bulan ini');
       expect(thisMonthChip, findsOneWidget);
 
       await tester.tap(thisMonthChip);
       expect(resetCalled, isTrue);
     });
 
-    testWidgets('does not render "This Month" chip when selected month is current month',
+    testWidgets('does not render reset link when selected month is current month',
         (tester) async {
       await tester.pumpWidget(
         buildTestHeader(
@@ -96,10 +95,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('This Month'), findsNothing);
+      expect(find.text('Kembali ke bulan ini'), findsNothing);
     });
 
-    testWidgets('does not render "This Month" chip when onResetCurrent is null',
+    testWidgets('does not render reset link when onResetCurrent is null',
         (tester) async {
       await tester.pumpWidget(
         buildTestHeader(
@@ -109,7 +108,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('This Month'), findsNothing);
+      expect(find.text('Kembali ke bulan ini'), findsNothing);
     });
 
     testWidgets(
@@ -126,7 +125,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Dropdown arrow should be present
-      expect(find.byIcon(Icons.arrow_drop_down_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.keyboard_arrow_down), findsOneWidget);
 
       // Tap header to open dialog
       await tester.tap(find.text(YearMonthUtils.formatDisplay('2026-10')));
@@ -134,8 +133,8 @@ void main() {
 
       expect(find.byType(MonthPickerDialog), findsOneWidget);
 
-      // Pick 'Dec'
-      await tester.tap(find.text('Dec'));
+      // Pick 'Des'
+      await tester.tap(find.text('Des'));
       await tester.pumpAndSettle();
 
       expect(find.byType(MonthPickerDialog), findsNothing);
@@ -152,7 +151,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.arrow_drop_down_rounded), findsNothing);
+      expect(find.byIcon(Icons.keyboard_arrow_down), findsNothing);
     });
   });
 }

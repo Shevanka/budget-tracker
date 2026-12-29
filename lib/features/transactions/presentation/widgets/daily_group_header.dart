@@ -1,67 +1,44 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../domain/models/daily_transaction_group.dart';
 
-/// Header widget displaying the date and summary totals (expense / income) for a single day.
+/// Date of a day of transactions, with the day's net amount at the right.
 class DailyGroupHeader extends StatelessWidget {
-  const DailyGroupHeader({
-    super.key,
-    required this.group,
-  });
+  const DailyGroupHeader({super.key, required this.group});
 
   final DailyTransactionGroup group;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final dateLabel = group.getDateHeaderLabel();
-    final expensePart = group.totalExpense > 0 ? ', pengeluaran ${CurrencyFormatter.format(group.totalExpense)}' : '';
-    final incomePart = group.totalIncome > 0 ? ', pemasukan ${CurrencyFormatter.format(group.totalIncome)}' : '';
+    final color = theme.colorScheme.onSurfaceVariant;
+    final label = group.getDateHeaderLabel();
+    final net = group.netAmount;
+    final expense = group.totalExpense > 0
+        ? ', keluar ${group.totalExpense.toIdr()}'
+        : '';
+    final income =
+        group.totalIncome > 0 ? ', masuk ${group.totalIncome.toIdr()}' : '';
 
     return Semantics(
       header: true,
-      container: true,
-      label: '$dateLabel$expensePart$incomePart',
+      label: '$label$expense$income',
+      excludeSemantics: true,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        padding: const EdgeInsets.only(top: 20, bottom: 4),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              dateLabel,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colorScheme.onSurfaceVariant,
+            Expanded(
+              child: Text(
+                label,
+                style: theme.textTheme.labelMedium?.copyWith(color: color),
               ),
             ),
-            Row(
-              children: [
-                if (group.totalExpense > 0)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: Text(
-                      '-${CurrencyFormatter.format(group.totalExpense)}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppColors.expense,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                if (group.totalIncome > 0)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: Text(
-                      '+${CurrencyFormatter.format(group.totalIncome)}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppColors.income,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-              ],
+            const SizedBox(width: 12),
+            Text(
+              net > 0 ? '+${net.toIdr()}' : net.toIdr(),
+              style: theme.textTheme.bodySmall?.copyWith(color: color),
             ),
           ],
         ),

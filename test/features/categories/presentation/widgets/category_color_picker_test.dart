@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('CategoryColorPicker', () {
-    testWidgets('renders all default palette colors with selection checkmark', (tester) async {
+    testWidgets('renders all default palette colors and marks the selected one', (tester) async {
       int selected = CategoryColorPicker.defaultColors.first;
 
       await tester.pumpWidget(
@@ -18,9 +18,19 @@ void main() {
         ),
       );
 
-      expect(find.text('Color'), findsOneWidget);
-      expect(find.text('Red'), findsOneWidget); // First color is Red (0xFFE53935)
-      expect(find.byIcon(Icons.check), findsOneWidget);
+      expect(find.text('Warna'), findsOneWidget);
+      expect(
+        find.byType(InkWell),
+        findsNWidgets(CategoryColorPicker.defaultColors.length),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Merah')),
+        isSemantics(label: 'Merah', isButton: true, isSelected: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Biru')),
+        isSemantics(label: 'Biru', isButton: true, isSelected: false),
+      );
     });
 
     testWidgets('calls onColorSelected when a color circle is tapped', (tester) async {
@@ -39,7 +49,7 @@ void main() {
       );
 
       // Find the blue color circle tooltip / semantics
-      final blueCircle = find.byTooltip('Blue');
+      final blueCircle = find.byTooltip('Biru');
       expect(blueCircle, findsOneWidget);
 
       await tester.tap(blueCircle);
@@ -63,7 +73,7 @@ void main() {
         ),
       );
 
-      expect(find.byType(GestureDetector), findsNWidgets(2));
+      expect(find.byType(InkWell), findsNWidgets(2));
     });
   });
 }

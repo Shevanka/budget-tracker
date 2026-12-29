@@ -2,161 +2,125 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/year_month_utils.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../routing/app_routes.dart';
-import '../../../budget/presentation/widgets/category_budget_progress_tile.dart';
-import '../../../budget/presentation/widgets/monthly_budget_card.dart';
+import '../../../budget/presentation/widgets/widgets.dart';
 import '../../../budget/providers/budget_provider.dart';
 
-/// A section widget on the dashboard presenting the monthly budget progress,
-/// overall consumption card, and top category budget tiles.
-class DashboardBudgetSection extends ConsumerWidget {
+/// What is left of the month's budget, or how to start one.
+class DashboardBudgetOverview extends ConsumerWidget {
   final String selectedYearMonth;
 
-  const DashboardBudgetSection({
-    super.key,
-    required this.selectedYearMonth,
-  });
+  const DashboardBudgetOverview({super.key, required this.selectedYearMonth});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final budgetStatusAsync =
-        ref.watch(monthlyBudgetStatusProvider(selectedYearMonth));
-    final prevBudgetAsync =
-        ref.watch(previousAvailableBudgetProvider(selectedYearMonth));
+    final previous = ref
+        .watch(previousAvailableBudgetProvider(selectedYearMonth))
+        .valueOrNull;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Section Header Row
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.pie_chart_outline_rounded,
-                  size: 20,
-                  color: colorScheme.primary,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Budget Progress',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-            TextButton.icon(
-              onPressed: () => context.push(AppRoute.budgetSetup.path),
-              icon: const Icon(Icons.tune, size: 16),
-              label: const Text('Manage'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-
-        budgetStatusAsync.when(
+    return ref.watch(monthlyBudgetStatusProvider(selectedYearMonth)).when(
           loading: () => const AppLoadingState(
-            height: 160,
-            message: 'Loading budget progress...',
+            message: 'Memuat budget',
+            rows: 2,
+            padding: EdgeInsets.symmetric(vertical: 8),
           ),
-          error: (error, _) => AppErrorState(
-            isCard: true,
-            title: 'Failed to load budget status',
-            message: error.toString(),
-            onRetry: () => ref.invalidate(
-              monthlyBudgetStatusProvider(selectedYearMonth),
-            ),
+          error: (_, _) => AppErrorState(
+            title: 'Budget gagal dimuat',
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            onRetry: () =>
+                ref.invalidate(monthlyBudgetStatusProvider(selectedYearMonth)),
           ),
           data: (status) {
-            final prevBudget = prevBudgetAsync.asData?.value;
-            final previousMonthDisplay = prevBudget != null
-                ? YearMonthUtils.formatDisplay(prevBudget.yearMonth)
-                : null;
+            if (status.hasBudget) return BudgetOverview(status: status);
 
-            // Take top 3 categories that have a limit or have expenses
-            final topCategories = status.categoryStatuses
-                .where((c) => c.hasLimit || c.spent > 0)
-                .take(3)
-                .toList();
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Overall Monthly Budget Card
-                MonthlyBudgetCard(
-                  status: status,
-                  onSetupBudget: () => context.push(AppRoute.budgetSetup.path),
-                  onManageBudget: () => context.push(AppRoute.budgetSetup.path),
-                  onCopyPreviousBudget: prevBudget != null
-                      ? () async {
-                          final success = await ref
-                              .read(budgetControllerProvider.notifier)
-                              .copyBudget(
-                                fromYearMonth: prevBudget.yearMonth,
-                                toYearMonth: selectedYearMonth,
-                              );
-                          if (context.mounted && success) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Copied budget from ${YearMonthUtils.formatDisplay(prevBudget.yearMonth)}',
-                                ),
-                              ),
-                            );
-                          }
-                        }
-                      : null,
-                  previousMonthDisplay: previousMonthDisplay,
-                ),
-
-                // Top Category Progress Tiles (when budget exists and categories are present)
-                if (status.hasBudget && topCategories.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Category Budgets',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      if (status.categoryStatuses.length > 3)
-                        TextButton(
-                          onPressed: () =>
-                              context.push(AppRoute.budgetSetup.path),
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                          child: const Text('View All'),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ...topCategories.map(
-                    (catStatus) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: CategoryBudgetProgressTile(
-                        status: catStatus,
-                        compact: true,
-                        onTap: () => context.push(AppRoute.budgetSetup.path),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
+            return BudgetStart(
+              yearMonth: selectedYearMonth,
+              onSetUp: () => openBudgetSetup(context, selectedYearMonth),
+              onAddTransaction: () =>
+                  context.push(AppRoute.addTransaction.path),
+              previousYearMonth: previous?.yearMonth,
+              onCopyPrevious: previous == null
+                  ? null
+                  : () => _copyBudget(context, ref, previous.yearMonth),
             );
           },
+        );
+  }
+
+  Future<void> _copyBudget(
+    BuildContext context,
+    WidgetRef ref,
+    String from,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final copied = await ref
+        .read(budgetControllerProvider.notifier)
+        .copyBudget(fromYearMonth: from, toYearMonth: selectedYearMonth);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          copied
+              ? 'Budget ${YearMonthUtils.formatDisplay(from)} disalin'
+              : 'Budget gagal disalin. Coba lagi.',
         ),
-      ],
+      ),
     );
   }
 }
+
+/// The three categories closest to their limit.
+class DashboardCategoryBudgets extends ConsumerWidget {
+  final String selectedYearMonth;
+
+  const DashboardCategoryBudgets({super.key, required this.selectedYearMonth});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status =
+        ref.watch(monthlyBudgetStatusProvider(selectedYearMonth)).valueOrNull;
+    if (status == null || !status.hasBudget) return const SizedBox.shrink();
+
+    final theme = Theme.of(context);
+    final categories = status.categoryStatuses
+        .where((c) => c.hasLimit || c.spent > 0)
+        .take(3)
+        .toList();
+    void openSetup() => openBudgetSetup(context, selectedYearMonth);
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeader(
+            title: 'Budget kategori',
+            actionLabel: 'Atur',
+            onAction: openSetup,
+          ),
+          if (categories.isEmpty)
+            Text('Belum ada batas per kategori.', style: muted),
+          for (final category in categories)
+            CategoryBudgetRow(status: category, onTap: openSetup),
+          if (status.unbudgetedSpent > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                '${status.unbudgetedSpent.toIdr()} keluar di kategori tanpa batas.',
+                style: muted?.copyWith(fontSize: 13),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Opens the budget form for [yearMonth].
+void openBudgetSetup(BuildContext context, String yearMonth) =>
+    context.push('${AppRoute.budgetSetup.path}?yearMonth=$yearMonth');

@@ -200,13 +200,13 @@ void main() {
       expect(status.didNotify, isTrue);
       expect(status.todayExpenseCount, 2);
       expect(status.todayExpenseSum, 50000);
-      expect(status.message, contains('2 expense(s) already logged'));
+      expect(status.message, 'Contoh pengingat dikirim');
 
       verify(
         () => mockNotificationService.showReminder(
           id: SmartReminderService.reminderNotificationId,
           title: SmartReminderService.defaultTitle,
-          body: any(named: 'body', that: contains('2 expenses today')),
+          body: any(named: 'body', that: contains('2 pengeluaran')),
           payload: AppRoute.addTransaction.path,
         ),
       ).called(1);

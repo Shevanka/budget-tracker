@@ -167,7 +167,7 @@ void main() {
       expect(alert.scope, BudgetAlertScope.category);
       expect(alert.threshold, BudgetAlertThreshold.warning80);
       expect(alert.percentage, 85);
-      expect(alert.title, 'Peringatan Anggaran: Makanan');
+      expect(alert.title, 'Peringatan Budget: Makanan');
       expect(alert.body, contains('85%'));
       expect(alert.body, contains(CurrencyFormatter.format(850000)));
       expect(alert.body, contains(CurrencyFormatter.format(1000000)));
@@ -240,8 +240,8 @@ void main() {
       expect(alert.scope, BudgetAlertScope.category);
       expect(alert.threshold, BudgetAlertThreshold.exceeded100);
       expect(alert.percentage, 105);
-      expect(alert.title, 'Anggaran Terlampaui: Makanan');
-      expect(alert.body, contains('melebihi batas anggaran'));
+      expect(alert.title, 'Budget Terlampaui: Makanan');
+      expect(alert.body, contains('melebihi batas budget'));
       expect(alert.body, contains(CurrencyFormatter.format(1050000)));
 
       verify(() => mockNotificationService.showBudgetExceeded(
@@ -303,7 +303,7 @@ void main() {
       expect(alert.scope, BudgetAlertScope.monthly);
       expect(alert.threshold, BudgetAlertThreshold.warning80);
       expect(alert.percentage, 83);
-      expect(alert.title, 'Peringatan Anggaran Bulanan');
+      expect(alert.title, 'Peringatan Budget Bulanan');
       expect(alert.body, contains('83%'));
 
       verify(() => mockNotificationService.showBudgetWarning(
@@ -350,8 +350,8 @@ void main() {
       expect(alert.scope, BudgetAlertScope.monthly);
       expect(alert.threshold, BudgetAlertThreshold.exceeded100);
       expect(alert.percentage, 105);
-      expect(alert.title, 'Anggaran Bulanan Terlampaui!');
-      expect(alert.body, contains('melebihi batas anggaran'));
+      expect(alert.title, 'Budget Bulanan Terlampaui!');
+      expect(alert.body, contains('melebihi batas budget'));
 
       verify(() => mockNotificationService.showBudgetExceeded(
             id: alert.notificationId,
@@ -990,7 +990,7 @@ void main() {
       expect(alert.scope, BudgetAlertScope.monthly);
       expect(alert.threshold, BudgetAlertThreshold.warning80);
       expect(alert.percentage, 85);
-      expect(alert.title, 'Peringatan Anggaran Bulanan');
+      expect(alert.title, 'Peringatan Budget Bulanan');
     });
   });
 

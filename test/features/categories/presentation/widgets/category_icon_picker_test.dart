@@ -11,74 +11,82 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: CategoryIconPicker(
-              selectedIcon: selected,
-              selectedColor: 0xFF43A047,
-              onIconSelected: (val) => selected = val,
+            body: SingleChildScrollView(
+              child: CategoryIconPicker(
+                selectedIcon: selected,
+                selectedColor: 0xFF43A047,
+                onIconSelected: (val) => selected = val,
+              ),
             ),
           ),
         ),
       );
 
-      expect(find.text('Icon'), findsOneWidget);
+      expect(find.text('Ikon'), findsOneWidget);
       expect(find.byType(TextField), findsOneWidget);
-      expect(find.text('All'), findsOneWidget);
-      expect(find.text('Food'), findsOneWidget);
-      expect(find.text('Transport'), findsOneWidget);
-      expect(find.text('Finance'), findsOneWidget);
-      expect(find.byIcon(Icons.restaurant), findsOneWidget);
+      expect(find.text('Semua'), findsOneWidget);
+      expect(find.text('Makanan'), findsOneWidget);
+      expect(find.text('Transportasi'), findsOneWidget);
+      expect(find.text('Keuangan'), findsOneWidget);
+      expect(find.byIcon(Icons.restaurant_outlined), findsOneWidget);
     });
 
-    testWidgets('defaults to Finance group when categoryType is income', (tester) async {
+    testWidgets('defaults to the finance group when categoryType is income', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: CategoryIconPicker(
-              selectedIcon: Icons.payments,
-              selectedColor: 0xFF2E7D32,
-              categoryType: TransactionType.income,
-              onIconSelected: (_) {},
+            body: SingleChildScrollView(
+              child: CategoryIconPicker(
+                selectedIcon: Icons.payments,
+                selectedColor: 0xFF2E7D32,
+                categoryType: TransactionType.income,
+                onIconSelected: (_) {},
+              ),
             ),
           ),
         ),
       );
 
       final financeChip = tester.widget<ChoiceChip>(
-        find.widgetWithText(ChoiceChip, 'Finance'),
+        find.widgetWithText(ChoiceChip, 'Keuangan'),
       );
       expect(financeChip.selected, isTrue);
-      expect(find.byIcon(Icons.payments), findsOneWidget);
+      expect(find.byIcon(Icons.payments_outlined), findsOneWidget);
     });
 
     testWidgets('filters icons by group chip selection', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: CategoryIconPicker(
-              selectedIcon: Icons.restaurant,
-              selectedColor: 0xFF43A047,
-              onIconSelected: (_) {},
+            body: SingleChildScrollView(
+              child: CategoryIconPicker(
+                selectedIcon: Icons.restaurant,
+                selectedColor: 0xFF43A047,
+                onIconSelected: (_) {},
+              ),
             ),
           ),
         ),
       );
 
-      // Tap Transport chip
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Transport'));
+      // Tap Transportasi chip
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Transportasi'));
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.directions_car), findsOneWidget);
-      expect(find.byIcon(Icons.restaurant), findsNothing);
+      expect(find.byIcon(Icons.directions_car_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.restaurant_outlined), findsNothing);
     });
 
     testWidgets('searches icons by text query and clears search', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: CategoryIconPicker(
-              selectedIcon: Icons.restaurant,
-              selectedColor: 0xFF43A047,
-              onIconSelected: (_) {},
+            body: SingleChildScrollView(
+              child: CategoryIconPicker(
+                selectedIcon: Icons.restaurant,
+                selectedColor: 0xFF43A047,
+                onIconSelected: (_) {},
+              ),
             ),
           ),
         ),
@@ -88,24 +96,26 @@ void main() {
       await tester.enterText(find.byType(TextField), 'pizza');
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.local_pizza), findsOneWidget);
-      expect(find.byIcon(Icons.directions_car), findsNothing);
+      expect(find.byIcon(Icons.local_pizza_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.directions_car_outlined), findsNothing);
 
       // Clear search
-      await tester.tap(find.byIcon(Icons.clear));
+      await tester.tap(find.byTooltip('Hapus pencarian'));
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.restaurant), findsOneWidget);
+      expect(find.byIcon(Icons.restaurant_outlined), findsOneWidget);
     });
 
     testWidgets('shows empty state when search query matches nothing', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: CategoryIconPicker(
-              selectedIcon: Icons.restaurant,
-              selectedColor: 0xFF43A047,
-              onIconSelected: (_) {},
+            body: SingleChildScrollView(
+              child: CategoryIconPicker(
+                selectedIcon: Icons.restaurant,
+                selectedColor: 0xFF43A047,
+                onIconSelected: (_) {},
+              ),
             ),
           ),
         ),
@@ -114,8 +124,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'xyznonexistent123');
       await tester.pumpAndSettle();
 
-      expect(find.text('No icons match "xyznonexistent123"'), findsOneWidget);
-      expect(find.byIcon(Icons.search_off), findsOneWidget);
+      expect(find.text('Tidak ada ikon untuk "xyznonexistent123". Coba kata lain.'), findsOneWidget);
     });
 
     testWidgets('calls onIconSelected when an icon is tapped', (tester) async {
@@ -124,16 +133,18 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: CategoryIconPicker(
-              selectedIcon: Icons.restaurant,
-              selectedColor: 0xFF43A047,
-              onIconSelected: (val) => selected = val,
+            body: SingleChildScrollView(
+              child: CategoryIconPicker(
+                selectedIcon: Icons.restaurant,
+                selectedColor: 0xFF43A047,
+                onIconSelected: (val) => selected = val,
+              ),
             ),
           ),
         ),
       );
 
-      await tester.tap(find.byIcon(Icons.fastfood));
+      await tester.tap(find.byIcon(Icons.fastfood_outlined));
       await tester.pumpAndSettle();
 
       expect(selected, Icons.fastfood);

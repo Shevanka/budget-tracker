@@ -3,8 +3,8 @@ import 'package:budget_tracker/core/utils/year_month_utils.dart';
 import 'package:budget_tracker/database/app_database.dart';
 import 'package:budget_tracker/database/converters/transaction_type.dart';
 import 'package:budget_tracker/features/budget/domain/models/budget_status.dart';
-import 'package:budget_tracker/features/budget/presentation/widgets/category_budget_progress_tile.dart';
-import 'package:budget_tracker/features/budget/presentation/widgets/monthly_budget_card.dart';
+import 'package:budget_tracker/features/budget/presentation/widgets/budget_overview.dart';
+import 'package:budget_tracker/features/budget/presentation/widgets/category_budget_row.dart';
 import 'package:budget_tracker/features/budget/providers/budget_provider.dart';
 import 'package:budget_tracker/features/dashboard/presentation/widgets/dashboard_budget_section.dart';
 import 'package:budget_tracker/routing/app_routes.dart';
@@ -98,14 +98,21 @@ void main() {
           path: '/',
           builder: (context, state) => Scaffold(
             body: SingleChildScrollView(
-              child: DashboardBudgetSection(selectedYearMonth: currentMonth),
+              child: Column(
+                children: [
+                  DashboardBudgetOverview(selectedYearMonth: currentMonth),
+                  DashboardCategoryBudgets(selectedYearMonth: currentMonth),
+                ],
+              ),
             ),
           ),
         ),
         GoRoute(
           path: AppRoute.budgetSetup.path,
-          builder: (context, state) => const Scaffold(
-            body: Text('Budget Setup Screen Target'),
+          builder: (context, state) => Scaffold(
+            body: Text(
+              'Budget Setup Target ${state.uri.queryParameters['yearMonth']}',
+            ),
           ),
         ),
       ],
@@ -133,8 +140,8 @@ void main() {
     );
   }
 
-  group('DashboardBudgetSection', () {
-    testWidgets('renders active monthly budget, overall progress bar, and category tiles',
+  group('Dashboard budget', () {
+    testWidgets('renders active monthly budget, and category rows',
         (tester) async {
       final status = MonthlyBudgetStatus.calculate(
         yearMonth: currentMonth,
@@ -160,25 +167,26 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Section Header
-      expect(find.text('Budget Progress'), findsOneWidget);
-      expect(find.text('Manage'), findsOneWidget);
-
-      // Monthly Budget Card
-      expect(find.byType(MonthlyBudgetCard), findsOneWidget);
+      expect(find.byType(BudgetOverview), findsOneWidget);
+      expect(find.text('Sisa budget'), findsOneWidget);
       expect(find.text('Rp 2.500.000'), findsOneWidget);
-      expect(find.text('of Rp 5.000.000'), findsOneWidget);
-      expect(find.text('50%'), findsOneWidget);
-      expect(find.text('Remaining: Rp 2.500.000'), findsOneWidget);
+      expect(
+        find.textContaining('Terpakai Rp 2.500.000 dari Rp 5.000.000'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Rp 500.000 keluar di kategori tanpa batas.'),
+        findsOneWidget,
+      );
 
-      // Category Budgets Header & Tiles
-      expect(find.text('Category Budgets'), findsOneWidget);
-      expect(find.byType(CategoryBudgetProgressTile), findsNWidgets(2));
+      expect(find.text('Budget kategori'), findsOneWidget);
+      expect(find.text('Atur'), findsOneWidget);
+      expect(find.byType(CategoryBudgetRow), findsNWidgets(2));
       expect(find.text('Food & Dining'), findsOneWidget);
       expect(find.text('Transportation'), findsOneWidget);
     });
 
-    testWidgets('displays View All button when more than 3 categories are configured',
+    testWidgets('shows at most 3 categories',
         (tester) async {
       final status = MonthlyBudgetStatus.calculate(
         yearMonth: currentMonth,
@@ -214,17 +222,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Only top 3 tiles are rendered on the dashboard
-      expect(find.byType(CategoryBudgetProgressTile), findsNWidgets(3));
-      expect(find.text('View All'), findsOneWidget);
-
-      // Tapping "View All" navigates to Budget Setup
-      await tester.tap(find.text('View All'));
-      await tester.pumpAndSettle();
-      expect(find.text('Budget Setup Screen Target'), findsOneWidget);
+      expect(find.byType(CategoryBudgetRow), findsNWidgets(3));
     });
 
-    testWidgets('renders empty state card when no budget is set for the month',
+    testWidgets('offers to set up a budget when none is set for the month',
         (tester) async {
       final status = MonthlyBudgetStatus.calculate(
         yearMonth: currentMonth,
@@ -239,15 +240,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Budget Progress'), findsOneWidget);
-      expect(find.textContaining('No Budget Set for'), findsOneWidget);
-      expect(find.text('Set Up Budget'), findsOneWidget);
-      expect(find.byType(CategoryBudgetProgressTile), findsNothing);
+      expect(find.text('Mulai dari budget bulan ini'), findsOneWidget);
+      expect(find.text('Catat transaksi dulu'), findsOneWidget);
+      expect(find.text('Budget kategori'), findsNothing);
+      expect(find.text('Atur budget'), findsOneWidget);
+      expect(find.byType(CategoryBudgetRow), findsNothing);
 
-      // Tapping "Set Up Budget" navigates to Budget Setup
-      await tester.tap(find.text('Set Up Budget'));
+      // Tapping "Atur budget" navigates to Budget Setup
+      await tester.tap(find.text('Atur budget'));
       await tester.pumpAndSettle();
-      expect(find.text('Budget Setup Screen Target'), findsOneWidget);
+      expect(find.text('Budget Setup Target $currentMonth'), findsOneWidget);
     });
 
     testWidgets('allows copying previous month budget when available',
@@ -278,7 +280,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final copyText = 'Copy ${YearMonthUtils.formatDisplay(prevMonth)}';
+      final copyText = 'Salin budget ${YearMonthUtils.formatDisplay(prevMonth)}';
       expect(find.text(copyText), findsOneWidget);
 
       await tester.tap(find.text(copyText));
@@ -287,10 +289,10 @@ void main() {
       expect(mockController.copyCalled, isTrue);
       expect(mockController.fromMonth, prevMonth);
       expect(mockController.toMonth, currentMonth);
-      expect(find.textContaining('Copied budget from'), findsOneWidget);
+      expect(find.text('Budget ${YearMonthUtils.formatDisplay(prevMonth)} disalin'), findsOneWidget);
     });
 
-    testWidgets('renders error card when budget status fails to load',
+    testWidgets('renders error when budget status fails to load',
         (tester) async {
       await tester.pumpWidget(
         createWidget(
@@ -302,11 +304,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Failed to load budget status'), findsOneWidget);
-      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Budget gagal dimuat'), findsOneWidget);
+      expect(find.text('Muat ulang'), findsOneWidget);
     });
 
-    testWidgets('tapping Manage button in section header navigates to budget setup',
+    testWidgets('tapping Atur navigates to budget setup',
         (tester) async {
       final status = MonthlyBudgetStatus.calculate(
         yearMonth: currentMonth,
@@ -321,12 +323,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Manage'));
+      await tester.tap(find.text('Atur'));
       await tester.pumpAndSettle();
-      expect(find.text('Budget Setup Screen Target'), findsOneWidget);
+      expect(find.text('Budget Setup Target $currentMonth'), findsOneWidget);
     });
 
-    testWidgets('tapping a category tile navigates to budget setup',
+    testWidgets('tapping a category row navigates to budget setup',
         (tester) async {
       final status = MonthlyBudgetStatus.calculate(
         yearMonth: currentMonth,
@@ -347,9 +349,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(CategoryBudgetProgressTile).first);
+      await tester.tap(find.byType(CategoryBudgetRow).first);
       await tester.pumpAndSettle();
-      expect(find.text('Budget Setup Screen Target'), findsOneWidget);
+      expect(find.text('Budget Setup Target $currentMonth'), findsOneWidget);
     });
   });
 }

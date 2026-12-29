@@ -6,9 +6,8 @@ import 'package:budget_tracker/database/app_database.dart';
 import 'package:budget_tracker/database/converters/transaction_type.dart';
 import 'package:budget_tracker/database/daos/transaction_dao.dart';
 import 'package:budget_tracker/features/dashboard/domain/models/financial_summary.dart';
-import 'package:budget_tracker/features/dashboard/presentation/widgets/balance_card.dart';
-import 'package:budget_tracker/features/dashboard/presentation/widgets/income_expense_summary_card.dart';
 import 'package:budget_tracker/features/dashboard/presentation/widgets/month_selector_header.dart';
+import 'package:budget_tracker/features/dashboard/presentation/widgets/month_summary_rows.dart';
 import 'package:budget_tracker/features/transactions/domain/models/daily_transaction_group.dart';
 import 'package:budget_tracker/features/transactions/presentation/widgets/daily_group_header.dart';
 import 'package:budget_tracker/features/transactions/presentation/widgets/transaction_list_tile.dart';
@@ -29,23 +28,23 @@ void main() {
       expect(contrastRatio, greaterThanOrEqualTo(4.5));
     });
 
-    testWidgets('AppLoadingState provides semanticsLabel for screen readers', (tester) async {
+    testWidgets('AppLoadingState announces what is loading', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
           home: const Scaffold(
-            body: AppLoadingState(message: 'Memuat data transaksi...'),
+            body: AppLoadingState(message: 'Memuat data transaksi'),
           ),
         ),
       );
 
-      final progressFinder = find.byType(CircularProgressIndicator);
-      expect(progressFinder, findsOneWidget);
-      final progressWidget = tester.widget<CircularProgressIndicator>(progressFinder);
-      expect(progressWidget.semanticsLabel, 'Memuat data transaksi...');
+      expect(
+        tester.getSemantics(find.text('Memuat data transaksi')),
+        isSemantics(label: 'Memuat data transaksi', isLiveRegion: true),
+      );
     });
 
-    testWidgets('BalanceCard exposes descriptive semantics label', (tester) async {
+    testWidgets('MonthSummaryRows reads each label together with its amount', (tester) async {
       const summary = MonthlyFinancialSummary(
         yearMonth: '2026-11',
         totalIncome: 10000000,
@@ -57,44 +56,13 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
-          home: const Scaffold(
-            body: BalanceCard(summary: summary),
-          ),
+          home: const Scaffold(body: MonthSummaryRows(summary: summary)),
         ),
       );
 
-      expect(
-        find.bySemanticsLabel(RegExp(r'Net Balance.*Rp\s*6\.000\.000.*Surplus')),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('IncomeExpenseSummaryCard exposes separate income and expense semantics', (tester) async {
-      const summary = MonthlyFinancialSummary(
-        yearMonth: '2026-11',
-        totalIncome: 10000000,
-        totalExpense: 4000000,
-        netBalance: 6000000,
-        transactionCount: 8,
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.lightTheme,
-          home: const Scaffold(
-            body: IncomeExpenseSummaryCard(summary: summary),
-          ),
-        ),
-      );
-
-      expect(
-        find.bySemanticsLabel(RegExp(r'Total Pemasukan: Rp\s*10\.000\.000')),
-        findsOneWidget,
-      );
-      expect(
-        find.bySemanticsLabel(RegExp(r'Total Pengeluaran: Rp\s*4\.000\.000')),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel(RegExp(r'Masuk\n\+Rp\s*10\.000\.000')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'Keluar\n-Rp\s*4\.000\.000')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'Selisih\n\+Rp\s*6\.000\.000')), findsOneWidget);
     });
 
     testWidgets('DailyGroupHeader is marked as a semantic header', (tester) async {
@@ -120,7 +88,7 @@ void main() {
       );
       expect(headerFinder, findsOneWidget);
       expect(
-        find.bySemanticsLabel(RegExp(r'pengeluaran Rp\s*75\.000')),
+        find.bySemanticsLabel(RegExp(r'keluar Rp\s*75\.000')),
         findsOneWidget,
       );
     });
@@ -166,7 +134,7 @@ void main() {
 
       // Semantics should mention title, source, type, and amount
       expect(
-        find.bySemanticsLabel(RegExp(r'Makan Siang Nasi Padang.*Makanan.*GoPay.*Pengeluaran.*35\.000')),
+        find.bySemanticsLabel(RegExp(r'Makan Siang Nasi Padang.*Makanan.*GoPay.*pengeluaran.*35\.000')),
         findsOneWidget,
       );
     });
@@ -194,20 +162,17 @@ void main() {
       await tester.pumpAndSettle();
 
       // Check chevron tap target size (must be at least 48x48)
-      final prevChevron = tester.getSize(find.byTooltip('Previous month'));
+      final prevChevron = tester.getSize(find.byTooltip('Bulan sebelumnya'));
       expect(prevChevron.width, greaterThanOrEqualTo(48.0));
       expect(prevChevron.height, greaterThanOrEqualTo(48.0));
 
-      final nextChevron = tester.getSize(find.byTooltip('Next month'));
+      final nextChevron = tester.getSize(find.byTooltip('Bulan berikutnya'));
       expect(nextChevron.width, greaterThanOrEqualTo(48.0));
       expect(nextChevron.height, greaterThanOrEqualTo(48.0));
 
-      // Check "This Month" jump chip tap target height (must be at least 48)
+      // Check the link back to the current month (must be at least 48)
       final jumpChip = tester.getSize(
-        find.ancestor(
-          of: find.text('This Month'),
-          matching: find.byType(InkWell),
-        ),
+        find.widgetWithText(TextButton, 'Kembali ke bulan ini'),
       );
       expect(jumpChip.height, greaterThanOrEqualTo(48.0));
 

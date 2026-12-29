@@ -124,28 +124,28 @@ void main() {
       await tester.pumpWidget(buildTestWidget(drafts: []));
       await tester.pumpAndSettle();
 
-      expect(find.text('All Caught Up!'), findsOneWidget);
-      expect(find.textContaining('No pending draft transactions'), findsOneWidget);
-      expect(find.byIcon(Icons.task_alt_rounded), findsOneWidget);
+      expect(find.text('Semua sudah dicatat'), findsOneWidget);
+      expect(find.text('Kembali ke Beranda'), findsOneWidget);
     });
 
-    testWidgets('renders draft transaction card details', (tester) async {
+    testWidgets('renders draft transaction details', (tester) async {
       final draft = createDraft();
 
       await tester.pumpWidget(buildTestWidget(drafts: [draft]));
       await tester.pumpAndSettle();
 
-      expect(find.text('BCA'), findsOneWidget);
-      expect(find.text('Rp 45.000'), findsOneWidget);
+      expect(find.textContaining(RegExp('^BCA, ')), findsOneWidget);
+      expect(find.text('-Rp 45.000'), findsOneWidget);
       expect(find.text('INDOMARET'), findsOneWidget);
-      expect(find.text('Shopping'), findsOneWidget);
-      expect(find.textContaining('Auto-suggested from "Shopping"'), findsOneWidget);
-      expect(find.text('Confirm'), findsOneWidget);
-      expect(find.text('Edit'), findsOneWidget);
-      expect(find.text('Skip'), findsOneWidget);
+      expect(find.text('Belanja'), findsOneWidget);
+      expect(find.text('Isi notifikasi asli'), findsOneWidget);
+      expect(find.text('Catat'), findsOneWidget);
+      expect(find.text('Ubah'), findsOneWidget);
+      expect(find.text('Lewati'), findsOneWidget);
+      expect(find.textContaining('Catat semua'), findsNothing);
     });
 
-    testWidgets('tapping Confirm calls controller and displays feedback snackbar', (tester) async {
+    testWidgets('tapping Catat calls controller and displays feedback snackbar', (tester) async {
       final draft = createDraft();
       final mockController = MockDraftTransactionController();
 
@@ -162,7 +162,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Confirm'));
+      await tester.tap(find.text('Catat'));
       await tester.pump();
 
       verify(() => mockController.confirmDraft(
@@ -171,10 +171,10 @@ void main() {
           )).called(1);
 
       await tester.pumpAndSettle();
-      expect(find.textContaining('Saved: Rp 45.000 at INDOMARET'), findsOneWidget);
+      expect(find.text('INDOMARET Rp 45.000 dicatat'), findsOneWidget);
     });
 
-    testWidgets('tapping Skip calls dismissDraft on controller', (tester) async {
+    testWidgets('tapping Lewati calls dismissDraft on controller', (tester) async {
       final draft = createDraft();
       final mockController = MockDraftTransactionController();
 
@@ -188,21 +188,21 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Skip'));
+      await tester.tap(find.text('Lewati'));
       await tester.pump();
 
       verify(() => mockController.dismissDraft(draft.id)).called(1);
 
       await tester.pumpAndSettle();
-      expect(find.text('Notification dismissed'), findsOneWidget);
+      expect(find.text('Transaksi dilewati'), findsOneWidget);
     });
 
-    testWidgets('shows Confirm All button in AppBar when multiple drafts exist', (tester) async {
+    testWidgets('Catat semua records every draft with the categories shown', (tester) async {
       final draft1 = createDraft(id: 'd1', merchant: 'INDOMARET');
       final draft2 = createDraft(id: 'd2', merchant: 'ALFAMART');
       final mockController = MockDraftTransactionController();
 
-      when(() => mockController.confirmAll(any())).thenAnswer((_) async => 2);
+      when(() => mockController.confirmAll(any(), categoryIds: any(named: 'categoryIds'))).thenAnswer((_) async => 2);
 
       await tester.pumpWidget(
         buildTestWidget(
@@ -212,27 +212,52 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Confirm All'), findsOneWidget);
-
-      await tester.tap(find.text('Confirm All'));
+      // Change the category of the first draft from Belanja to Makanan.
+      await tester.tap(find.text('Belanja').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Makanan'));
       await tester.pumpAndSettle();
 
-      verify(() => mockController.confirmAll(any())).called(1);
-      expect(find.text('2 transactions confirmed'), findsOneWidget);
+      await tester.tap(find.text('Catat semua (2)'));
+      await tester.pumpAndSettle();
+
+      final categoryIds = verify(
+        () => mockController.confirmAll(
+          any(),
+          categoryIds: captureAny(named: 'categoryIds'),
+        ),
+      ).captured.single as Map<String, String>;
+      expect(categoryIds, {
+        'd1': DefaultCategories.foodId,
+        'd2': DefaultCategories.shoppingId,
+      });
+      expect(find.text('2 transaksi dicatat'), findsOneWidget);
     });
 
-    testWidgets('tapping Edit navigates to AddEditTransactionScreen with pre-filled extra', (tester) async {
+    testWidgets('tapping Ubah navigates to AddEditTransactionScreen with pre-filled extra', (tester) async {
       final draft = createDraft();
 
       await tester.pumpWidget(buildTestWidget(drafts: [draft]));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Edit'));
+      await tester.tap(find.text('Ubah'));
       await tester.pumpAndSettle();
 
       expect(find.textContaining('AddEdit Screen:'), findsOneWidget);
       expect(find.textContaining('INDOMARET'), findsOneWidget);
       expect(find.textContaining('45000'), findsOneWidget);
+    });
+
+    testWidgets('a draft without an amount can only be completed in the form', (tester) async {
+      await tester.pumpWidget(buildTestWidget(drafts: [createDraft(amount: 0)]));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Catat'), findsNothing);
+      expect(find.text('Lewati'), findsOneWidget);
+
+      await tester.tap(find.text('Isi nominal'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('AddEdit Screen:'), findsOneWidget);
     });
   });
 }

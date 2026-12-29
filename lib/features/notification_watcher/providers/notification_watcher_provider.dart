@@ -100,6 +100,9 @@ class EnabledWatchedAppsNotifier extends Notifier<Set<String>> {
     _persist(updated);
   }
 
+  /// Watches exactly the institutions in [appIds].
+  void setAll(Set<String> appIds) => _persist({...appIds});
+
   /// Enables all registered banking and e-wallet applications.
   void selectAll() {
     _persist({for (final app in WatchedApps.allApps) app.id});

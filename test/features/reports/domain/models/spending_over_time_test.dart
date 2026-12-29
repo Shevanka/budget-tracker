@@ -14,8 +14,8 @@ void main() {
       expect(daily.amount, 250000);
       expect(daily.transactionCount, 3);
       expect(daily.dayOfMonth, '15');
-      expect(daily.formattedDate, '15 Oct');
-      expect(daily.toString(), contains('15 Oct'));
+      expect(daily.formattedDate, '15 Okt');
+      expect(daily.toString(), contains('15 Okt'));
       expect(daily.toString(), contains('250000'));
     });
 
@@ -67,7 +67,31 @@ void main() {
       expect(populatedReport.hasData, isTrue);
       expect(populatedReport.highestSpendingDay, equals(day2));
       expect(populatedReport.maxDailyExpense, 300000);
-      expect(populatedReport.averageDailyExpense, 150000);
+      expect(
+        populatedReport.averageDailyExpenseAt(DateTime(2026, 10, 31)),
+        150000,
+      );
+    });
+
+    test('average leaves out days that are still to come', () {
+      final report = SpendingOverTimeReport(
+        items: [
+          for (var day = 1; day <= 30; day++)
+            DailySpending(
+              date: DateTime.utc(2026, 11, day),
+              amount: day <= 10 ? 60000 : 0,
+            ),
+        ],
+        totalExpense: 600000,
+        startDate: DateTime.utc(2026, 11, 1),
+        endDate: DateTime.utc(2026, 11, 30),
+      );
+
+      expect(report.averageDailyExpenseAt(DateTime(2026, 11, 10, 23)), 60000);
+      expect(report.averageDailyExpenseAt(DateTime(2026, 11, 20)), 30000);
+      expect(report.averageDailyExpenseAt(DateTime(2026, 12, 25)), 20000);
+      // A period that has not started falls back to its full length.
+      expect(report.averageDailyExpenseAt(DateTime(2026, 10, 1)), 20000);
     });
 
     test('equality and hashCode work properly', () {

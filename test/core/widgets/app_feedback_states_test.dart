@@ -34,7 +34,6 @@ void main() {
               title: 'Empty Cart',
               message: 'Add items to begin shopping.',
               actionLabel: 'Browse Items',
-              actionIcon: Icons.explore_rounded,
               onAction: () => actionTriggered = true,
             ),
           ),
@@ -42,7 +41,6 @@ void main() {
       );
 
       expect(find.text('Browse Items'), findsOneWidget);
-      expect(find.byIcon(Icons.explore_rounded), findsOneWidget);
 
       await tester.tap(find.byType(FilledButton));
       await tester.pumpAndSettle();
@@ -52,7 +50,7 @@ void main() {
   });
 
   group('AppErrorState Widget Tests', () {
-    testWidgets('renders default title and optional message in centered mode', (tester) async {
+    testWidgets('renders default title and optional message without a retry button', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -64,20 +62,18 @@ void main() {
       );
 
       expect(find.byIcon(Icons.error_outline), findsOneWidget);
-      expect(find.text('Something went wrong'), findsOneWidget);
+      expect(find.text('Data gagal dimuat'), findsOneWidget);
       expect(find.text('Network connection lost.'), findsOneWidget);
       expect(find.byType(FilledButton), findsNothing);
-      expect(find.byType(Card), findsNothing);
     });
 
-    testWidgets('renders in card mode with retry button and triggers callback', (tester) async {
+    testWidgets('renders custom texts with retry button and triggers callback', (tester) async {
       var retryTriggered = false;
 
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: AppErrorState(
-              isCard: true,
               title: 'Database Query Failed',
               message: 'SQLite locked by background transaction.',
               retryLabel: 'Try Again',
@@ -87,7 +83,6 @@ void main() {
         ),
       );
 
-      expect(find.byType(Card), findsOneWidget);
       expect(find.text('Database Query Failed'), findsOneWidget);
       expect(find.text('SQLite locked by background transaction.'), findsOneWidget);
       expect(find.text('Try Again'), findsOneWidget);
@@ -100,7 +95,7 @@ void main() {
   });
 
   group('AppLoadingState Widget Tests', () {
-    testWidgets('renders progress indicator and optional message', (tester) async {
+    testWidgets('says what is loading', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -111,31 +106,17 @@ void main() {
         ),
       );
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.text('Memuat data...'), findsOneWidget);
     });
 
-    testWidgets('applies height constraint when specified', (tester) async {
+    testWidgets('shows the requested number of placeholder rows', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(
-            body: AppLoadingState(
-              height: 180,
-              message: 'Syncing with database...',
-            ),
-          ),
+          home: Scaffold(body: AppLoadingState(rows: 2)),
         ),
       );
 
-      final sizedBox = tester.widget<SizedBox>(
-        find.ancestor(
-          of: find.byType(CircularProgressIndicator),
-          matching: find.byType(SizedBox),
-        ).first,
-      );
-
-      expect(sizedBox.height, equals(36.0)); // Inner indicator size
-      expect(find.text('Syncing with database...'), findsOneWidget);
+      expect(find.byType(Row), findsNWidgets(2));
     });
   });
 }

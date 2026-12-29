@@ -2,14 +2,14 @@ import 'package:budget_tracker/database/app_database.dart';
 import 'package:budget_tracker/database/database_provider.dart';
 import 'package:budget_tracker/features/alerts/providers/alerts_provider.dart';
 import 'package:budget_tracker/features/alerts/services/notification_service.dart';
-import 'package:budget_tracker/features/notification_watcher/presentation/widgets/notification_access_dialog.dart';
-import 'package:budget_tracker/features/notification_watcher/presentation/widgets/watched_apps_dialog.dart';
 import 'package:budget_tracker/features/notification_watcher/providers/notification_watcher_provider.dart';
 import 'package:budget_tracker/features/notification_watcher/services/notification_listener_wrapper.dart';
 import 'package:budget_tracker/features/settings/presentation/screens/settings_screen.dart';
+import 'package:budget_tracker/routing/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockNotificationService extends Mock implements NotificationService {}
@@ -36,102 +36,144 @@ void main() {
     await db.close();
   });
 
-  Widget buildTestWidget({
+  Future<void> pumpSettings(
+    WidgetTester tester, {
+    bool alertsAllowed = true,
+    bool hasAccess = false,
     List<Override> overrides = const [],
-  }) {
-    return ProviderScope(
-      overrides: [
-        databaseProvider.overrideWithValue(db),
-        notificationServiceProvider.overrideWithValue(mockNotificationService),
-        notificationListenerWrapperProvider.overrideWithValue(mockListenerWrapper),
-        ...overrides,
+  }) async {
+    // Tall enough to show the whole list.
+    tester.view.physicalSize = const Size(400, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    when(() => mockNotificationService.isPermissionGranted())
+        .thenAnswer((_) async => alertsAllowed);
+    when(() => mockListenerWrapper.isPermissionGranted())
+        .thenAnswer((_) async => hasAccess);
+
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const SettingsScreen()),
+        for (final route in [
+          AppRoute.budgetSetup,
+          AppRoute.categoryManager,
+          AppRoute.notificationAccess,
+          AppRoute.watchedApps,
+          AppRoute.smartRecordingReview,
+        ])
+          GoRoute(
+            path: route.path,
+            builder: (_, _) => Scaffold(body: Text('Target ${route.path}')),
+          ),
       ],
-      child: const MaterialApp(
-        home: SettingsScreen(),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          notificationServiceProvider.overrideWithValue(mockNotificationService),
+          notificationListenerWrapperProvider.overrideWithValue(mockListenerWrapper),
+          ...overrides,
+        ],
+        child: MaterialApp.router(routerConfig: router),
       ),
     );
+    await tester.pumpAndSettle();
   }
 
-  group('SettingsScreen Widget & Permission Tests', () {
-    testWidgets('renders all settings options and notification switch in disabled state',
-        (tester) async {
-      when(() => mockNotificationService.isPermissionGranted())
-          .thenAnswer((_) async => false);
+  // Lets drift close its query streams before the test ends.
+  Future<void> close(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  }
 
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
+  Finder row(String title) => find.widgetWithText(ListTile, title);
+  bool isOn(WidgetTester tester, String title) => tester
+      .widget<SwitchListTile>(find.widgetWithText(SwitchListTile, title))
+      .value;
 
-      expect(find.text('Categories'), findsOneWidget);
-      expect(find.text('Budget Setup'), findsOneWidget);
-      expect(find.text('Smart Recording Review'), findsOneWidget);
-      expect(find.text('Budget Alert Notifications'), findsOneWidget);
-      expect(
-        find.text('Disabled — tap to request notification permission'),
-        findsOneWidget,
-      );
+  group('SettingsScreen', () {
+    testWidgets('summarises budget, categories, and drafts', (tester) async {
+      await pumpSettings(tester);
 
-      final alertSwitch = find.descendant(
-        of: find.widgetWithText(SwitchListTile, 'Budget Alert Notifications'),
-        matching: find.byType(Switch),
-      );
-      expect(tester.widget<Switch>(alertSwitch).value, isFalse);
-
-      final testAlertTile = tester.widget<ListTile>(
-        find.widgetWithText(ListTile, 'Test Budget Alert'),
-      );
-      expect(testAlertTile.enabled, isFalse);
+      expect(find.textContaining('Belum diatur untuk'), findsOneWidget);
+      expect(find.text('7 pengeluaran, 5 pemasukan'), findsOneWidget);
+      expect(find.text('Tidak ada yang menunggu'), findsOneWidget);
+      await close(tester);
     });
 
-    testWidgets('renders notification switch in enabled state when permission granted',
-        (tester) async {
-      when(() => mockNotificationService.isPermissionGranted())
-          .thenAnswer((_) async => true);
+    for (final (title, route) in [
+      ('Budget bulanan', AppRoute.budgetSetup),
+      ('Kategori', AppRoute.categoryManager),
+      ('Izin akses notifikasi', AppRoute.notificationAccess),
+      ('Aplikasi yang dibaca', AppRoute.watchedApps),
+      ('Tinjau transaksi', AppRoute.smartRecordingReview),
+    ]) {
+      testWidgets('$title opens ${route.path}', (tester) async {
+        await pumpSettings(tester);
 
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
+        await tester.tap(find.text(title));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Budget Alert Notifications'), findsOneWidget);
-      expect(
-        find.text('Enabled — 80% warning and 100% exceeded alerts active'),
-        findsOneWidget,
-      );
+        expect(find.text('Target ${route.path}'), findsOneWidget);
+        await close(tester);
+      });
+    }
 
-      final alertSwitch = find.descendant(
-        of: find.widgetWithText(SwitchListTile, 'Budget Alert Notifications'),
-        matching: find.byType(Switch),
-      );
-      expect(tester.widget<Switch>(alertSwitch).value, isTrue);
+    testWidgets('samples are disabled while notifications are not allowed', (tester) async {
+      await pumpSettings(tester, alertsAllowed: false);
 
-      final testAlertTile = tester.widget<ListTile>(
-        find.widgetWithText(ListTile, 'Test Budget Alert'),
-      );
-      expect(testAlertTile.enabled, isTrue);
+      expect(isOn(tester, 'Peringatan budget'), isFalse);
+      for (final title in [
+        'Kirim contoh peringatan budget',
+        'Kirim contoh pengingat harian',
+      ]) {
+        expect(tester.widget<ListTile>(row(title)).enabled, isFalse);
+      }
+      expect(find.text('Nyalakan Peringatan budget dulu'), findsNWidgets(2));
+      await close(tester);
     });
 
-    testWidgets('toggling alert switch ON requests notification permission',
-        (tester) async {
-      when(() => mockNotificationService.isPermissionGranted())
-          .thenAnswer((_) async => false);
+    testWidgets('samples are enabled once notifications are allowed', (tester) async {
+      await pumpSettings(tester);
+
+      expect(isOn(tester, 'Peringatan budget'), isTrue);
+      expect(
+        tester.widget<ListTile>(row('Kirim contoh peringatan budget')).enabled,
+        isTrue,
+      );
+      await close(tester);
+    });
+
+    testWidgets('turning budget alerts on asks for permission', (tester) async {
       when(() => mockNotificationService.requestPermission())
           .thenAnswer((_) async => true);
+      await pumpSettings(tester, alertsAllowed: false);
 
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
-
-      final alertSwitch = find.descendant(
-        of: find.widgetWithText(SwitchListTile, 'Budget Alert Notifications'),
-        matching: find.byType(Switch),
-      );
-      await tester.tap(alertSwitch);
+      await tester.tap(find.text('Peringatan budget'));
       await tester.pumpAndSettle();
 
       verify(() => mockNotificationService.requestPermission()).called(1);
+      expect(isOn(tester, 'Peringatan budget'), isTrue);
+      await close(tester);
     });
 
-    testWidgets('tapping Test Budget Alert sends test warning notification when enabled',
-        (tester) async {
-      when(() => mockNotificationService.isPermissionGranted())
-          .thenAnswer((_) async => true);
+    testWidgets('says what to do when the permission is refused', (tester) async {
+      when(() => mockNotificationService.requestPermission())
+          .thenAnswer((_) async => false);
+      await pumpSettings(tester, alertsAllowed: false);
+
+      await tester.tap(find.text('Peringatan budget'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Izin notifikasi belum diberikan. Nyalakan di pengaturan ponsel.'),
+        findsOneWidget,
+      );
+      await close(tester);
+    });
+
+    testWidgets('sends a sample budget alert', (tester) async {
       when(
         () => mockNotificationService.showBudgetWarning(
           id: any(named: 'id'),
@@ -139,56 +181,23 @@ void main() {
           body: any(named: 'body'),
         ),
       ).thenAnswer((_) async {});
+      await pumpSettings(tester);
 
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Test Budget Alert'));
+      await tester.tap(find.text('Kirim contoh peringatan budget'));
       await tester.pumpAndSettle();
 
       verify(
         () => mockNotificationService.showBudgetWarning(
           id: 999999,
-          title: 'Peringatan Anggaran: Simulasi',
-          body:
-              'Pengeluaran untuk Makanan telah mencapai 85% (Rp 850.000 dari Rp 1.000.000).',
+          title: 'Contoh peringatan budget',
+          body: 'Pengeluaran untuk Makanan telah mencapai 85% (Rp 850.000 dari Rp 1.000.000).',
         ),
       ).called(1);
-
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.text('Test notification sent!'), findsOneWidget);
+      expect(find.text('Contoh peringatan dikirim'), findsOneWidget);
+      await close(tester);
     });
 
-    testWidgets('renders daily spending reminder switch and toggles state', (tester) async {
-      when(() => mockNotificationService.isPermissionGranted()).thenAnswer((_) async => true);
-
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
-
-      await tester.scrollUntilVisible(
-        find.text('Daily Spending Reminder'),
-        50,
-        scrollable: find.byType(Scrollable).first,
-      );
-
-      expect(find.text('Daily Spending Reminder'), findsOneWidget);
-      expect(find.textContaining('"Did you spend today?"'), findsOneWidget);
-
-      final reminderSwitch = find.descendant(
-        of: find.widgetWithText(SwitchListTile, 'Daily Spending Reminder'),
-        matching: find.byType(Switch),
-      );
-      expect(reminderSwitch, findsOneWidget);
-
-      // Toggle OFF
-      await tester.tap(reminderSwitch);
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('Disabled — toggle to receive reminders'), findsOneWidget);
-    });
-
-    testWidgets('tapping Test Spending Reminder evaluates and displays confirmation snackbar', (tester) async {
-      when(() => mockNotificationService.isPermissionGranted()).thenAnswer((_) async => true);
+    testWidgets('sends a sample daily reminder', (tester) async {
       when(
         () => mockNotificationService.showReminder(
           id: any(named: 'id'),
@@ -197,158 +206,81 @@ void main() {
           payload: any(named: 'payload'),
         ),
       ).thenAnswer((_) async {});
+      await pumpSettings(tester);
 
-      await tester.pumpWidget(buildTestWidget());
+      await tester.tap(find.text('Kirim contoh pengingat harian'));
       await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(
-        find.text('Test Spending Reminder'),
-        50,
-        scrollable: find.byType(Scrollable).first,
-      );
-
-      expect(find.text('Test Spending Reminder'), findsOneWidget);
-      await tester.tap(find.text('Test Spending Reminder'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(SnackBar),
-          matching: find.textContaining('Reminder sent'),
+      verify(
+        () => mockNotificationService.showReminder(
+          id: any(named: 'id'),
+          title: any(named: 'title'),
+          body: any(named: 'body'),
+          payload: any(named: 'payload'),
         ),
-        findsOneWidget,
-      );
+      ).called(1);
+      expect(find.text('Contoh pengingat dikirim'), findsOneWidget);
+      await close(tester);
     });
 
-    testWidgets('renders Notification Watcher section with access status',
-        (tester) async {
-      when(() => mockNotificationService.isPermissionGranted())
-          .thenAnswer((_) async => true);
-      when(() => mockListenerWrapper.isPermissionGranted())
-          .thenAnswer((_) async => false);
-
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
-
-      // Scroll to reveal Notification Watcher section
-      await tester.drag(find.byType(ListView), const Offset(0, -300));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Notification Watcher (Auto-Record)'), findsOneWidget);
-      expect(find.text('Bank & E-Wallet Watcher'), findsOneWidget);
-      expect(find.text('Notification Access Status'), findsOneWidget);
+    testWidgets('daily reminder shows its time and can be turned off', (tester) async {
+      await pumpSettings(tester);
       expect(
-        find.text('Access required — tap to grant Notification Access'),
+        find.text('Pukul 20.00, jika belum ada pengeluaran tercatat'),
         findsOneWidget,
       );
-      expect(find.text('Grant'), findsOneWidget);
+      expect(isOn(tester, 'Pengingat harian'), isTrue);
+
+      await tester.tap(find.text('Pengingat harian'));
+      await tester.pumpAndSettle();
+
+      expect(isOn(tester, 'Pengingat harian'), isFalse);
+      await close(tester);
     });
 
-    testWidgets('toggling Bank & E-Wallet Watcher when access not granted shows dialog',
-        (tester) async {
-      when(() => mockNotificationService.isPermissionGranted())
-          .thenAnswer((_) async => true);
-      when(() => mockListenerWrapper.isPermissionGranted())
-          .thenAnswer((_) async => false);
+    testWidgets('turning the watcher on without access explains the access first', (tester) async {
+      await pumpSettings(tester);
+      expect(find.text('Belum diizinkan'), findsOneWidget);
 
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
-
-      // Scroll to reveal Notification Watcher section
-      await tester.drag(find.byType(ListView), const Offset(0, -300));
-      await tester.pumpAndSettle();
-
-      // Find the watcher switch
-      final watcherSwitch = find.descendant(
-        of: find.widgetWithText(SwitchListTile, 'Bank & E-Wallet Watcher'),
-        matching: find.byType(Switch),
-      );
-      expect(watcherSwitch, findsOneWidget);
-
-      await tester.tap(watcherSwitch);
-      await tester.pumpAndSettle();
-
-      // Should open NotificationAccessDialog
-      expect(find.byType(NotificationAccessDialog), findsOneWidget);
-      expect(find.text('Akses Notifikasi'), findsOneWidget);
-    });
-
-    testWidgets('toggling Bank & E-Wallet Watcher when access granted toggles enabled state',
-        (tester) async {
-      when(() => mockNotificationService.isPermissionGranted())
-          .thenAnswer((_) async => true);
-      when(() => mockListenerWrapper.isPermissionGranted())
-          .thenAnswer((_) async => true);
-
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
-
-      // Scroll to reveal Notification Watcher section
-      await tester.drag(find.byType(ListView), const Offset(0, -300));
+      await tester.tap(find.text('Baca notifikasi bank'));
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Granted — passive & battery-efficient listener'),
+        find.text('Target ${AppRoute.notificationAccess.path}'),
         findsOneWidget,
       );
-
-      final watcherSwitch = find.descendant(
-        of: find.widgetWithText(SwitchListTile, 'Bank & E-Wallet Watcher'),
-        matching: find.byType(Switch),
-      );
-      expect(watcherSwitch, findsOneWidget);
-
-      await tester.tap(watcherSwitch);
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text('Active — auto-capturing BCA, Mandiri, BNI, GoPay, etc.'),
-        findsOneWidget,
-      );
+      await close(tester);
     });
 
-    testWidgets('renders Watched Applications tile and opens WatchedAppsDialog on tap',
-        (tester) async {
-      await tester.pumpWidget(buildTestWidget());
+    testWidgets('the watcher toggles directly once access is granted', (tester) async {
+      await pumpSettings(tester, hasAccess: true);
+      expect(find.text('Sudah diizinkan'), findsOneWidget);
+      expect(isOn(tester, 'Baca notifikasi bank'), isFalse);
+
+      await tester.tap(find.text('Baca notifikasi bank'));
       await tester.pumpAndSettle();
 
-      // Scroll to bottom
-      await tester.drag(find.byType(ListView), const Offset(0, -400));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Watched Applications'), findsOneWidget);
-      expect(
-        find.text('All 18 banks & e-wallets active (BCA, Mandiri, GoPay, etc.)'),
-        findsOneWidget,
-      );
-      expect(find.text('18'), findsOneWidget);
-
-      // Tap Watched Applications
-      await tester.tap(find.text('Watched Applications'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(WatchedAppsDialog), findsOneWidget);
+      expect(isOn(tester, 'Baca notifikasi bank'), isTrue);
+      await close(tester);
     });
 
-    testWidgets('renders Watched Applications tile with partial count when apps are disabled',
-        (tester) async {
-      await tester.pumpWidget(
-        buildTestWidget(
-          overrides: [
-            enabledWatchedAppIdsProvider.overrideWith(
-              () => _TestCustomWatchedAppsNotifier({'bca', 'gopay'}),
-            ),
-          ],
-        ),
+    testWidgets('counts the apps that are read', (tester) async {
+      await pumpSettings(tester);
+      expect(find.text('18 bank dan e-wallet'), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets('counts a partial choice of apps', (tester) async {
+      await pumpSettings(
+        tester,
+        overrides: [
+          enabledWatchedAppIdsProvider.overrideWith(
+            () => _TestCustomWatchedAppsNotifier({'bca', 'gopay'}),
+          ),
+        ],
       );
-      await tester.pumpAndSettle();
-
-      await tester.drag(find.byType(ListView), const Offset(0, -400));
-      await tester.pumpAndSettle();
-
-      expect(find.text('2 of 18 institutions active'), findsOneWidget);
-      expect(find.text('2'), findsOneWidget);
+      expect(find.text('2 dari 18 bank dan e-wallet'), findsOneWidget);
+      await close(tester);
     });
   });
 }

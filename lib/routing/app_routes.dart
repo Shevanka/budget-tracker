@@ -10,7 +10,9 @@ enum AppRoute {
   budgetSetup('/budget/setup'),
   smartRecordingReview('/smart-recording/review'),
   receiptPicker('/smart-recording/receipt-picker'),
-  receiptReview('/smart-recording/receipt-review');
+  receiptReview('/smart-recording/receipt-review'),
+  watchedApps('/notifications/apps'),
+  notificationAccess('/notifications/access');
 
   const AppRoute(this.path);
   final String path;

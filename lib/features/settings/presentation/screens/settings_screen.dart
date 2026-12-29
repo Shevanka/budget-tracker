@@ -2,17 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/currency_formatter.dart';
+import '../../../../core/utils/year_month_utils.dart';
+import '../../../../core/widgets/widgets.dart';
+import '../../../../database/converters/transaction_type.dart';
 import '../../../../routing/app_routes.dart';
 import '../../../alerts/providers/alerts_provider.dart';
+import '../../../budget/providers/budget_provider.dart';
+import '../../../categories/providers/categories_provider.dart';
 import '../../../notification_watcher/constants/watched_apps.dart';
-import '../../../notification_watcher/presentation/widgets/notification_access_dialog.dart';
-import '../../../notification_watcher/presentation/widgets/watched_apps_dialog.dart';
+import '../../../notification_watcher/providers/draft_transaction_provider.dart';
 import '../../../notification_watcher/providers/notification_watcher_provider.dart';
 import '../../../smart_recording/providers/smart_reminder_provider.dart';
 
-/// Settings screen providing links to budget and category management,
-/// and toggles/permission controls for budget threshold notifications (Android 13+)
-/// and the bank/e-wallet notification watcher (Special App Access).
+/// Links to budget and category management, and controls for automatic
+/// recording and reminders.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -22,8 +26,6 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen>
     with WidgetsBindingObserver {
-  bool _awaitingAccessPermission = false;
-
   @override
   void initState() {
     super.initState();
@@ -38,299 +40,235 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Permissions may have been changed in the system settings.
     if (state == AppLifecycleState.resumed) {
       ref.read(notificationPermissionProvider.notifier).refresh();
-      ref.read(notificationAccessPermissionProvider.notifier).refresh().then((_) {
-        final hasAccess =
-            ref.read(notificationAccessPermissionProvider).valueOrNull ?? false;
-        if (hasAccess && _awaitingAccessPermission) {
-          _awaitingAccessPermission = false;
-          ref.read(notificationWatcherEnabledProvider.notifier).state = true;
-        }
-      });
+      ref.read(notificationAccessPermissionProvider.notifier).refresh();
     }
+  }
+
+  void _showMessage(String message) => ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(message)));
+
+  void _toggleWatcher(bool enable, {required bool hasAccess}) {
+    if (enable && !hasAccess) {
+      context.push(AppRoute.notificationAccess.path);
+    } else {
+      ref.read(notificationWatcherEnabledProvider.notifier).state = enable;
+    }
+  }
+
+  Future<void> _toggleBudgetAlerts(bool enable) async {
+    if (!enable) {
+      _showMessage('Matikan izin notifikasi aplikasi ini di pengaturan ponsel.');
+      return;
+    }
+    final granted = await ref
+        .read(notificationPermissionProvider.notifier)
+        .requestPermission();
+    if (!granted && mounted) {
+      _showMessage(
+        'Izin notifikasi belum diberikan. Nyalakan di pengaturan ponsel.',
+      );
+    }
+  }
+
+  Future<void> _sendSampleAlert() async {
+    await ref.read(notificationServiceProvider).showBudgetWarning(
+          id: 999999,
+          title: 'Contoh peringatan budget',
+          body: 'Pengeluaran untuk Makanan telah mencapai 85% (Rp 850.000 dari '
+              'Rp 1.000.000).',
+        );
+    if (mounted) _showMessage('Contoh peringatan dikirim');
+  }
+
+  Future<void> _sendSampleReminder() async {
+    final status = await ref
+        .read(smartReminderServiceProvider)
+        .evaluateAndRemind(force: true);
+    if (mounted) _showMessage(status.message);
+  }
+
+  String get _budgetSummary {
+    final month = YearMonthUtils.currentYearMonth();
+    final name = YearMonthUtils.formatDisplay(month, pattern: 'MMMM');
+    final status = ref.watch(monthlyBudgetStatusProvider(month)).valueOrNull;
+    if (status == null) return 'Total dan batas per kategori';
+    return status.hasBudget
+        ? '${status.totalLimit.toIdr()} untuk $name'
+        : 'Belum diatur untuk $name';
+  }
+
+  String get _categorySummary {
+    final expense = ref
+        .watch(activeCategoriesByTypeProvider(TransactionType.expense))
+        .valueOrNull;
+    final income = ref
+        .watch(activeCategoriesByTypeProvider(TransactionType.income))
+        .valueOrNull;
+    if (expense == null || income == null) return 'Pengeluaran dan pemasukan';
+    return '${expense.length} pengeluaran, ${income.length} pemasukan';
+  }
+
+  String get _draftSummary {
+    final drafts = ref.watch(pendingDraftTransactionsProvider).valueOrNull;
+    return drafts == null || drafts.isEmpty
+        ? 'Tidak ada yang menunggu'
+        : '${drafts.length} menunggu ditinjau';
+  }
+
+  String get _watchedAppsSummary {
+    final enabled = ref.watch(enabledWatchedAppIdsProvider).length;
+    final total = WatchedApps.allApps.length;
+    if (enabled == 0) return 'Belum ada yang dipilih';
+    return enabled == total
+        ? '$total bank dan e-wallet'
+        : '$enabled dari $total bank dan e-wallet';
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    // Budget alerts permission
-    final alertPermissionAsync = ref.watch(notificationPermissionProvider);
-    final isAlertPermissionGranted = alertPermissionAsync.valueOrNull ?? false;
-
-    // Smart Spending Reminder
-    final isReminderEnabled = ref.watch(smartReminderEnabledProvider);
+    final alertsAllowed =
+        ref.watch(notificationPermissionProvider).valueOrNull ?? false;
+    final hasAccess =
+        ref.watch(notificationAccessPermissionProvider).valueOrNull ?? false;
+    final watcherOn = hasAccess && ref.watch(notificationWatcherEnabledProvider);
+    final reminderOn = ref.watch(smartReminderEnabledProvider);
     final reminderTime = ref.watch(smartReminderTimeProvider);
-
-    // Notification watcher access permission & toggle
-    final accessPermissionAsync = ref.watch(notificationAccessPermissionProvider);
-    final hasNotificationAccess = accessPermissionAsync.valueOrNull ?? false;
-    final isWatcherEnabled = ref.watch(notificationWatcherEnabledProvider);
-    final enabledWatchedAppIds = ref.watch(enabledWatchedAppIdsProvider);
-
-    final String watchedAppsSubtitle;
-    if (enabledWatchedAppIds.isEmpty) {
-      watchedAppsSubtitle = 'None selected — tap to choose institutions';
-    } else if (enabledWatchedAppIds.length == WatchedApps.allApps.length) {
-      watchedAppsSubtitle =
-          'All ${WatchedApps.allApps.length} banks & e-wallets active (BCA, Mandiri, GoPay, etc.)';
-    } else {
-      watchedAppsSubtitle =
-          '${enabledWatchedAppIds.length} of ${WatchedApps.allApps.length} institutions active';
-    }
+    final time = '${reminderTime.hour.toString().padLeft(2, '0')}.'
+        '${reminderTime.minute.toString().padLeft(2, '0')}';
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings'),
-      ),
-      body: ListView(
-        children: [
-          // Section: Budget & Data
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Text(
-              'Budget & Data',
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.category_outlined),
-            title: const Text('Categories'),
-            subtitle: const Text('Manage spending and income categories'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(AppRoute.categoryManager.path),
-          ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.tune_outlined),
-            title: const Text('Budget Setup'),
-            subtitle: const Text('Configure monthly budget limits'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(AppRoute.budgetSetup.path),
-          ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.document_scanner_outlined),
-            title: const Text('Smart Recording Review'),
-            subtitle: const Text('Review intercepted notifications and receipts'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(AppRoute.smartRecordingReview.path),
-          ),
-          const Divider(),
-
-          // Section: Notifications & Alerts (Android 13+ POST_NOTIFICATIONS)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Text(
-              'Notifications & Alerts',
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          SwitchListTile(
-            secondary: Icon(
-              isAlertPermissionGranted
-                  ? Icons.notifications_active_outlined
-                  : Icons.notifications_off_outlined,
-            ),
-            title: const Text('Budget Alert Notifications'),
-            subtitle: Text(
-              isAlertPermissionGranted
-                  ? 'Enabled — 80% warning and 100% exceeded alerts active'
-                  : 'Disabled — tap to request notification permission',
-            ),
-            value: isAlertPermissionGranted,
-            onChanged: (value) async {
-              if (value) {
-                final granted = await ref
-                    .read(notificationPermissionProvider.notifier)
-                    .requestPermission();
-                if (!granted && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Notification permission was denied. Please enable it in system settings.',
-                      ),
-                    ),
-                  );
-                }
-              } else {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'To disable notifications, please adjust permissions in system settings.',
-                      ),
-                    ),
-                  );
-                }
-              }
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.notification_add_outlined),
-            title: const Text('Test Budget Alert'),
-            subtitle: const Text('Send a sample 80% threshold notification'),
-            enabled: isAlertPermissionGranted,
-            onTap: isAlertPermissionGranted
-                ? () async {
-                    await ref.read(notificationServiceProvider).showBudgetWarning(
-                          id: 999999,
-                          title: 'Peringatan Anggaran: Simulasi',
-                          body:
-                              'Pengeluaran untuk Makanan telah mencapai 85% (Rp 850.000 dari Rp 1.000.000).',
-                        );
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Test notification sent!'),
-                        ),
-                      );
-                    }
-                  }
-                : null,
-          ),
-          SwitchListTile(
-            secondary: Icon(
-              isReminderEnabled
-                  ? Icons.alarm_on_outlined
-                  : Icons.alarm_off_outlined,
-            ),
-            title: const Text('Daily Spending Reminder'),
-            subtitle: Text(
-              isReminderEnabled
-                  ? 'Active at ${reminderTime.format(context)} — "Did you spend today?"'
-                  : 'Disabled — toggle to receive reminders when no spending is logged',
-            ),
-            value: isReminderEnabled,
-            // The root app widget listens to this setting and reschedules.
-            onChanged: (value) {
-              ref.read(smartReminderEnabledProvider.notifier).state = value;
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.schedule_send_outlined),
-            title: const Text('Test Spending Reminder'),
-            subtitle: const Text('Simulate "Did you spend today?" notification'),
-            enabled: isAlertPermissionGranted,
-            onTap: isAlertPermissionGranted
-                ? () async {
-                    final status = await ref
-                        .read(smartReminderServiceProvider)
-                        .evaluateAndRemind(force: true);
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(status.message),
-                        ),
-                      );
-                    }
-                  }
-                : null,
-          ),
-          const Divider(),
-
-          // Section: Notification Watcher (Bank & E-Wallet Auto-Recording)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Text(
-              'Notification Watcher (Auto-Record)',
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          SwitchListTile(
-            secondary: Icon(
-              hasNotificationAccess && isWatcherEnabled
-                  ? Icons.mark_email_read_outlined
-                  : Icons.mark_email_unread_outlined,
-            ),
-            title: const Text('Bank & E-Wallet Watcher'),
-            subtitle: Text(
-              !hasNotificationAccess
-                  ? 'Access required — tap to grant Notification Access'
-                  : isWatcherEnabled
-                      ? 'Active — auto-capturing BCA, Mandiri, BNI, GoPay, etc.'
-                      : 'Paused — toggle to enable automatic transaction capture',
-            ),
-            value: isWatcherEnabled && hasNotificationAccess,
-            onChanged: (value) async {
-              if (value) {
-                if (!hasNotificationAccess) {
-                  _awaitingAccessPermission = true;
-                  await NotificationAccessDialog.show(context);
-                } else {
-                  ref.read(notificationWatcherEnabledProvider.notifier).state = true;
-                }
-              } else {
-                _awaitingAccessPermission = false;
-                ref.read(notificationWatcherEnabledProvider.notifier).state = false;
-              }
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.security_outlined),
-            title: const Text('Notification Access Status'),
-            subtitle: Text(
-              hasNotificationAccess
-                  ? 'Granted — passive & battery-efficient listener'
-                  : 'Not Granted — special Android permission required',
-            ),
-            trailing: hasNotificationAccess
-                ? const Icon(Icons.check_circle, color: Colors.green, size: 20)
-                : TextButton(
-                    onPressed: () {
-                      _awaitingAccessPermission = true;
-                      NotificationAccessDialog.show(context);
-                    },
-                    child: const Text('Grant'),
-                  ),
-            onTap: !hasNotificationAccess
-                ? () {
-                    _awaitingAccessPermission = true;
-                    NotificationAccessDialog.show(context);
-                  }
-                : null,
-          ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.apps_rounded),
-            title: const Text('Watched Applications'),
-            subtitle: Text(watchedAppsSubtitle),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    '${enabledWatchedAppIds.length}',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onPrimaryContainer,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  'Setelan',
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
-                const SizedBox(width: 8),
-                const Icon(Icons.chevron_right),
-              ],
+              ),
             ),
-            onTap: () => WatchedAppsDialog.show(context),
-          ),
-        ],
+            const _Group('Budget dan kategori'),
+            _LinkRow(
+              icon: Icons.account_balance_wallet_outlined,
+              title: 'Budget bulanan',
+              subtitle: _budgetSummary,
+              onTap: () => context.push(AppRoute.budgetSetup.path),
+            ),
+            _LinkRow(
+              icon: Icons.category_outlined,
+              title: 'Kategori',
+              subtitle: _categorySummary,
+              onTap: () => context.push(AppRoute.categoryManager.path),
+            ),
+            const _Group('Catat otomatis'),
+            SwitchListTile(
+              secondary: const Icon(Icons.notifications_outlined),
+              title: const Text('Baca notifikasi bank'),
+              subtitle: const Text(
+                'Dibaca di ponsel ini saja, tidak dikirim ke internet',
+              ),
+              value: watcherOn,
+              onChanged: (value) => _toggleWatcher(value, hasAccess: hasAccess),
+            ),
+            _LinkRow(
+              icon: Icons.lock_outline,
+              title: 'Izin akses notifikasi',
+              subtitle: hasAccess ? 'Sudah diizinkan' : 'Belum diizinkan',
+              onTap: () => context.push(AppRoute.notificationAccess.path),
+            ),
+            _LinkRow(
+              icon: Icons.checklist,
+              title: 'Aplikasi yang dibaca',
+              subtitle: _watchedAppsSummary,
+              onTap: () => context.push(AppRoute.watchedApps.path),
+            ),
+            _LinkRow(
+              icon: Icons.receipt_long_outlined,
+              title: 'Tinjau transaksi',
+              subtitle: _draftSummary,
+              onTap: () => context.push(AppRoute.smartRecordingReview.path),
+            ),
+            const _Group('Pengingat'),
+            SwitchListTile(
+              secondary: const Icon(Icons.error_outline),
+              title: const Text('Peringatan budget'),
+              subtitle: const Text('Saat terpakai 80% dan 100%'),
+              value: alertsAllowed,
+              onChanged: _toggleBudgetAlerts,
+            ),
+            SwitchListTile(
+              secondary: const Icon(Icons.schedule),
+              title: const Text('Pengingat harian'),
+              subtitle: Text('Pukul $time, jika belum ada pengeluaran tercatat'),
+              value: reminderOn,
+              // The root app widget listens to this setting and reschedules.
+              onChanged: (value) =>
+                  ref.read(smartReminderEnabledProvider.notifier).state = value,
+            ),
+            const _Group('Coba notifikasi'),
+            _LinkRow(
+              icon: Icons.notification_add_outlined,
+              title: 'Kirim contoh peringatan budget',
+              subtitle: alertsAllowed
+                  ? 'Muncul di laci notifikasi'
+                  : 'Nyalakan Peringatan budget dulu',
+              onTap: alertsAllowed ? _sendSampleAlert : null,
+            ),
+            _LinkRow(
+              icon: Icons.notification_add_outlined,
+              title: 'Kirim contoh pengingat harian',
+              subtitle: alertsAllowed
+                  ? 'Muncul di laci notifikasi'
+                  : 'Nyalakan Peringatan budget dulu',
+              onTap: alertsAllowed ? _sendSampleReminder : null,
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+class _Group extends StatelessWidget {
+  const _Group(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 4),
+        child: GroupLabel(title),
+      );
+}
+
+/// Row that opens something. Disabled when [onTap] is null.
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+        leading: Icon(icon),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
+        enabled: onTap != null,
+        onTap: onTap,
+      );
 }

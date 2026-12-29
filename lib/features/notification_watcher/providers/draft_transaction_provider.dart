@@ -99,12 +99,16 @@ class DraftTransactionController extends AutoDisposeAsyncNotifier<void> {
     }
   }
 
-  /// Automatically confirms all recognized draft transactions with their suggested category.
-  Future<int> confirmAll(List<DraftTransaction> drafts) async {
+  /// Confirms all recognized drafts. [categoryIds] holds the category chosen for
+  /// a draft ID; other drafts use their suggested category.
+  Future<int> confirmAll(
+    List<DraftTransaction> drafts, {
+    Map<String, String> categoryIds = const {},
+  }) async {
     var confirmedCount = 0;
     for (final draft in drafts) {
       if (draft.isRecognized && draft.amount > 0) {
-        final categoryId =
+        final categoryId = categoryIds[draft.id] ??
             draft.suggestedCategoryId ?? DefaultCategories.otherId;
         final success = await confirmDraft(
           draft: draft,

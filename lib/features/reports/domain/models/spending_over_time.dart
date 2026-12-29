@@ -14,13 +14,13 @@ class DailySpending {
     this.transactionCount = 0,
   });
 
-  /// Short day-of-week string (e.g. 'Mon', 'Tue').
+  /// Short day-of-week string (e.g. 'Sen', 'Sel').
   String get dayOfWeek => DateFormat('E').format(date);
 
   /// Day of the month string (e.g. '1', '15').
   String get dayOfMonth => '${date.day}';
 
-  /// Formatted date string (e.g. '15 Oct').
+  /// Formatted date string (e.g. '15 Okt').
   String get formattedDate => DateFormat('d MMM').format(date);
 
   @override
@@ -82,10 +82,16 @@ class SpendingOverTimeReport {
     return max;
   }
 
-  /// Average daily expense over all days in the period.
-  int get averageDailyExpense {
+  /// Average daily expense over the days of the period up to today.
+  int get averageDailyExpense => averageDailyExpenseAt(DateTime.now());
+
+  /// Average daily expense up to the day of [now]. Days that are still to come
+  /// would pull the average down, so they are left out.
+  int averageDailyExpenseAt(DateTime now) {
     if (items.isEmpty) return 0;
-    return (totalExpense / items.length).round();
+    final today = DateTime.utc(now.year, now.month, now.day);
+    final elapsed = items.where((item) => !item.date.isAfter(today)).length;
+    return (totalExpense / (elapsed > 0 ? elapsed : items.length)).round();
   }
 
   @override

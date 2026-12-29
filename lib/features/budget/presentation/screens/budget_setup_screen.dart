@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
-import '../../../../core/constants/default_categories.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../../core/utils/display_names.dart';
+import '../../../../core/utils/year_month_utils.dart';
+import '../../../../core/widgets/widgets.dart';
 import '../../../../database/app_database.dart';
 import '../../../../database/converters/transaction_type.dart';
 import '../../../../database/database_provider.dart';
 import '../../../categories/providers/categories_provider.dart';
+import '../../../dashboard/presentation/widgets/month_selector_header.dart';
+import '../../domain/models/budget_status.dart';
 import '../../providers/budget_provider.dart';
 
 /// Screen allowing the user to configure total budget and per-category spending limits
@@ -44,9 +46,8 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _yearMonth = widget.initialYearMonth ??
-        '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    _yearMonth =
+        widget.initialYearMonth ?? YearMonthUtils.currentYearMonth();
     _totalLimitController.addListener(_onFieldChanged);
     _loadBudgetForMonth(_yearMonth);
   }
@@ -121,38 +122,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
     _loadBudgetForMonth(nextYm);
   }
 
-  void _goToPreviousMonth() {
-    final parts = _yearMonth.split('-');
-    var year = int.parse(parts[0]);
-    var month = int.parse(parts[1]) - 1;
-    if (month < 1) {
-      month = 12;
-      year--;
-    }
-    _changeMonth('$year-${month.toString().padLeft(2, '0')}');
-  }
-
-  void _goToNextMonth() {
-    final parts = _yearMonth.split('-');
-    var year = int.parse(parts[0]);
-    var month = int.parse(parts[1]) + 1;
-    if (month > 12) {
-      month = 1;
-      year++;
-    }
-    _changeMonth('$year-${month.toString().padLeft(2, '0')}');
-  }
-
-  String _formatMonthYear(String ym) {
-    try {
-      final parts = ym.split('-');
-      final year = int.parse(parts[0]);
-      final month = int.parse(parts[1]);
-      return DateFormat('MMMM yyyy').format(DateTime(year, month));
-    } catch (_) {
-      return ym;
-    }
-  }
+  String get _monthName => YearMonthUtils.formatDisplay(_yearMonth);
 
   int get _parsedTotalLimit =>
       CurrencyFormatter.tryParse(_totalLimitController.text) ?? 0;
@@ -164,11 +134,6 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
     }
     return sum;
   }
-
-  int get _unallocatedAmount => _parsedTotalLimit - _parsedCategoryTotal;
-
-  bool get _isOverallocated =>
-      _parsedCategoryTotal > _parsedTotalLimit && _parsedTotalLimit > 0;
 
   Future<void> _openAddCategorySheet() async {
     final allExpenseCategories = await ref.read(
@@ -185,7 +150,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
     if (availableCategories.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('All expense categories have already been added.'),
+          content: Text('Semua kategori sudah punya batas'),
         ),
       );
       return;
@@ -194,70 +159,28 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
     final chosen = await showModalBottomSheet<Category>(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                  child: Row(
-                    children: [
-                      Text(
-                        'Select Category to Budget',
-                        style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        tooltip: 'Tutup',
-                        onPressed: () => Navigator.of(sheetContext).pop(),
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(),
-                Flexible(
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: availableCategories.length,
-                    itemBuilder: (ctx, index) {
-                      final category = availableCategories[index];
-                      final catColor = Color(category.color);
-                      final catIcon = DefaultCategories.getIconData(category.icon);
-
-                      return ListTile(
-                        leading: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: catColor.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(catIcon, color: catColor, size: 22),
-                        ),
-                        title: Text(
-                          category.name,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        onTap: () => Navigator.of(sheetContext).pop(category),
-                      );
-                    },
-                  ),
-                ),
-              ],
+      useSafeArea: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SheetHeader(title: 'Pilih kategori'),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final category in availableCategories)
+                    ListTile(
+                      leading: CategoryIcon(category, size: 24),
+                      title: Text(category.displayName),
+                      onTap: () => Navigator.of(sheetContext).pop(category),
+                    ),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          ],
+        ),
+      ),
     );
 
     if (chosen != null && mounted) {
@@ -279,57 +202,31 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
   }
 
   Future<void> _confirmDeleteBudget() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogCtx) => AlertDialog(
-        title: const Text('Delete Budget'),
-        content: Text(
-          'Are you sure you want to delete the budget for ${_formatMonthYear(_yearMonth)}?\n\n'
-          'All category limits for this month will be removed.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogCtx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(dialogCtx).colorScheme.error,
-              foregroundColor: Theme.of(dialogCtx).colorScheme.onError,
-            ),
-            onPressed: () => Navigator.of(dialogCtx).pop(true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
+    final budgetId = _currentBudgetId;
+    if (budgetId == null) return;
+
+    final confirmed = await showDeleteDialog(
+      context,
+      title: 'Hapus budget $_monthName?',
+      message: 'Total budget dan semua batas kategori bulan ini dihapus. '
+          'Transaksi Anda tetap tersimpan.',
+      confirmLabel: 'Hapus budget',
     );
+    if (!confirmed || !mounted) return;
 
-    if (confirmed == true && mounted && _currentBudgetId != null) {
-      try {
-        await ref
-            .read(budgetControllerProvider.notifier)
-            .deleteBudget(_currentBudgetId!);
-
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Budget for ${_formatMonthYear(_yearMonth)} deleted'),
-            ),
-          );
-          _loadBudgetForMonth(_yearMonth);
-        }
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Failed to delete budget: $e'),
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
-          );
-        }
-      }
+    try {
+      await ref.read(budgetControllerProvider.notifier).deleteBudget(budgetId);
+      if (!mounted) return;
+      _showMessage('Budget $_monthName dihapus');
+      _loadBudgetForMonth(_yearMonth);
+    } catch (e) {
+      debugPrint('Failed to delete budget: $e');
+      if (mounted) _showMessage('Budget gagal dihapus. Coba lagi.');
     }
   }
+
+  void _showMessage(String message) => ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> _saveBudget() async {
     if (!_formKey.currentState!.validate()) {
@@ -337,14 +234,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
     }
 
     final totalLimit = _parsedTotalLimit;
-    if (totalLimit <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter a total budget amount greater than 0.'),
-        ),
-      );
-      return;
-    }
+    if (totalLimit <= 0) return;
 
     final categoryLimits = <String, int>{};
     for (final cat in _selectedCategories) {
@@ -366,22 +256,12 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
           );
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Budget for ${_formatMonthYear(_yearMonth)} saved'),
-          ),
-        );
+        _showMessage('Budget $_monthName disimpan');
         _loadBudgetForMonth(_yearMonth);
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to save budget: $e'),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
-      }
+      debugPrint('Failed to save budget: $e');
+      if (mounted) _showMessage('Budget gagal disimpan. Coba lagi.');
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -391,513 +271,251 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final spentByCategory = {
+      for (final status in ref
+              .watch(monthlyBudgetStatusProvider(_yearMonth))
+              .valueOrNull
+              ?.categoryStatuses ??
+          const <CategoryBudgetStatus>[])
+        status.category.id: status.spent,
+    };
+    final isCurrent = _yearMonth == YearMonthUtils.currentYearMonth();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Budget Setup'),
+        title: const Text('Atur budget'),
         actions: [
           if (_currentBudgetId != null)
             IconButton(
-              icon: Icon(Icons.delete_outline, color: colorScheme.error),
-              tooltip: 'Delete Budget',
+              icon: Icon(
+                Icons.delete_outline,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              tooltip: 'Hapus budget',
               onPressed: _confirmDeleteBudget,
             ),
+          const SizedBox(width: 8),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Month Switcher Header
-                      Card(
-                        elevation: 0,
-                        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.chevron_left),
-                                tooltip: 'Previous month',
-                                onPressed: _goToPreviousMonth,
-                              ),
-                              Text(
-                                _formatMonthYear(_yearMonth),
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.chevron_right),
-                                tooltip: 'Next month',
-                                onPressed: _goToNextMonth,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-
-                      // Header Title & Description
-                      Text(
-                        'Monthly Budget Setup',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Configure total budget and per-category spending limits',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Section 1: Total Budget Input
-                      Card(
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          side: BorderSide(
-                            color: colorScheme.outlineVariant.withValues(alpha: 0.6),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(Icons.account_balance_wallet_outlined,
-                                      color: colorScheme.primary, size: 22),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    'Total Monthly Budget',
-                                    style: theme.textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              TextFormField(
-                                controller: _totalLimitController,
-                                keyboardType: TextInputType.number,
-                                inputFormatters: const [
-                                  CurrencyInputFormatter(),
-                                ],
-                                decoration: const InputDecoration(
-                                  labelText: 'Total Budget Amount',
-                                  prefixText: 'Rp ',
-                                  hintText: '0',
-                                  border: OutlineInputBorder(),
-                                ),
-                                validator: (val) {
-                                  if (val == null || val.trim().isEmpty) {
-                                    return 'Please enter a total budget';
-                                  }
-                                  final amount = CurrencyFormatter.tryParse(val);
-                                  if (amount == null || amount <= 0) {
-                                    return 'Please enter an amount greater than 0';
-                                  }
-                                  return null;
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Section 2: Allocation Tracker & Live Summary
-                      _buildAllocationSummaryCard(theme, colorScheme),
-                      const SizedBox(height: 16),
-
-                      // Section 3: Per-Category Limits List
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    'Category Limits',
-                                    style: theme.textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: colorScheme.secondaryContainer,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Text(
-                                    '${_selectedCategories.length}',
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: colorScheme.onSecondaryContainer,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          OutlinedButton.icon(
-                            onPressed: _openAddCategorySheet,
-                            icon: const Icon(Icons.add, size: 18),
-                            label: const Text('Add Category'),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-
-                      if (_selectedCategories.isEmpty)
-                        Card(
-                          elevation: 0,
-                          color: colorScheme.surfaceContainerLow,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            side: BorderSide(
-                              color: colorScheme.outlineVariant.withValues(alpha: 0.4),
-                            ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                              children: [
-                                Icon(
-                                  Icons.category_outlined,
-                                  size: 40,
-                                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'No category limits configured',
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'Tap "+ Add Category" to set individual spending limits for specific expense categories.',
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      else
-                        ListView.separated(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: _selectedCategories.length,
-                          separatorBuilder: (ctx, idx) => const SizedBox(height: 8),
-                          itemBuilder: (ctx, index) {
-                            final category = _selectedCategories[index];
-                            final controller = _categoryControllers[category.id]!;
-                            final catColor = Color(category.color);
-                            final catIcon =
-                                DefaultCategories.getIconData(category.icon);
-
-                            return Card(
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                side: BorderSide(
-                                  color: colorScheme.outlineVariant
-                                      .withValues(alpha: 0.5),
-                                ),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 12,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 40,
-                                      height: 40,
-                                      decoration: BoxDecoration(
-                                        color: catColor.withValues(alpha: 0.15),
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: Icon(catIcon, color: catColor, size: 22),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      flex: 3,
-                                      child: Text(
-                                        category.name,
-                                        style: theme.textTheme.titleSmall?.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      flex: 4,
-                                      child: TextFormField(
-                                        controller: controller,
-                                        keyboardType: TextInputType.number,
-                                        inputFormatters: const [
-                                          CurrencyInputFormatter(),
-                                        ],
-                                        decoration: const InputDecoration(
-                                          prefixText: 'Rp ',
-                                          hintText: '0',
-                                          isDense: true,
-                                          contentPadding: EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 10,
-                                          ),
-                                          border: OutlineInputBorder(),
-                                        ),
-                                        validator: (val) {
-                                          if (val != null && val.trim().isNotEmpty) {
-                                            final amt =
-                                                CurrencyFormatter.tryParse(val);
-                                            if (amt == null || amt <= 0) {
-                                              return '> 0';
-                                            }
-                                          }
-                                          return null;
-                                        },
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    IconButton(
-                                      icon: Icon(
-                                        Icons.delete_outline,
-                                        color: colorScheme.error,
-                                        size: 20,
-                                      ),
-                                      tooltip: 'Remove',
-                                      onPressed: () => _removeCategory(category),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: FilledButton(
-            onPressed: _isSaving ? null : _saveBudget,
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-            child: _isSaving
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.check, size: 20),
-                      SizedBox(width: 8),
-                      Text(
-                        'Save Budget',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAllocationSummaryCard(ThemeData theme, ColorScheme colorScheme) {
-    final total = _parsedTotalLimit;
-    final allocated = _parsedCategoryTotal;
-    final unallocated = _unallocatedAmount;
-    final isOver = _isOverallocated;
-
-    final ratio = total > 0 ? (allocated / total).clamp(0.0, 1.0) : 0.0;
-    final progressColor = isOver
-        ? AppColors.budgetDanger
-        : (allocated == total && total > 0
-            ? AppColors.budgetSafe
-            : colorScheme.primary);
-
-    return Card(
-      elevation: 0,
-      color: isOver
-          ? colorScheme.errorContainer.withValues(alpha: 0.3)
-          : colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: isOver
-              ? colorScheme.error.withValues(alpha: 0.6)
-              : colorScheme.outlineVariant.withValues(alpha: 0.4),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Allocation Summary',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Text(
-                  '${(ratio * 100).toInt()}% allocated',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: progressColor,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
+            MonthSelectorHeader(
+              selectedYearMonth: _yearMonth,
+              onPrevious: () =>
+                  _changeMonth(YearMonthUtils.previousYearMonth(_yearMonth)),
+              onNext: () =>
+                  _changeMonth(YearMonthUtils.nextYearMonth(_yearMonth)),
+              onResetCurrent: () =>
+                  _changeMonth(YearMonthUtils.currentYearMonth()),
+              onMonthSelected: _changeMonth,
             ),
-            const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: ratio,
-                minHeight: 8,
-                semanticsLabel: 'Budget allocation progress',
-                semanticsValue: '${(ratio * 100).toInt()}%',
-                backgroundColor: colorScheme.surfaceContainerHighest,
-                valueColor: AlwaysStoppedAnimation<Color>(progressColor),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: _buildSummaryColumn(
-                    label: 'Allocated',
-                    amount: CurrencyFormatter.format(allocated),
-                    color: colorScheme.onSurface,
-                    theme: theme,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _buildSummaryColumn(
-                    label: isOver ? 'Over Budget' : 'Unallocated',
-                    amount: CurrencyFormatter.format(isOver ? (allocated - total) : unallocated),
-                    color: isOver
-                        ? AppColors.budgetDanger
-                        : (unallocated > 0 ? AppColors.budgetSafe : colorScheme.onSurfaceVariant),
-                    theme: theme,
-                    alignEnd: true,
-                  ),
-                ),
-              ],
-            ),
-
-            // Warning Banner if category limits exceed total budget (as specified in master plan)
-            if (isOver) ...[
-              const SizedBox(height: 12),
-              Semantics(
-                container: true,
-                liveRegion: true,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: colorScheme.errorContainer,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.warning_amber_rounded,
-                          color: colorScheme.onErrorContainer, size: 20),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Warning: Category limits (${CurrencyFormatter.format(allocated)}) exceed the total budget (${CurrencyFormatter.format(total)}) by ${CurrencyFormatter.format(allocated - total)}.',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onErrorContainer,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+            const SizedBox(height: 12),
+            if (_isLoading)
+              const AppLoadingState(
+                message: 'Memuat budget',
+                padding: EdgeInsets.zero,
+              )
+            else
+              Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    BigAmountField(
+                      controller: _totalLimitController,
+                      label: isCurrent
+                          ? 'Total budget bulan ini'
+                          : 'Total budget $_monthName',
+                      validator: (value) {
+                        final amount = CurrencyFormatter.tryParse(value);
+                        return amount == null || amount <= 0
+                            ? 'Isi total budget lebih dari Rp 0'
+                            : null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    _AllocationSummary(
+                      total: _parsedTotalLimit,
+                      allocated: _parsedCategoryTotal,
+                    ),
+                    const SizedBox(height: 16),
+                    SectionHeader(
+                      title: 'Batas per kategori',
+                      actionLabel: 'Tambah',
+                      onAction: _openAddCategorySheet,
+                    ),
+                    if (_selectedCategories.isEmpty)
+                      Text(
+                        'Belum ada. Tambahkan batas untuk kategori yang ingin '
+                        'Anda jaga, misalnya Makanan.',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
                       ),
-                    ],
-                  ),
+                    for (final category in _selectedCategories)
+                      _CategoryLimitRow(
+                        key: ValueKey(category.id),
+                        category: category,
+                        spent: spentByCategory[category.id] ?? 0,
+                        controller: _categoryControllers[category.id]!,
+                        onRemove: () => _removeCategory(category),
+                      ),
+                  ],
                 ),
               ),
-            ],
           ],
         ),
       ),
+      bottomNavigationBar: BottomActions(
+        children: [
+          BusyFilledButton(
+            label: 'Simpan budget',
+            isBusy: _isSaving,
+            onPressed: _isLoading ? null : _saveBudget,
+          ),
+        ],
+      ),
     );
   }
+}
 
-  Widget _buildSummaryColumn({
-    required String label,
-    required String amount,
-    required Color color,
-    required ThemeData theme,
-    bool alignEnd = false,
-  }) {
+/// How much of the total is divided over categories, with a warning when the
+/// category limits add up to more than the total.
+class _AllocationSummary extends StatelessWidget {
+  const _AllocationSummary({required this.total, required this.allocated});
+
+  final int total;
+  final int allocated;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isOver = total > 0 && allocated > total;
+
     return Column(
-      crossAxisAlignment:
-          alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ThinProgressBar(
+          ratio: total > 0 ? allocated / total : 0,
+          color: isOver ? colors.error : colors.primary,
+          height: 14,
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 12,
+          children: [
+            Text(
+              'Sudah dibagi ${allocated.toIdr()}',
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: colors.onSurfaceVariant),
+            ),
+            if (total > 0 && !isOver)
+              Text(
+                'Belum dibagi ${(total - allocated).toIdr()}',
+                style: theme.textTheme.labelMedium,
+              ),
+          ],
+        ),
+        if (isOver)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              'Batas kategori melebihi total budget sebesar '
+              '${(allocated - total).toIdr()}.',
+              style: theme.textTheme.labelMedium?.copyWith(color: colors.error),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _CategoryLimitRow extends StatelessWidget {
+  const _CategoryLimitRow({
+    super.key,
+    required this.category,
+    required this.spent,
+    required this.controller,
+    required this.onRemove,
+  });
+
+  final Category category;
+  final int spent;
+  final TextEditingController controller;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final name = category.displayName;
+
+    final label = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(name, style: theme.textTheme.titleSmall),
         Text(
-          label,
-          style: theme.textTheme.labelSmall?.copyWith(
+          'Terpakai ${spent.toIdr()}',
+          style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: 2),
-        Text(
-          amount,
-          style: theme.textTheme.titleSmall?.copyWith(
-            color: color,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
       ],
+    );
+    final field = Semantics(
+      label: 'Batas $name dalam rupiah',
+      child: TextFormField(
+        controller: controller,
+        keyboardType: TextInputType.number,
+        inputFormatters: const [CurrencyInputFormatter()],
+        textAlign: TextAlign.end,
+        style: theme.textTheme.titleSmall,
+        decoration: const InputDecoration(
+          hintText: '0',
+          contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 13),
+        ),
+        validator: (value) {
+          if (value == null || value.trim().isEmpty) return null;
+          final amount = CurrencyFormatter.tryParse(value);
+          return amount == null || amount <= 0 ? 'Harus lebih dari 0' : null;
+        },
+      ),
+    );
+    // Large text leaves no room for the name beside the field, so the field
+    // moves below it.
+    final stacked = MediaQuery.textScalerOf(context).scale(10) > 11.5;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          CategoryIcon(category, size: 24),
+          const SizedBox(width: 8),
+          Expanded(
+            child: stacked
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [label, const SizedBox(height: 8), field],
+                  )
+                : label,
+          ),
+          if (!stacked) ...[
+            const SizedBox(width: 8),
+            SizedBox(width: 112, child: field),
+          ],
+          IconButton(
+            icon: const Icon(Icons.close, size: 22),
+            tooltip: 'Hapus batas $name',
+            onPressed: onRemove,
+          ),
+        ],
+      ),
     );
   }
 }

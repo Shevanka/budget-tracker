@@ -1,6 +1,9 @@
+import 'package:budget_tracker/core/theme/app_theme.dart';
+import 'package:budget_tracker/core/utils/year_month_utils.dart';
 import 'package:budget_tracker/database/app_database.dart';
 import 'package:budget_tracker/database/converters/transaction_type.dart';
 import 'package:budget_tracker/database/daos/transaction_dao.dart';
+import 'package:budget_tracker/features/notification_watcher/providers/notification_watcher_provider.dart';
 import 'package:budget_tracker/features/transactions/domain/models/daily_transaction_group.dart';
 import 'package:budget_tracker/features/transactions/presentation/screens/transactions_screen.dart';
 import 'package:budget_tracker/features/transactions/presentation/widgets/daily_group_header.dart';
@@ -12,6 +15,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+class _AccessGranted extends NotificationAccessPermissionNotifier {
+  @override
+  Future<bool> build() async => true;
+}
 
 void main() {
   final testCategory = Category(
@@ -69,9 +77,16 @@ void main() {
 
     return ProviderScope(
       overrides: [
-        groupedTransactionsProvider.overrideWithValue(groupedState),
+        // Only the current month has data.
+        groupedTransactionsForMonthProvider.overrideWith(
+          (ref, month) => month == YearMonthUtils.currentYearMonth()
+              ? groupedState
+              : const AsyncValue.data([]),
+        ),
+        notificationAccessPermissionProvider.overrideWith(_AccessGranted.new),
       ],
       child: MaterialApp.router(
+        theme: AppTheme.lightTheme,
         routerConfig: router,
       ),
     );
@@ -87,12 +102,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(TransactionsEmptyState), findsOneWidget);
-      expect(find.text('No transactions yet'), findsOneWidget);
-      expect(
-        find.text('Tap + to record your first income or expense.'),
-        findsOneWidget,
-      );
-      expect(find.byType(FloatingActionButton), findsOneWidget);
+      expect(find.textContaining('Belum ada transaksi di'), findsOneWidget);
+      expect(find.text('Nyalakan catat otomatis'), findsNothing);
     });
 
     testWidgets('empty state button navigates to add transaction screen', (tester) async {
@@ -103,10 +114,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Find the "Add Transaction" button inside TransactionsEmptyState
+      // Find the "Catat transaksi" button inside TransactionsEmptyState
       final emptyStateButton = find.descendant(
         of: find.byType(TransactionsEmptyState),
-        matching: find.text('Add Transaction'),
+        matching: find.text('Catat transaksi'),
       );
       expect(emptyStateButton, findsOneWidget);
 
@@ -116,24 +127,7 @@ void main() {
       expect(find.text('Add Transaction Screen Target'), findsOneWidget);
     });
 
-    testWidgets('FAB navigates to add transaction screen', (tester) async {
-      await tester.pumpWidget(
-        createTestWidget(
-          groupedState: const AsyncValue.data([]),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      final fab = find.byType(FloatingActionButton);
-      expect(fab, findsOneWidget);
-
-      await tester.tap(fab);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Add Transaction Screen Target'), findsOneWidget);
-    });
-
-    testWidgets('renders loading state with progress indicator', (tester) async {
+    testWidgets('renders loading state', (tester) async {
       await tester.pumpWidget(
         createTestWidget(
           groupedState: const AsyncValue.loading(),
@@ -141,7 +135,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.textContaining('Memuat transaksi'), findsOneWidget);
     });
 
     testWidgets('renders error state on error', (tester) async {
@@ -152,8 +146,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Failed to load transactions'), findsOneWidget);
-      expect(find.text('Database failure'), findsOneWidget);
+      expect(find.text('Transaksi gagal dimuat'), findsOneWidget);
+      expect(find.text('Muat ulang'), findsOneWidget);
       expect(find.byIcon(Icons.error_outline), findsOneWidget);
     });
 
@@ -226,12 +220,13 @@ void main() {
 
       // Headers
       expect(find.byType(DailyGroupHeader), findsNWidgets(2));
-      expect(find.text('Today'), findsOneWidget);
-      expect(find.text('Yesterday'), findsOneWidget);
+      expect(find.textContaining('Hari ini, '), findsOneWidget);
+      expect(find.textContaining('Kemarin, '), findsOneWidget);
 
-      // Daily totals formatted in headers
+      // Net amount per day in the headers, amount per transaction
       expect(find.text('-Rp 50.000'), findsWidgets);
-      expect(find.text('+Rp 1.500.000'), findsWidgets);
+      expect(find.text('+Rp 1.450.000'), findsOneWidget);
+      expect(find.text('+Rp 1.500.000'), findsOneWidget);
       expect(find.text('-Rp 35.000'), findsWidgets);
 
       // Transaction items
@@ -277,9 +272,36 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // When note is null and category is null, displays 'Uncategorized'
-      expect(find.text('Uncategorized'), findsOneWidget);
+      // When note is null and category is null, displays 'Tanpa kategori'
+      expect(find.text('Tanpa kategori'), findsOneWidget);
       expect(find.text('-Rp 10.000'), findsWidgets);
+    });
+
+    testWidgets('shows one month at a time', (tester) async {
+      final now = DateTime.now();
+      await tester.pumpWidget(
+        createTestWidget(
+          groupedState: AsyncValue.data([
+            DailyTransactionGroup(
+              date: DateTime(now.year, now.month, now.day),
+              items: const [],
+              totalExpense: 10000,
+              totalIncome: 0,
+            ),
+          ]),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(DailyGroupHeader), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Bulan sebelumnya'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DailyGroupHeader), findsNothing);
+      expect(find.byType(TransactionsEmptyState), findsOneWidget);
+
+      await tester.tap(find.text('Kembali ke bulan ini'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DailyGroupHeader), findsOneWidget);
     });
   });
 }

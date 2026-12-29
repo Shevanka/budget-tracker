@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/id_generator.dart';
+import '../../../core/utils/year_month_utils.dart';
 import '../../../database/app_database.dart';
 import '../../../database/converters/transaction_type.dart';
 import '../../../database/daos/transaction_dao.dart';
@@ -22,6 +23,20 @@ final groupedTransactionsProvider =
     Provider.autoDispose<AsyncValue<List<DailyTransactionGroup>>>((ref) {
   final transactionsAsync = ref.watch(transactionsStreamProvider);
   return transactionsAsync.whenData(DailyTransactionGroup.fromTransactions);
+});
+
+/// Month shown on the transactions screen, in 'YYYY-MM' format.
+final selectedTransactionsMonthProvider =
+    StateProvider<String>((ref) => YearMonthUtils.currentYearMonth());
+
+/// Daily groups of one 'YYYY-MM' month.
+final groupedTransactionsForMonthProvider = Provider.autoDispose
+    .family<AsyncValue<List<DailyTransactionGroup>>, String>((ref, yearMonth) {
+  return ref.watch(groupedTransactionsProvider).whenData(
+        (groups) => groups
+            .where((g) => YearMonthUtils.toYearMonth(g.date) == yearMonth)
+            .toList(),
+      );
 });
 
 /// Fetches a single transaction by its ID.

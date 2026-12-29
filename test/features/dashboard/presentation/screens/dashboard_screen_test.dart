@@ -4,7 +4,7 @@ import 'package:budget_tracker/database/app_database.dart';
 import 'package:budget_tracker/database/converters/transaction_type.dart';
 import 'package:budget_tracker/database/daos/transaction_dao.dart';
 import 'package:budget_tracker/features/budget/domain/models/budget_status.dart';
-import 'package:budget_tracker/features/budget/presentation/widgets/monthly_budget_card.dart';
+import 'package:budget_tracker/features/budget/presentation/widgets/budget_overview.dart';
 import 'package:budget_tracker/features/budget/providers/budget_provider.dart';
 import 'package:budget_tracker/features/dashboard/domain/models/financial_summary.dart';
 import 'package:budget_tracker/features/dashboard/presentation/screens/dashboard_screen.dart';
@@ -205,49 +205,57 @@ void main() {
 
   group('DashboardScreen Presentation', () {
     testWidgets(
-        'renders month selector, net balance card, income/expense summaries, budget progress, and recent transactions',
+        'renders month, remaining budget, month summary, category budgets, and recent transactions',
         (tester) async {
       await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();
 
-      // App bar & Month Header
-      expect(find.text('Dashboard'), findsOneWidget);
       expect(find.byType(MonthSelectorHeader), findsOneWidget);
-      expect(find.text(YearMonthUtils.formatDisplay(currentMonth)), findsWidgets);
+      expect(find.text(YearMonthUtils.formatDisplay(currentMonth)), findsOneWidget);
 
-      // Balance Card
-      expect(find.byType(BalanceCard), findsOneWidget);
-      expect(find.text('Net Balance'), findsOneWidget);
+      // Remaining budget
+      expect(find.byType(BudgetOverview), findsOneWidget);
+      expect(find.text('Sisa budget'), findsOneWidget);
       expect(find.text('Rp 3.500.000'), findsOneWidget);
-      expect(find.textContaining('Surplus'), findsOneWidget);
+      expect(
+        find.textContaining('Terpakai Rp 1.500.000 dari Rp 5.000.000'),
+        findsOneWidget,
+      );
 
-      // Income & Expense Summaries
-      expect(find.byType(IncomeExpenseSummaryCard), findsOneWidget);
-      expect(find.text('Rp 5.000.000'), findsOneWidget);
-      expect(find.text('Rp 1.500.000'), findsWidgets);
+      // Month summary
+      expect(find.text('+Rp 5.000.000'), findsOneWidget);
+      expect(find.text('-Rp 1.500.000'), findsOneWidget);
+      expect(find.text('+Rp 3.500.000'), findsOneWidget);
 
-      // Budget Progress Section
-      expect(find.byType(DashboardBudgetSection), findsOneWidget);
-      expect(find.text('Budget Progress'), findsOneWidget);
-      expect(find.byType(MonthlyBudgetCard), findsOneWidget);
-      expect(find.text('of Rp 5.000.000'), findsOneWidget);
-      expect(find.text('30%'), findsOneWidget);
-      expect(find.text('Category Budgets'), findsOneWidget);
-      expect(find.text('Food & Dining'), findsWidgets);
+      // Category budgets
+      expect(find.text('Budget kategori'), findsOneWidget);
+      expect(find.text('Food & Dining'), findsOneWidget);
+      expect(find.text('Sisa Rp 1.200.000'), findsOneWidget);
 
-      // Recent Transactions Section
+      // Recent transactions
       expect(find.byType(DashboardRecentTransactions), findsOneWidget);
-      expect(find.text('Recent Transactions'), findsOneWidget);
+      expect(find.text('Transaksi terakhir'), findsOneWidget);
       expect(find.text('Dinner'), findsOneWidget);
       expect(find.text('-Rp 50.000'), findsOneWidget);
-      expect(find.text('See All Transactions'), findsOneWidget);
+    });
 
-      // Quick Action Buttons & FAB
-      final addButton = find.text('Add Transaction');
-      await tester.ensureVisible(addButton);
-      expect(addButton, findsOneWidget);
-      expect(find.text('Setup Budget'), findsOneWidget);
-      expect(find.byType(FloatingActionButton), findsOneWidget);
+    testWidgets('a month without budget and activity only offers how to start',
+        (tester) async {
+      await tester.pumpWidget(
+        createTestWidget(
+          summaries: const {},
+          budgetStatuses: const {},
+          recentTransactions: const {},
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Mulai dari budget bulan ini'), findsOneWidget);
+      expect(find.text('Transaksi terakhir'), findsNothing);
+
+      await tester.tap(find.text('Catat transaksi dulu'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add Transaction Target Screen'), findsOneWidget);
     });
 
     testWidgets('month navigation updates the displayed month and financial summary values',
@@ -255,26 +263,26 @@ void main() {
       await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();
 
-      expect(find.text('Rp 3.500.000'), findsOneWidget);
+      expect(find.text('+Rp 3.500.000'), findsOneWidget);
 
       // Tap previous month chevron
-      final prevButton = find.byTooltip('Previous month');
+      final prevButton = find.byTooltip('Bulan sebelumnya');
       expect(prevButton, findsOneWidget);
       await tester.tap(prevButton);
       await tester.pumpAndSettle();
 
       expect(find.text(YearMonthUtils.formatDisplay(prevMonth)), findsWidgets);
-      expect(find.text('This Month'), findsOneWidget);
-      expect(find.text('Rp 2.000.000'), findsOneWidget);
-      expect(find.text('Rp 3.000.000'), findsOneWidget);
-      expect(find.text('Rp 1.000.000'), findsWidgets);
+      expect(find.text('Kembali ke bulan ini'), findsOneWidget);
+      expect(find.text('+Rp 2.000.000'), findsOneWidget);
+      expect(find.text('+Rp 3.000.000'), findsOneWidget);
+      expect(find.text('-Rp 1.000.000'), findsOneWidget);
 
-      // Tap "This Month" chip to return to current month
-      await tester.tap(find.text('This Month'));
+      // Tap the reset link to return to current month
+      await tester.tap(find.text('Kembali ke bulan ini'));
       await tester.pumpAndSettle();
 
       expect(find.text(YearMonthUtils.formatDisplay(currentMonth)), findsWidgets);
-      expect(find.text('Rp 3.500.000'), findsOneWidget);
+      expect(find.text('+Rp 3.500.000'), findsOneWidget);
     });
 
     testWidgets('tapping month header dropdown opens MonthPickerDialog and updates month',
@@ -283,7 +291,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap the dropdown icon in MonthSelectorHeader
-      final dropdownIcon = find.byIcon(Icons.arrow_drop_down_rounded);
+      final dropdownIcon = find.byIcon(Icons.keyboard_arrow_down);
       expect(dropdownIcon, findsOneWidget);
       await tester.tap(dropdownIcon);
       await tester.pumpAndSettle();
@@ -292,7 +300,7 @@ void main() {
       expect(find.byType(MonthPickerDialog), findsOneWidget);
 
       // Tap Previous Year chevron in dialog to jump back 1 year
-      await tester.tap(find.byTooltip('Previous year'));
+      await tester.tap(find.byTooltip('Tahun sebelumnya'));
       await tester.pumpAndSettle();
 
       // Tap 'Jan'
@@ -327,83 +335,30 @@ void main() {
       expect(find.text(YearMonthUtils.formatDisplay(currentMonth)), findsWidgets);
     });
 
-    testWidgets('quick actions navigate to respective screens', (tester) async {
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
-
-      // Tap "Add Transaction" quick action button
-      final addButton = find.widgetWithText(FilledButton, 'Add Transaction');
-      await tester.ensureVisible(addButton);
-      await tester.tap(addButton);
-      await tester.pumpAndSettle();
-      expect(find.text('Add Transaction Target Screen'), findsOneWidget);
-    });
-
-    testWidgets('setup budget quick action navigates to budget setup screen',
+    testWidgets('recent transactions Lihat semua navigates to transactions tab',
         (tester) async {
       await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();
 
-      // Tap "Setup Budget" quick action button
-      final setupButton = find.text('Setup Budget');
-      await tester.ensureVisible(setupButton);
-      await tester.tap(setupButton);
-      await tester.pumpAndSettle();
-      expect(find.text('Budget Setup Target Screen'), findsOneWidget);
-    });
-
-    testWidgets('recent transactions See All button navigates to transactions tab',
-        (tester) async {
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
-
-      final seeAllButton = find.text('See All');
+      final seeAllButton = find.text('Lihat semua');
       await tester.ensureVisible(seeAllButton);
       await tester.tap(seeAllButton);
       await tester.pumpAndSettle();
       expect(find.text('Transactions Target Screen'), findsOneWidget);
     });
 
-    testWidgets('budget progress Manage button navigates to budget setup screen',
+    testWidgets('category budgets Atur button navigates to budget setup screen',
         (tester) async {
       await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Manage'));
+      await tester.ensureVisible(find.text('Atur'));
+      await tester.tap(find.text('Atur'));
       await tester.pumpAndSettle();
       expect(find.text('Budget Setup Target Screen'), findsOneWidget);
     });
 
-    testWidgets('app bar category manager button navigates to category manager screen',
-        (tester) async {
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byTooltip('Categories'));
-      await tester.pumpAndSettle();
-      expect(find.text('Category Manager Target Screen'), findsOneWidget);
-    });
-
-    testWidgets('app bar budget setup button navigates to budget setup screen',
-        (tester) async {
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byTooltip('Budget Setup'));
-      await tester.pumpAndSettle();
-      expect(find.text('Budget Setup Target Screen'), findsOneWidget);
-    });
-
-    testWidgets('FAB navigates to add transaction screen', (tester) async {
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byType(FloatingActionButton));
-      await tester.pumpAndSettle();
-      expect(find.text('Add Transaction Target Screen'), findsOneWidget);
-    });
-
-    testWidgets('renders error card when financial summary stream yields an error',
+    testWidgets('renders error when financial summary stream yields an error',
         (tester) async {
       await tester.pumpWidget(
         createTestWidget(
@@ -412,8 +367,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Failed to load financial summary'), findsOneWidget);
-      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Ringkasan bulan gagal dimuat'), findsOneWidget);
+      expect(find.text('Muat ulang'), findsOneWidget);
     });
 
     testWidgets('pull-to-refresh triggers refresh and re-ensures budget for month',

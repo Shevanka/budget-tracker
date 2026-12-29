@@ -51,25 +51,31 @@ void main() {
         'Feb',
         'Mar',
         'Apr',
-        'May',
+        'Mei',
         'Jun',
         'Jul',
-        'Aug',
+        'Agu',
         'Sep',
-        'Oct',
+        'Okt',
         'Nov',
-        'Dec'
+        'Des'
       ]) {
         expect(find.text(m), findsOneWidget);
       }
 
-      // Check 'Jun' (index 6) is a FilledButton because initial is 2026-06
-      final filledBtn = find.widgetWithText(FilledButton, 'Jun');
-      expect(filledBtn, findsOneWidget);
+      // 'Jun' is marked as selected because initial is 2026-06
+      expect(
+        tester.getSemantics(find.widgetWithText(TextButton, 'Jun')),
+        isSemantics(label: 'Jun', isButton: true, isSelected: true),
+      );
+      expect(
+        tester.getSemantics(find.widgetWithText(TextButton, 'Jul')),
+        isSemantics(label: 'Jul', isButton: true, isSelected: false),
+      );
 
       // Check footer actions
-      expect(find.text('This Month'), findsOneWidget);
-      expect(find.text('Cancel'), findsOneWidget);
+      expect(find.text('Bulan ini'), findsOneWidget);
+      expect(find.text('Batal'), findsOneWidget);
     });
 
     testWidgets('navigates years with chevron buttons and respects min/max boundaries',
@@ -86,8 +92,8 @@ void main() {
 
       expect(find.text('2025'), findsOneWidget);
 
-      final nextYearBtn = find.widgetWithIcon(IconButton, Icons.chevron_right_rounded);
-      final prevYearBtn = find.widgetWithIcon(IconButton, Icons.chevron_left_rounded);
+      final nextYearBtn = find.widgetWithIcon(IconButton, Icons.chevron_right);
+      final prevYearBtn = find.widgetWithIcon(IconButton, Icons.chevron_left);
 
       // Tap next year -> 2026
       await tester.tap(nextYearBtn);
@@ -124,8 +130,8 @@ void main() {
       await tester.tap(find.text('Open Dialog'));
       await tester.pumpAndSettle();
 
-      // Tap 'Oct'
-      await tester.tap(find.text('Oct'));
+      // Tap 'Okt'
+      await tester.tap(find.text('Okt'));
       await tester.pumpAndSettle();
 
       // Dialog closed
@@ -147,7 +153,7 @@ void main() {
       await tester.tap(find.text('Open Dialog'));
       await tester.pumpAndSettle();
 
-      final nextYearBtn = find.widgetWithIcon(IconButton, Icons.chevron_right_rounded);
+      final nextYearBtn = find.widgetWithIcon(IconButton, Icons.chevron_right);
 
       // Navigate to 2027
       await tester.tap(nextYearBtn);
@@ -164,7 +170,7 @@ void main() {
       expect(selected, '2027-02');
     });
 
-    testWidgets('tapping "This Month" pops dialog with current real year-month',
+    testWidgets('tapping "Bulan ini" pops dialog with current real year-month',
         (tester) async {
       String? selected;
       final currentRealMonth = YearMonthUtils.currentYearMonth();
@@ -178,15 +184,15 @@ void main() {
       await tester.tap(find.text('Open Dialog'));
       await tester.pumpAndSettle();
 
-      // Tap 'This Month'
-      await tester.tap(find.text('This Month'));
+      // Tap 'Bulan ini'
+      await tester.tap(find.text('Bulan ini'));
       await tester.pumpAndSettle();
 
       expect(find.byType(MonthPickerDialog), findsNothing);
       expect(selected, currentRealMonth);
     });
 
-    testWidgets('tapping "Cancel" pops dialog with null result',
+    testWidgets('tapping "Batal" pops dialog with null result',
         (tester) async {
       String? selected = 'initial-value';
       await tester.pumpWidget(buildTestDialog(
@@ -198,8 +204,8 @@ void main() {
       await tester.tap(find.text('Open Dialog'));
       await tester.pumpAndSettle();
 
-      // Tap 'Cancel'
-      await tester.tap(find.text('Cancel'));
+      // Tap 'Batal'
+      await tester.tap(find.text('Batal'));
       await tester.pumpAndSettle();
 
       expect(find.byType(MonthPickerDialog), findsNothing);

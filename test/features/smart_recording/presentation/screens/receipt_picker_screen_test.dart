@@ -3,9 +3,12 @@ import 'package:budget_tracker/features/smart_recording/presentation/screens/rec
 import 'package:budget_tracker/features/smart_recording/providers/smart_recording_provider.dart';
 import 'package:budget_tracker/features/smart_recording/services/image_picker_wrapper.dart';
 import 'package:budget_tracker/features/smart_recording/services/receipt_ocr_service.dart';
+import 'package:budget_tracker/features/smart_recording/models/parsed_receipt.dart';
+import 'package:budget_tracker/routing/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockImagePickerWrapper extends Mock implements ImagePickerWrapper {}
@@ -21,34 +24,80 @@ void main() {
     mockOcrService = MockReceiptOcrService();
   });
 
-  Widget buildTestWidget({
-    List<Override> overrides = const [],
-  }) {
+  /// Opens the picker from a start page that shows what the picker returned.
+  /// The review page returns the text 'reviewed'.
+  Widget buildTestWidget() {
+    Object? result;
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => StatefulBuilder(
+            builder: (context, setState) => Scaffold(
+              body: TextButton(
+                onPressed: () async {
+                  result = await context.push(AppRoute.receiptPicker.path);
+                  setState(() {});
+                },
+                child: Text('Start: $result'),
+              ),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.receiptPicker.path,
+          builder: (_, _) => const ReceiptPickerScreen(),
+        ),
+        GoRoute(
+          path: AppRoute.receiptReview.path,
+          builder: (context, state) {
+            final receipt = state.extra! as ParsedReceipt;
+            return Scaffold(
+              body: Column(
+                children: [
+                  Text('Review ${receipt.merchant} ${receipt.amount}'),
+                  TextButton(
+                    onPressed: () => context.pop('reviewed'),
+                    child: const Text('Finish'),
+                  ),
+                  TextButton(
+                    onPressed: () => context.pop(),
+                    child: const Text('Retake'),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ],
+    );
     return ProviderScope(
       overrides: [
         imagePickerWrapperProvider.overrideWithValue(mockPicker),
         receiptOcrServiceProvider.overrideWithValue(mockOcrService),
-        ...overrides,
       ],
-      child: const MaterialApp(
-        home: ReceiptPickerScreen(),
-      ),
+      child: MaterialApp.router(routerConfig: router),
     );
+  }
+
+  Future<void> openPicker(WidgetTester tester) async {
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start: null'));
+    await tester.pumpAndSettle();
   }
 
   group('ReceiptPickerScreen Widget Tests', () {
     testWidgets('renders header, scanning guidelines, and action buttons', (tester) async {
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
+      await openPicker(tester);
 
-      expect(find.text('Scan Receipt'), findsOneWidget);
-      expect(find.text('Receipt Scanner'), findsOneWidget);
-      expect(find.text('Tips Pemindaian Struk'), findsOneWidget);
-      expect(find.text('Ambil Foto Kamera'), findsOneWidget);
-      expect(find.text('Pilih dari Galeri'), findsOneWidget);
+      expect(find.text('Pindai struk'), findsOneWidget);
+      expect(find.text('Supaya terbaca jelas'), findsOneWidget);
+      expect(find.text('Ambil foto'), findsOneWidget);
+      expect(find.text('Pilih dari galeri'), findsOneWidget);
     });
 
-    testWidgets('tapping Ambil Foto Kamera triggers camera picker and displays success card',
+    testWidgets('tapping Ambil foto reads the photo and opens the review',
         (tester) async {
       const testPath = '/path/to/camera.jpg';
       final testResult = ReceiptScanResult(
@@ -63,23 +112,23 @@ void main() {
       when(() => mockOcrService.processImage(testPath))
           .thenAnswer((_) async => testResult);
 
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
+      await openPicker(tester);
 
-      await tester.tap(find.text('Ambil Foto Kamera'));
+      await tester.tap(find.text('Ambil foto'));
       await tester.pumpAndSettle();
 
       verify(() => mockPicker.pickImage(source: ReceiptImageSource.camera)).called(1);
       verify(() => mockOcrService.processImage(testPath)).called(1);
 
-      expect(find.text('Teks Berhasil Dikenali (2 baris)'), findsOneWidget);
-      expect(find.text('Toko / Merchant:'), findsOneWidget);
-      expect(find.text('INDOMARET'), findsWidgets);
-      expect(find.text('TOTAL Rp 54.000'), findsOneWidget);
-      expect(find.text('Gunakan Data Struk'), findsOneWidget);
+      expect(find.textContaining(RegExp('Review INDOMARET 54000', caseSensitive: false)), findsOneWidget);
+
+      // What the review returns goes back to the page that opened the picker.
+      await tester.tap(find.text('Finish'));
+      await tester.pumpAndSettle();
+      expect(find.text('Start: reviewed'), findsOneWidget);
     });
 
-    testWidgets('tapping Pilih dari Galeri triggers gallery picker', (tester) async {
+    testWidgets('tapping Pilih dari galeri reads the picture and opens the review', (tester) async {
       const testPath = '/path/to/gallery.jpg';
       final testResult = ReceiptScanResult(
         imagePath: testPath,
@@ -93,34 +142,41 @@ void main() {
       when(() => mockOcrService.processImage(testPath))
           .thenAnswer((_) async => testResult);
 
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
+      await openPicker(tester);
 
-      await tester.tap(find.text('Pilih dari Galeri'));
+      await tester.tap(find.text('Pilih dari galeri'));
       await tester.pumpAndSettle();
 
       verify(() => mockPicker.pickImage(source: ReceiptImageSource.gallery)).called(1);
       verify(() => mockOcrService.processImage(testPath)).called(1);
 
-      expect(find.text('Teks Berhasil Dikenali (2 baris)'), findsOneWidget);
-      expect(find.text('Toko / Merchant:'), findsOneWidget);
-      expect(find.text('ALFAMART'), findsWidgets);
+      expect(find.textContaining(RegExp('Review ALFAMART 32000', caseSensitive: false)), findsOneWidget);
+
+      // Coming back without a result allows another photo.
+      await tester.tap(find.text('Retake'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ambil foto'), findsOneWidget);
     });
 
-    testWidgets('cancelling picker shows cancellation snackbar', (tester) async {
+    testWidgets('cancelling the camera returns to the start of the picker', (tester) async {
       when(() => mockPicker.pickImage(source: ReceiptImageSource.camera))
           .thenAnswer((_) async => null);
 
-      await tester.pumpWidget(buildTestWidget());
+      await openPicker(tester);
+
+      await tester.tap(find.text('Ambil foto'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Ambil Foto Kamera'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Pengambilan gambar dibatalkan.'), findsOneWidget);
+      expect(find.text('Struk tidak terbaca'), findsNothing);
+      expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Ambil foto'))
+            .onPressed,
+        isNotNull,
+      );
     });
 
-    testWidgets('empty text OCR scan displays warning card and Coba Lagi button', (tester) async {
+    testWidgets('says so when the photo has no text, and allows another photo', (tester) async {
       const testPath = '/path/to/blurry.jpg';
       final emptyResult = ReceiptScanResult(
         imagePath: testPath,
@@ -134,36 +190,32 @@ void main() {
       when(() => mockOcrService.processImage(testPath))
           .thenAnswer((_) async => emptyResult);
 
-      await tester.pumpWidget(buildTestWidget());
+      await openPicker(tester);
+
+      await tester.tap(find.text('Ambil foto'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Ambil Foto Kamera'));
+      expect(find.text('Struk tidak terbaca'), findsOneWidget);
+      expect(find.textContaining('Tidak ada tulisan yang terbaca'), findsOneWidget);
+
+      await tester.tap(find.text('Ambil foto'));
       await tester.pumpAndSettle();
-
-      expect(find.text('Tidak Ada Teks Terdeteksi'), findsOneWidget);
-      expect(find.text('Coba Lagi'), findsOneWidget);
-
-      // Tap Coba Lagi to reset
-      await tester.tap(find.text('Coba Lagi'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Ambil Foto Kamera'), findsOneWidget);
+      verify(() => mockPicker.pickImage(source: ReceiptImageSource.camera)).called(2);
     });
 
-    testWidgets('OCR error displays error snackbar', (tester) async {
+    testWidgets('says what to do when reading the photo fails', (tester) async {
       const testPath = '/path/corrupted.jpg';
       when(() => mockPicker.pickImage(source: ReceiptImageSource.gallery))
           .thenAnswer((_) async => testPath);
       when(() => mockOcrService.processImage(testPath))
           .thenThrow(Exception('Corrupted file.'));
 
-      await tester.pumpWidget(buildTestWidget());
+      await openPicker(tester);
+
+      await tester.tap(find.text('Pilih dari galeri'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Pilih dari Galeri'));
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('Gagal memproses struk'), findsOneWidget);
+      expect(find.textContaining('Foto gagal diproses'), findsOneWidget);
     });
   });
 }

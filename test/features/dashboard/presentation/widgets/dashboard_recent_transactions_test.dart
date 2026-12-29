@@ -132,8 +132,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Section Header
-      expect(find.text('Recent Transactions'), findsOneWidget);
-      expect(find.text('See All'), findsOneWidget);
+      expect(find.text('Transaksi terakhir'), findsOneWidget);
+      expect(find.text('Lihat semua'), findsOneWidget);
 
       // First transaction (Expense)
       expect(find.text('GrabFood lunch'), findsOneWidget);
@@ -141,12 +141,9 @@ void main() {
       expect(find.text('-Rp 25.000'), findsOneWidget);
 
       // Second transaction (Income)
-      expect(find.text('Salary'), findsOneWidget);
+      expect(find.text('Gaji'), findsOneWidget);
       expect(find.textContaining('BCA'), findsOneWidget);
       expect(find.text('+Rp 5.000.000'), findsOneWidget);
-
-      // Bottom footer button
-      expect(find.text('See All Transactions'), findsOneWidget);
     });
 
     testWidgets('renders empty state when no transactions exist for the month',
@@ -157,37 +154,17 @@ void main() {
       await tester.pumpAndSettle();
 
       final displayMonth = YearMonthUtils.formatDisplay(currentMonth);
-      expect(find.text('No transactions in $displayMonth'), findsOneWidget);
-      expect(find.text('Add Transaction'), findsOneWidget);
-
-      // Tapping "Add Transaction" navigates to add transaction screen
-      await tester.tap(find.text('Add Transaction'));
-      await tester.pumpAndSettle();
-      expect(find.text('Add Transaction Screen Target'), findsOneWidget);
+      expect(find.text('Belum ada transaksi di $displayMonth.'), findsOneWidget);
     });
 
-    testWidgets('header See All button navigates to transactions tab',
+    testWidgets('Lihat semua opens the transactions tab on the same month',
         (tester) async {
       await tester.pumpWidget(
         createWidget(recentAsync: AsyncValue.data(sampleItems)),
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('See All'));
-      await tester.pumpAndSettle();
-      expect(find.text('Transactions Screen Target'), findsOneWidget);
-    });
-
-    testWidgets('footer See All Transactions button navigates to transactions tab',
-        (tester) async {
-      await tester.pumpWidget(
-        createWidget(recentAsync: AsyncValue.data(sampleItems)),
-      );
-      await tester.pumpAndSettle();
-
-      final footerButton = find.text('See All Transactions');
-      await tester.ensureVisible(footerButton);
-      await tester.tap(footerButton);
+      await tester.tap(find.text('Lihat semua'));
       await tester.pumpAndSettle();
       expect(find.text('Transactions Screen Target'), findsOneWidget);
     });
@@ -216,8 +193,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Failed to load recent transactions'), findsOneWidget);
-      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Transaksi gagal dimuat'), findsOneWidget);
+      expect(find.text('Muat ulang'), findsOneWidget);
     });
   });
 }

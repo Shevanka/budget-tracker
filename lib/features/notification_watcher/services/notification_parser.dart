@@ -422,7 +422,7 @@ class NotificationParser {
     // Strip trailing payment methods like 'pakai GoPay', 'menggunakan ShopeePay', 'dengan OVO'
     cleaned = cleaned.replaceAll(RegExp(r'\s+(?:pakai|menggunakan|dengan|melalui)\s+.*$', caseSensitive: false), '').trim();
 
-    return cleaned.isEmpty ? 'Unknown' : cleaned;
+    return cleaned.isEmpty ? 'Transaksi tanpa nama' : cleaned;
   }
 
   String _normalizeText(String input) {

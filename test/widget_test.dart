@@ -8,6 +8,7 @@ import 'package:budget_tracker/features/alerts/services/notification_service.dar
 import 'package:budget_tracker/features/budget/domain/models/budget_status.dart';
 import 'package:budget_tracker/features/budget/providers/budget_provider.dart';
 import 'package:budget_tracker/features/dashboard/domain/models/financial_summary.dart';
+import 'package:budget_tracker/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:budget_tracker/features/dashboard/providers/dashboard_provider.dart';
 import 'package:budget_tracker/features/notification_watcher/providers/draft_transaction_provider.dart';
 import 'package:budget_tracker/features/smart_recording/providers/smart_reminder_provider.dart';
@@ -72,14 +73,14 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Dashboard is the initial screen
-    expect(find.text('Dashboard'), findsWidgets);
-    expect(find.text('Net Balance'), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
 
-    // Verify 4 NavigationDestination tabs are present in NavigationBar
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('Transactions'), findsOneWidget);
-    expect(find.text('Reports'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
+    // Verify the 4 tabs and the add button
+    expect(find.text('Beranda'), findsOneWidget);
+    expect(find.text('Transaksi'), findsOneWidget);
+    expect(find.text('Laporan'), findsOneWidget);
+    expect(find.text('Setelan'), findsOneWidget);
+    expect(find.byTooltip('Catat transaksi'), findsOneWidget);
   });
 
   testWidgets('BudgetTrackerApp schedules reminders on start and after an expense',

@@ -40,16 +40,15 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      expect(find.text('Aktifkan Notifikasi Anggaran'), findsOneWidget);
+      expect(find.text('Nyalakan peringatan budget'), findsOneWidget);
       expect(
         find.text(
-          'Dapatkan peringatan otomatis saat pengeluaran Anda mencapai 80% atau melebihi 100% dari batas anggaran.',
+          'Anda diberi tahu saat pengeluaran mencapai 80% dan 100% dari budget.',
         ),
         findsOneWidget,
       );
-      expect(find.text('Aktifkan'), findsOneWidget);
-      expect(find.text('Nanti Saja'), findsOneWidget);
-      expect(find.byIcon(Icons.notifications_active_outlined), findsOneWidget);
+      expect(find.text('Nyalakan'), findsOneWidget);
+      expect(find.text('Nanti saja'), findsOneWidget);
     });
 
     testWidgets('hides banner (SizedBox.shrink) when permission is already granted',
@@ -60,11 +59,10 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      expect(find.text('Aktifkan Notifikasi Anggaran'), findsNothing);
-      expect(find.byType(Card), findsNothing);
+      expect(find.text('Nyalakan peringatan budget'), findsNothing);
     });
 
-    testWidgets('tapping Aktifkan calls requestPermission and refreshes banner',
+    testWidgets('tapping Nyalakan calls requestPermission and refreshes banner',
         (tester) async {
       when(() => mockNotificationService.isPermissionGranted())
           .thenAnswer((_) async => false);
@@ -74,45 +72,29 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      expect(find.text('Aktifkan'), findsOneWidget);
+      expect(find.text('Nyalakan'), findsOneWidget);
 
-      await tester.tap(find.text('Aktifkan'));
+      await tester.tap(find.text('Nyalakan'));
       await tester.pumpAndSettle();
 
       verify(() => mockNotificationService.requestPermission()).called(1);
       // Once permission is granted, banner should disappear
-      expect(find.text('Aktifkan Notifikasi Anggaran'), findsNothing);
+      expect(find.text('Nyalakan peringatan budget'), findsNothing);
     });
 
-    testWidgets('tapping Nanti Saja dismisses banner for session', (tester) async {
+    testWidgets('tapping Nanti saja dismisses banner for session', (tester) async {
       when(() => mockNotificationService.isPermissionGranted())
           .thenAnswer((_) async => false);
 
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      expect(find.text('Nanti Saja'), findsOneWidget);
+      expect(find.text('Nanti saja'), findsOneWidget);
 
-      await tester.tap(find.text('Nanti Saja'));
+      await tester.tap(find.text('Nanti saja'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Aktifkan Notifikasi Anggaran'), findsNothing);
-    });
-
-    testWidgets('tapping close icon dismisses banner for session', (tester) async {
-      when(() => mockNotificationService.isPermissionGranted())
-          .thenAnswer((_) async => false);
-
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
-
-      final closeButton = find.byTooltip('Tutup');
-      expect(closeButton, findsOneWidget);
-
-      await tester.tap(closeButton);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Aktifkan Notifikasi Anggaran'), findsNothing);
+      expect(find.text('Nyalakan peringatan budget'), findsNothing);
     });
 
     testWidgets('shows snackbar when permission request is denied', (tester) async {
@@ -124,12 +106,12 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Aktifkan'));
+      await tester.tap(find.text('Nyalakan'));
       await tester.pumpAndSettle();
 
       expect(
         find.text(
-          'Izin notifikasi tidak diberikan. Anda dapat mengaktifkannya di Pengaturan.',
+          'Izin notifikasi belum diberikan. Anda bisa menyalakannya di pengaturan ponsel.',
         ),
         findsOneWidget,
       );

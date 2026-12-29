@@ -98,12 +98,10 @@ void main() {
     test('lightTheme has styled components', () {
       final theme = AppTheme.lightTheme;
 
-      expect(theme.appBarTheme.centerTitle, isTrue);
+      expect(theme.appBarTheme.centerTitle, isFalse);
       expect(theme.appBarTheme.elevation, equals(0));
-      expect(theme.cardTheme.shape, isA<RoundedRectangleBorder>());
       expect(theme.inputDecorationTheme.filled, isTrue);
-      expect(theme.navigationBarTheme.labelBehavior,
-          equals(NavigationDestinationLabelBehavior.alwaysShow));
+      expect(theme.textTheme.bodyMedium?.fontFamily, 'PlusJakartaSans');
     });
   });
 }

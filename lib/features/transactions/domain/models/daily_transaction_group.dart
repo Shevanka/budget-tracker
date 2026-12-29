@@ -1,5 +1,4 @@
-import 'package:intl/intl.dart';
-
+import '../../../../core/utils/date_labels.dart';
 import '../../../../database/converters/transaction_type.dart';
 import '../../../../database/daos/transaction_dao.dart';
 
@@ -20,27 +19,9 @@ class DailyTransactionGroup {
   /// Net balance for this day (income - expense).
   int get netAmount => totalIncome - totalExpense;
 
-  /// Returns a user-friendly header label, e.g. "Today", "Yesterday", or "Mon, 15 Oct 2026".
-  String getDateHeaderLabel({DateTime? referenceNow}) {
-    final now = referenceNow ?? DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final target = DateTime(date.year, date.month, date.day);
-
-    if (today.year == target.year &&
-        today.month == target.month &&
-        today.day == target.day) {
-      return 'Today';
-    }
-
-    final yesterday = today.subtract(const Duration(days: 1));
-    if (yesterday.year == target.year &&
-        yesterday.month == target.month &&
-        yesterday.day == target.day) {
-      return 'Yesterday';
-    }
-
-    return DateFormat('EEE, d MMM yyyy').format(date);
-  }
+  /// Header label, e.g. "Hari ini, 18 November" or "Minggu, 15 November".
+  String getDateHeaderLabel({DateTime? referenceNow}) =>
+      DateLabels.day(date, now: referenceNow);
 
   /// Groups a flat list of [TransactionWithCategory] items by local calendar day (descending).
   static List<DailyTransactionGroup> fromTransactions(

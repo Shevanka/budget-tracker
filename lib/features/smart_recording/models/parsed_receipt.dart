@@ -38,6 +38,9 @@ class ParsedReceipt {
   /// Cleaned transaction lines with noise (NPWP, store addresses, cashiers, greetings) filtered out.
   final List<String> cleanLines;
 
+  /// Payment source chosen by the user while checking the receipt.
+  final String? source;
+
   const ParsedReceipt({
     this.merchant,
     this.amount,
@@ -49,6 +52,7 @@ class ParsedReceipt {
     this.lines = const [],
     this.items = const [],
     this.cleanLines = const [],
+    this.source,
   });
 
   /// Formatted amount string in Indonesian Rupiah (e.g. 'Rp 45.000') or '-' if not found.
@@ -117,6 +121,7 @@ class ParsedReceipt {
       lines: lines ?? this.lines,
       items: items ?? this.items,
       cleanLines: cleanLines ?? this.cleanLines,
+      source: source,
     );
   }
 

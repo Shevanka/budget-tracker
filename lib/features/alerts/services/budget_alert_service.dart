@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/utils/display_names.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/year_month_utils.dart';
 import '../../../../database/app_database.dart';
@@ -162,7 +163,7 @@ class BudgetAlertService {
       return null;
     }
 
-    final categoryName = status.category.name;
+    final categoryName = status.category.displayName;
     final percentage = status.percentage;
     final spentFormatted = CurrencyFormatter.format(status.spent);
     final limitFormatted = CurrencyFormatter.format(status.limit);
@@ -188,9 +189,9 @@ class BudgetAlertService {
         final notificationId = _generateNotificationId(
           'cat_100_${yearMonth}_$categoryId',
         );
-        final title = 'Anggaran Terlampaui: $categoryName';
+        final title = 'Budget Terlampaui: $categoryName';
         final body =
-            'Pengeluaran untuk $categoryName telah melebihi batas anggaran! Total: $spentFormatted dari $limitFormatted ($percentage%).';
+            'Pengeluaran untuk $categoryName telah melebihi batas budget! Total: $spentFormatted dari $limitFormatted ($percentage%).';
         final payload = jsonEncode({
           'type': 'category',
           'threshold': 100,
@@ -233,7 +234,7 @@ class BudgetAlertService {
         final notificationId = _generateNotificationId(
           'cat_80_${yearMonth}_$categoryId',
         );
-        final title = 'Peringatan Anggaran: $categoryName';
+        final title = 'Peringatan Budget: $categoryName';
         final body =
             'Pengeluaran untuk $categoryName telah mencapai $percentage% ($spentFormatted dari $limitFormatted).';
         final payload = jsonEncode({
@@ -300,9 +301,9 @@ class BudgetAlertService {
         final notificationId = _generateNotificationId(
           'monthly_100_$yearMonth',
         );
-        const title = 'Anggaran Bulanan Terlampaui!';
+        const title = 'Budget Bulanan Terlampaui!';
         final body =
-            'Total pengeluaran bulan ini telah melebihi batas anggaran! Total: $spentFormatted dari $limitFormatted ($percentage%).';
+            'Total pengeluaran bulan ini telah melebihi batas budget! Total: $spentFormatted dari $limitFormatted ($percentage%).';
         final payload = jsonEncode({
           'type': 'monthly',
           'threshold': 100,
@@ -341,7 +342,7 @@ class BudgetAlertService {
         final notificationId = _generateNotificationId(
           'monthly_80_$yearMonth',
         );
-        const title = 'Peringatan Anggaran Bulanan';
+        const title = 'Peringatan Budget Bulanan';
         final body =
             'Total pengeluaran bulan ini telah mencapai $percentage% ($spentFormatted dari $limitFormatted).';
         final payload = jsonEncode({

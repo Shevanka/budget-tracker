@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/widgets.dart';
-import '../../../../routing/app_routes.dart';
 import '../../../alerts/presentation/widgets/notification_permission_banner.dart';
 import '../../../budget/providers/budget_provider.dart';
 import '../../../notification_watcher/presentation/widgets/detected_transaction_banner.dart';
 import '../../providers/dashboard_provider.dart';
 import '../widgets/widgets.dart';
 
-/// The main dashboard screen displaying the active month selector,
-/// net balance card, income & expense summaries, and quick action buttons.
+/// Home screen. Answers "how much can I still spend?" first, then what needs
+/// review, then the month in detail.
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
@@ -33,134 +31,81 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final selectedMonth = ref.watch(selectedDashboardMonthProvider);
+    final month = ref.watch(selectedDashboardMonthProvider);
     final monthNotifier = ref.read(selectedDashboardMonthProvider.notifier);
-    final summaryAsync = ref.watch(monthlyFinancialSummaryProvider(selectedMonth));
+    final summaryAsync = ref.watch(monthlyFinancialSummaryProvider(month));
+    final hasBudget =
+        ref.watch(monthlyBudgetStatusProvider(month)).valueOrNull?.hasBudget ??
+            false;
+    // Before the first budget and transaction there is nothing to list yet.
+    final showDetails =
+        hasBudget || (summaryAsync.valueOrNull?.hasActivity ?? true);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Dashboard'),
-        actions: [
-          IconButton(
-            onPressed: () => context.push(AppRoute.budgetSetup.path),
-            icon: const Icon(Icons.tune_rounded),
-            tooltip: 'Budget Setup',
-          ),
-          IconButton(
-            onPressed: () => context.push(AppRoute.categoryManager.path),
-            icon: const Icon(Icons.category_outlined),
-            tooltip: 'Categories',
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          ref.invalidate(monthlyFinancialSummaryProvider(selectedMonth));
-          ref.invalidate(monthlyBudgetStatusProvider(selectedMonth));
-          ref.invalidate(previousAvailableBudgetProvider(selectedMonth));
-          ref.invalidate(recentTransactionsForMonthProvider(selectedMonth));
-          await ref
-              .read(budgetControllerProvider.notifier)
-              .ensureBudgetForMonth(selectedMonth);
-        },
-        child: GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onHorizontalDragEnd: (details) {
-            final velocity = details.primaryVelocity ?? 0;
-            if (velocity < -200) {
-              monthNotifier.nextMonth();
-            } else if (velocity > 200) {
-              monthNotifier.previousMonth();
-            }
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: () async {
+            ref.invalidate(monthlyFinancialSummaryProvider(month));
+            ref.invalidate(monthlyBudgetStatusProvider(month));
+            ref.invalidate(previousAvailableBudgetProvider(month));
+            ref.invalidate(recentTransactionsForMonthProvider(month));
+            await ref
+                .read(budgetControllerProvider.notifier)
+                .ensureBudgetForMonth(month);
           },
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Month Selector Header
-                MonthSelectorHeader(
-                  selectedYearMonth: selectedMonth,
-                  onPrevious: monthNotifier.previousMonth,
-                  onNext: monthNotifier.nextMonth,
-                  onResetCurrent: monthNotifier.resetToCurrentMonth,
-                  onMonthSelected: monthNotifier.setMonth,
-                ),
-                const SizedBox(height: 16),
-
-                // Financial Summary Cards
-                summaryAsync.when(
-                  loading: () => const AppLoadingState(
-                    height: 220,
-                    message: 'Loading financial summary...',
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onHorizontalDragEnd: (details) {
+              final velocity = details.primaryVelocity ?? 0;
+              if (velocity < -200) {
+                monthNotifier.nextMonth();
+              } else if (velocity > 200) {
+                monthNotifier.previousMonth();
+              }
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  MonthSelectorHeader(
+                    selectedYearMonth: month,
+                    onPrevious: monthNotifier.previousMonth,
+                    onNext: monthNotifier.nextMonth,
+                    onResetCurrent: monthNotifier.resetToCurrentMonth,
+                    onMonthSelected: monthNotifier.setMonth,
                   ),
-                  error: (error, _) => AppErrorState(
-                    isCard: true,
-                    title: 'Failed to load financial summary',
-                    message: error.toString(),
-                    onRetry: () => ref.invalidate(
-                      monthlyFinancialSummaryProvider(selectedMonth),
+                  const SizedBox(height: 12),
+                  DashboardBudgetOverview(selectedYearMonth: month),
+                  const DetectedTransactionBanner(),
+                  if (showDetails) ...[
+                    const SizedBox(height: 20),
+                    summaryAsync.when(
+                      loading: () => const AppLoadingState(
+                        message: 'Memuat ringkasan bulan',
+                        rows: 1,
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                      ),
+                      error: (_, _) => AppErrorState(
+                        title: 'Ringkasan bulan gagal dimuat',
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        onRetry: () => ref.invalidate(
+                          monthlyFinancialSummaryProvider(month),
+                        ),
+                      ),
+                      data: (summary) => MonthSummaryRows(summary: summary),
                     ),
-                  ),
-                  data: (summary) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Net Balance Card
-                      BalanceCard(summary: summary),
-                      const SizedBox(height: 12),
-
-                      // Income & Expense Dual Summary Card
-                      IncomeExpenseSummaryCard(summary: summary),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Budget Progress Section
-                DashboardBudgetSection(selectedYearMonth: selectedMonth),
-
-                // Notification Permission Banner (Android 13+)
-                const NotificationPermissionBanner(),
-
-                // Detected Transaction Banner (Bank & E-Wallet Notifications)
-                const DetectedTransactionBanner(),
-
-                const SizedBox(height: 20),
-
-                // Recent Transactions Section
-                DashboardRecentTransactions(selectedYearMonth: selectedMonth),
-
-                const SizedBox(height: 24),
-
-                // Quick Actions
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    FilledButton.icon(
-                      onPressed: () => context.push(AppRoute.addTransaction.path),
-                      icon: const Icon(Icons.add),
-                      label: const Text('Add Transaction'),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: () => context.push(AppRoute.budgetSetup.path),
-                      icon: const Icon(Icons.tune),
-                      label: const Text('Setup Budget'),
-                    ),
+                    const NotificationPermissionBanner(),
+                    DashboardCategoryBudgets(selectedYearMonth: month),
+                    const SizedBox(height: 24),
+                    DashboardRecentTransactions(selectedYearMonth: month),
                   ],
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push(AppRoute.addTransaction.path),
-        tooltip: 'Add Transaction',
-        child: const Icon(Icons.add),
       ),
     );
   }

@@ -21,7 +21,7 @@ void main() {
   }
 
   group('SpendingBarChart Widget Tests', () {
-    testWidgets('renders empty state when report has no expense data', (tester) async {
+    testWidgets('shows nothing when the period has no spending', (tester) async {
       final start = DateTime.utc(2026, 10, 1);
       final end = DateTime.utc(2026, 10, 7);
 
@@ -41,18 +41,11 @@ void main() {
       await tester.pumpWidget(buildTestChart(report: emptyReport));
       await tester.pumpAndSettle();
 
-      expect(find.text('Spending Over Time'), findsOneWidget);
-      expect(find.text('No spending recorded'), findsOneWidget);
-      expect(
-        find.text('Transactions will appear here as daily bars'),
-        findsOneWidget,
-      );
+      expect(find.text('Hari apa yang paling boros?'), findsNothing);
       expect(find.byType(BarChart), findsNothing);
-      expect(find.textContaining('Avg'), findsNothing);
-      expect(find.textContaining('Peak:'), findsNothing);
     });
 
-    testWidgets('renders bar chart, average badge, and peak day for week view', (tester) async {
+    testWidgets('renders bar chart, average, and peak day for week view', (tester) async {
       // 7 days: Monday to Sunday
       final monday = DateTime.utc(2026, 10, 12);
       final items = [
@@ -75,22 +68,24 @@ void main() {
       await tester.pumpWidget(buildTestChart(report: report));
       await tester.pumpAndSettle();
 
-      // Header & Stats
-      expect(find.text('Spending Over Time'), findsOneWidget);
-      expect(find.text('Avg Rp 100 rb/d'), findsOneWidget);
-      expect(find.text('Peak: 15 Oct (Rp 350.000)'), findsOneWidget);
+      expect(find.text('Hari apa yang paling boros?'), findsOneWidget);
+      expect(
+        find.text('15 Oktober, Rp 350.000. Garis putus-putus menandai '
+            'rata-rata Rp 100.000 per hari.'),
+        findsOneWidget,
+      );
 
       // BarChart is present
       expect(find.byType(BarChart), findsOneWidget);
 
       // Week day titles are shown
-      expect(find.text('Mon'), findsOneWidget);
-      expect(find.text('Tue'), findsOneWidget);
-      expect(find.text('Wed'), findsOneWidget);
-      expect(find.text('Thu'), findsOneWidget);
-      expect(find.text('Fri'), findsOneWidget);
-      expect(find.text('Sat'), findsOneWidget);
-      expect(find.text('Sun'), findsOneWidget);
+      expect(find.text('Sen'), findsOneWidget);
+      expect(find.text('Sel'), findsOneWidget);
+      expect(find.text('Rab'), findsOneWidget);
+      expect(find.text('Kam'), findsOneWidget);
+      expect(find.text('Jum'), findsOneWidget);
+      expect(find.text('Sab'), findsOneWidget);
+      expect(find.text('Min'), findsOneWidget);
     });
 
     testWidgets('renders month view with interval day titles', (tester) async {
@@ -116,21 +111,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(BarChart), findsOneWidget);
-      expect(find.text('Spending Over Time'), findsOneWidget);
 
-      // First day '1', interval days '5', '10', '15', '20', '25', '30', and last day '31'
-      expect(find.text('1'), findsOneWidget);
-      expect(find.text('5'), findsOneWidget);
-      expect(find.text('10'), findsOneWidget);
-      expect(find.text('15'), findsOneWidget);
-      expect(find.text('20'), findsOneWidget);
-      expect(find.text('25'), findsOneWidget);
-      expect(find.text('30'), findsOneWidget);
-      expect(find.text('31'), findsOneWidget);
-
-      // Non-interval day like '2' or '3' should not be present
+      // A label per week, and the last day.
+      for (final day in ['1', '8', '15', '22', '31']) {
+        expect(find.text(day), findsOneWidget);
+      }
       expect(find.text('2'), findsNothing);
-      expect(find.text('3'), findsNothing);
+      // Too close to the last day to fit.
+      expect(find.text('29'), findsNothing);
     });
   });
 }

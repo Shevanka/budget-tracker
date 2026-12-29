@@ -93,7 +93,7 @@ void main() {
       expect(find.text('INDOMARET'), findsOneWidget);
 
       // Ensure Save button is visible
-      final saveButton = find.widgetWithText(FilledButton, 'Save Transaction');
+      final saveButton = find.widgetWithText(FilledButton, 'Simpan pengeluaran');
       await tester.ensureVisible(saveButton);
       await tester.pumpAndSettle();
 

@@ -97,7 +97,7 @@ void main() {
       expect(group2.netAmount, 5000000);
     });
 
-    test('getDateHeaderLabel returns Today, Yesterday, and formatted date correctly', () {
+    test('getDateHeaderLabel names today, yesterday, and other days', () {
       final now = DateTime(2026, 10, 15, 14, 0);
 
       final todayGroup = DailyTransactionGroup(
@@ -106,7 +106,7 @@ void main() {
         totalExpense: 10000,
         totalIncome: 0,
       );
-      expect(todayGroup.getDateHeaderLabel(referenceNow: now), 'Today');
+      expect(todayGroup.getDateHeaderLabel(referenceNow: now), 'Hari ini, 15 Oktober');
 
       final yesterdayGroup = DailyTransactionGroup(
         date: DateTime(2026, 10, 14),
@@ -114,7 +114,7 @@ void main() {
         totalExpense: 20000,
         totalIncome: 0,
       );
-      expect(yesterdayGroup.getDateHeaderLabel(referenceNow: now), 'Yesterday');
+      expect(yesterdayGroup.getDateHeaderLabel(referenceNow: now), 'Kemarin, 14 Oktober');
 
       final pastGroup = DailyTransactionGroup(
         date: DateTime(2026, 10, 10),
@@ -122,7 +122,7 @@ void main() {
         totalExpense: 30000,
         totalIncome: 0,
       );
-      expect(pastGroup.getDateHeaderLabel(referenceNow: now), contains('10 Oct 2026'));
+      expect(pastGroup.getDateHeaderLabel(referenceNow: now), 'Sabtu, 10 Oktober');
     });
   });
 }

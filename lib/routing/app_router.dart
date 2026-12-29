@@ -6,6 +6,8 @@ import '../database/converters/transaction_type.dart';
 import '../features/budget/presentation/screens/budget_setup_screen.dart';
 import '../features/categories/presentation/screens/category_manager_screen.dart';
 import '../features/dashboard/presentation/screens/dashboard_screen.dart';
+import '../features/notification_watcher/presentation/screens/notification_access_screen.dart';
+import '../features/notification_watcher/presentation/screens/watched_apps_screen.dart';
 import '../features/reports/presentation/screens/reports_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
 import '../features/smart_recording/models/parsed_receipt.dart';
@@ -152,6 +154,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               : null;
           return ReceiptReviewScreen(initialReceipt: receipt);
         },
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoute.watchedApps.path,
+        name: AppRoute.watchedApps.name,
+        builder: (context, state) => const WatchedAppsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoute.notificationAccess.path,
+        name: AppRoute.notificationAccess.name,
+        builder: (context, state) => const NotificationAccessScreen(),
       ),
     ],
   );

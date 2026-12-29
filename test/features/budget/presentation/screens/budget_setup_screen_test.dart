@@ -8,6 +8,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Unmounts the screen after [body], so drift can close its query streams
+/// before the database closes.
+void testBudgetWidgets(String name, WidgetTesterCallback body) {
+  testWidgets(name, (tester) async {
+    try {
+      await body(tester);
+    } finally {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    }
+  });
+}
+
 void main() {
   late AppDatabase db;
 
@@ -77,54 +90,53 @@ void main() {
   }
 
   group('BudgetSetupScreen presentation', () {
-    testWidgets('renders all screen sections and month switcher header',
+    testBudgetWidgets('renders all screen sections and month switcher header',
         (tester) async {
       await pumpBudgetScreen(tester, initialYearMonth: '2026-10');
 
-      expect(find.text('Budget Setup'), findsOneWidget);
-      expect(find.text('October 2026'), findsOneWidget);
-      expect(find.text('Monthly Budget Setup'), findsOneWidget);
-      expect(find.text('Total Monthly Budget'), findsOneWidget);
-      expect(find.text('Allocation Summary'), findsOneWidget);
-      expect(find.text('Category Limits'), findsOneWidget);
-      expect(find.text('Save Budget'), findsOneWidget);
-      expect(find.text('No category limits configured'), findsOneWidget);
+      expect(find.text('Atur budget'), findsOneWidget);
+      expect(find.text('Oktober 2026'), findsOneWidget);
+      expect(find.text('Total budget Oktober 2026'), findsOneWidget);
+      expect(find.text('Sudah dibagi Rp 0'), findsOneWidget);
+      expect(find.text('Batas per kategori'), findsOneWidget);
+      expect(find.text('Simpan budget'), findsOneWidget);
+      expect(find.textContaining('Belum ada. Tambahkan batas'), findsOneWidget);
     });
 
-    testWidgets('navigates previous and next month using chevron buttons',
+    testBudgetWidgets('navigates previous and next month using chevron buttons',
         (tester) async {
       await pumpBudgetScreen(tester, initialYearMonth: '2026-10');
 
-      expect(find.text('October 2026'), findsOneWidget);
+      expect(find.text('Oktober 2026'), findsOneWidget);
 
       // Tap previous month
-      await tester.tap(find.byTooltip('Previous month'));
+      await tester.tap(find.byTooltip('Bulan sebelumnya'));
       await tester.pumpAndSettle();
 
       expect(find.text('September 2026'), findsOneWidget);
 
       // Tap next month twice
-      await tester.tap(find.byTooltip('Next month'));
+      await tester.tap(find.byTooltip('Bulan berikutnya'));
       await tester.pumpAndSettle();
-      expect(find.text('October 2026'), findsOneWidget);
+      expect(find.text('Oktober 2026'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Next month'));
+      await tester.tap(find.byTooltip('Bulan berikutnya'));
       await tester.pumpAndSettle();
       expect(find.text('November 2026'), findsOneWidget);
     });
   });
 
   group('BudgetSetupScreen category limits & live summary', () {
-    testWidgets('adds category limit from bottom sheet and removes it',
+    testBudgetWidgets('adds category limit from bottom sheet and removes it',
         (tester) async {
       await pumpBudgetScreen(tester, initialYearMonth: '2026-10');
 
-      // Tap "Add Category"
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Add Category'));
+      // Tap "Tambah"
+      await tester.tap(find.text('Tambah'));
       await tester.pumpAndSettle();
 
       // Bottom sheet appears
-      expect(find.text('Select Category to Budget'), findsOneWidget);
+      expect(find.text('Pilih kategori'), findsOneWidget);
       expect(find.text('Food & Dining'), findsOneWidget);
       expect(find.text('Transportation'), findsOneWidget);
       expect(find.text('Bills & Utilities'), findsOneWidget);
@@ -135,29 +147,29 @@ void main() {
 
       // Food & Dining is now in the list
       expect(find.text('Food & Dining'), findsOneWidget);
-      expect(find.text('No category limits configured'), findsNothing);
+      expect(find.textContaining('Belum ada. Tambahkan batas'), findsNothing);
 
       // Tap remove category
-      await tester.tap(find.byTooltip('Remove'));
+      await tester.tap(find.byTooltip('Hapus batas Food & Dining'));
       await tester.pumpAndSettle();
 
       // Food & Dining is removed
       expect(find.text('Food & Dining'), findsNothing);
-      expect(find.text('No category limits configured'), findsOneWidget);
+      expect(find.textContaining('Belum ada. Tambahkan batas'), findsOneWidget);
     });
 
-    testWidgets('live updates allocation summary and displays warning when overallocated',
+    testBudgetWidgets('live updates allocation summary and displays warning when overallocated',
         (tester) async {
       await pumpBudgetScreen(tester, initialYearMonth: '2026-10');
 
       // Set total budget to 2,000,000
       final totalBudgetField =
-          find.widgetWithText(TextFormField, 'Total Budget Amount');
+          find.byType(TextFormField).first;
       await tester.enterText(totalBudgetField, '2000000');
       await tester.pumpAndSettle();
 
       // Add Food & Dining with 1,500,000
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Add Category'));
+      await tester.tap(find.text('Tambah'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Food & Dining'));
       await tester.pumpAndSettle();
@@ -168,10 +180,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // Allocated: 1,500,000, Unallocated: 500,000
-      expect(find.text('Rp 1.500.000'), findsWidgets);
-      expect(find.text('Rp 500.000'), findsOneWidget);
-      expect(find.text('75% allocated'), findsOneWidget);
-      expect(find.textContaining('Warning: Category limits'), findsNothing);
+      expect(find.text('Sudah dibagi Rp 1.500.000'), findsOneWidget);
+      expect(find.text('Belum dibagi Rp 500.000'), findsOneWidget);
+      expect(find.textContaining('melebihi total budget'), findsNothing);
 
       // Now increase category limit to 2,500,000 -> exceeds total 2,000,000 by 500,000
       await tester.enterText(categoryFields.last, '2500000');
@@ -179,38 +190,38 @@ void main() {
 
       // Warning banner appears
       expect(
-        find.textContaining('Warning: Category limits (Rp 2.500.000) exceed the total budget (Rp 2.000.000) by Rp 500.000.'),
+        find.text('Batas kategori melebihi total budget sebesar Rp 500.000.'),
         findsOneWidget,
       );
-      expect(find.text('Over Budget'), findsOneWidget);
+      expect(find.textContaining('Belum dibagi'), findsNothing);
     });
   });
 
   group('BudgetSetupScreen mutations', () {
-    testWidgets('validates required positive total budget amount on save',
+    testBudgetWidgets('validates required positive total budget amount on save',
         (tester) async {
       await pumpBudgetScreen(tester, initialYearMonth: '2026-10');
 
       // Attempt save with empty budget
-      await tester.tap(find.text('Save Budget'));
+      await tester.tap(find.text('Simpan budget'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Please enter a total budget'), findsOneWidget);
+      expect(find.text('Isi total budget lebih dari Rp 0'), findsOneWidget);
     });
 
-    testWidgets('successfully saves new budget with category limits to database',
+    testBudgetWidgets('successfully saves new budget with category limits to database',
         (tester) async {
       await pumpBudgetScreen(tester, initialYearMonth: '2026-10');
 
       // Enter total budget: 5,000,000
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Total Budget Amount'),
+        find.byType(TextFormField).first,
         '5000000',
       );
       await tester.pumpAndSettle();
 
       // Add Food & Dining category limit: 2,000,000
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Add Category'));
+      await tester.tap(find.text('Tambah'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Food & Dining'));
       await tester.pumpAndSettle();
@@ -220,11 +231,11 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap Save Budget
-      await tester.tap(find.text('Save Budget'));
+      await tester.tap(find.text('Simpan budget'));
       await tester.pumpAndSettle();
 
       // Success snackbar appears
-      expect(find.text('Budget for October 2026 saved'), findsOneWidget);
+      expect(find.text('Budget Oktober 2026 disimpan'), findsOneWidget);
 
       // Verify in DB
       final savedBudget = await db.budgetDao.getBudgetForMonth('2026-10');
@@ -238,7 +249,7 @@ void main() {
       expect(savedLimits.first.limitAmount, 2000000);
     });
 
-    testWidgets('loads existing budget and allows deleting it with confirmation dialog',
+    testBudgetWidgets('loads existing budget and allows deleting it with confirmation dialog',
         (tester) async {
       // Seed an existing budget for 2026-10
       await db.budgetDao.insertBudgetWithCategories(
@@ -266,36 +277,36 @@ void main() {
       expect(find.text('1.500.000'), findsOneWidget);
 
       // Delete button appears in AppBar
-      expect(find.byTooltip('Delete Budget'), findsOneWidget);
+      expect(find.byTooltip('Hapus budget'), findsOneWidget);
 
       // Tap delete
-      await tester.tap(find.byTooltip('Delete Budget'));
+      await tester.tap(find.byTooltip('Hapus budget'));
       await tester.pumpAndSettle();
 
       // Confirmation dialog appears
-      expect(find.text('Delete Budget'), findsWidgets);
+      expect(find.text('Hapus budget Oktober 2026?'), findsOneWidget);
       expect(
         find.text(
-          'Are you sure you want to delete the budget for October 2026?\n\n'
-          'All category limits for this month will be removed.',
+          'Total budget dan semua batas kategori bulan ini dihapus. '
+          'Transaksi Anda tetap tersimpan.',
         ),
         findsOneWidget,
       );
 
       // Cancel first
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text('Batal'));
       await tester.pumpAndSettle();
 
       expect(await db.budgetDao.getBudgetForMonth('2026-10'), isNotNull);
 
       // Tap delete again and confirm
-      await tester.tap(find.byTooltip('Delete Budget'));
+      await tester.tap(find.byTooltip('Hapus budget'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Hapus budget'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Budget for October 2026 deleted'), findsOneWidget);
+      expect(find.text('Budget Oktober 2026 dihapus'), findsOneWidget);
       expect(await db.budgetDao.getBudgetForMonth('2026-10'), isNull);
     });
   });

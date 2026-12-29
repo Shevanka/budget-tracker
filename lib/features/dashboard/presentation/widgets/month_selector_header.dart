@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/year_month_utils.dart';
 import 'month_picker_dialog.dart';
 
-/// A header widget displaying the currently active month with left/right navigation controls,
-/// direct month picker dialog/dropdown trigger, and a 'This Month' jump chip.
+/// Month title that opens a month picker, with previous and next buttons and a
+/// way back to the current month.
 class MonthSelectorHeader extends StatelessWidget {
   final String selectedYearMonth;
   final VoidCallback onPrevious;
@@ -21,117 +21,124 @@ class MonthSelectorHeader extends StatelessWidget {
     this.onMonthSelected,
   });
 
+  Future<void> _pickMonth(BuildContext context) async {
+    final picked = await showMonthPickerDialog(
+      context: context,
+      initialYearMonth: selectedYearMonth,
+    );
+    if (picked != null && picked != selectedYearMonth) {
+      onMonthSelected!(picked);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PeriodSelector(
+      label: YearMonthUtils.formatDisplay(selectedYearMonth),
+      semanticsHint: 'Ketuk untuk memilih bulan',
+      onTapLabel: onMonthSelected == null ? null : () => _pickMonth(context),
+      onPrevious: onPrevious,
+      onNext: onNext,
+      previousTooltip: 'Bulan sebelumnya',
+      nextTooltip: 'Bulan berikutnya',
+      resetLabel: 'Kembali ke bulan ini',
+      onReset: selectedYearMonth == YearMonthUtils.currentYearMonth()
+          ? null
+          : onResetCurrent,
+    );
+  }
+}
+
+/// Title of a period with previous and next buttons at the right. A link back
+/// to the current period appears below when [onReset] is set.
+class PeriodSelector extends StatelessWidget {
+  const PeriodSelector({
+    super.key,
+    required this.label,
+    required this.onPrevious,
+    required this.onNext,
+    required this.previousTooltip,
+    required this.nextTooltip,
+    required this.resetLabel,
+    this.onReset,
+    this.onTapLabel,
+    this.semanticsHint,
+  });
+
+  final String label;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+  final String previousTooltip;
+  final String nextTooltip;
+  final String resetLabel;
+  final VoidCallback? onReset;
+  final VoidCallback? onTapLabel;
+  final String? semanticsHint;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final displayMonth = YearMonthUtils.formatDisplay(selectedYearMonth);
-    final isCurrentMonth =
-        selectedYearMonth == YearMonthUtils.currentYearMonth();
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Previous Month Button
-        IconButton(
-          onPressed: onPrevious,
-          icon: const Icon(Icons.chevron_left_rounded),
-          tooltip: 'Previous month',
-        ),
-
-        // Month Title & Current Month Chip
         Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            Semantics(
-              button: true,
-              label: 'Selected month $displayMonth. Tap to change month',
-              child: InkWell(
-                onTap: onMonthSelected != null
-                    ? () async {
-                        final picked = await showMonthPickerDialog(
-                          context: context,
-                          initialYearMonth: selectedYearMonth,
-                        );
-                        if (picked != null && picked != selectedYearMonth) {
-                          onMonthSelected!(picked);
-                        }
-                      }
-                    : null,
-                borderRadius: BorderRadius.circular(16),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.calendar_month_outlined,
-                          size: 18,
-                          color: colorScheme.primary,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          displayMonth,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Semantics(
+                  button: onTapLabel != null,
+                  hint: onTapLabel != null ? semanticsHint : null,
+                  child: InkWell(
+                    onTap: onTapLabel,
+                    borderRadius: BorderRadius.circular(8),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                label,
+                                style: theme.textTheme.titleLarge,
+                              ),
+                            ),
                           ),
-                        ),
-                        if (onMonthSelected != null) ...[
-                          const SizedBox(width: 2),
-                          Icon(
-                            Icons.arrow_drop_down_rounded,
-                            color: colorScheme.onSurfaceVariant,
-                            size: 22,
-                          ),
+                          if (onTapLabel != null) ...[
+                            const SizedBox(width: 4),
+                            const Icon(Icons.keyboard_arrow_down, size: 24),
+                          ],
                         ],
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (!isCurrentMonth && onResetCurrent != null) ...[
-              const SizedBox(width: 4),
-              Semantics(
-                button: true,
-                label: 'Jump to current month',
-                child: InkWell(
-                  onTap: onResetCurrent,
-                  borderRadius: BorderRadius.circular(12),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    child: Center(
-                      child: Container(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          'This Month',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onPrimaryContainer,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ],
+            ),
+            IconButton(
+              onPressed: onPrevious,
+              icon: const Icon(Icons.chevron_left),
+              tooltip: previousTooltip,
+            ),
+            IconButton(
+              onPressed: onNext,
+              icon: const Icon(Icons.chevron_right),
+              tooltip: nextTooltip,
+            ),
           ],
         ),
-
-        // Next Month Button
-        IconButton(
-          onPressed: onNext,
-          icon: const Icon(Icons.chevron_right_rounded),
-          tooltip: 'Next month',
-        ),
+        if (onReset != null)
+          TextButton(
+            onPressed: onReset,
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              textStyle: theme.textTheme.labelMedium,
+            ),
+            child: Text(resetLabel),
+          ),
       ],
     );
   }

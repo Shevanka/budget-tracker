@@ -2,19 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/default_categories.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/display_names.dart';
+import '../../../../core/widgets/widgets.dart';
 import '../../../../database/app_database.dart';
 import '../../../../database/converters/transaction_type.dart';
 import '../../providers/categories_provider.dart';
 import 'category_color_picker.dart';
 import 'category_icon_picker.dart';
 
-/// Modal bottom sheet for creating or editing a category.
+/// Opens [sheet] and returns the category it created, if any.
+Future<Category?> showCategorySheet(
+  BuildContext context,
+  AddEditCategorySheet sheet,
+) =>
+    showModalBottomSheet<Category>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => sheet,
+    );
+
+/// Bottom sheet for creating or editing a category. Pops with the new category
+/// after creating one.
 class AddEditCategorySheet extends ConsumerStatefulWidget {
   const AddEditCategorySheet({
     super.key,
     this.category,
     this.initialType = TransactionType.expense,
+    this.onDelete,
   });
 
   /// The existing category to edit, or `null` if creating a new category.
@@ -23,10 +38,11 @@ class AddEditCategorySheet extends ConsumerStatefulWidget {
   /// Default type when creating a new category.
   final TransactionType initialType;
 
-  /// Curated palette of vibrant category colors.
+  /// Called after the sheet closes when the user chooses to delete.
+  final VoidCallback? onDelete;
+
   static const List<int> availableColors = CategoryColorPicker.defaultColors;
 
-  /// Curated collection of Material icons for expense and income categories.
   static final List<IconData> availableIcons =
       CategoryIconPicker.allIcons.map((item) => item.icon).toList();
 
@@ -44,17 +60,18 @@ class _AddEditCategorySheetState extends ConsumerState<AddEditCategorySheet> {
   late IconData _selectedIcon;
   bool _isSaving = false;
 
-  bool get isEditing => widget.category != null;
+  bool get _isEditing => widget.category != null;
 
   @override
   void initState() {
     super.initState();
-    final cat = widget.category;
-    _nameController = TextEditingController(text: cat?.name ?? '');
-    _selectedType = cat?.type ?? widget.initialType;
-    _selectedColor = cat?.color ?? AddEditCategorySheet.availableColors.first;
-    _selectedIcon = cat != null
-        ? DefaultCategories.getIconData(cat.icon)
+    final category = widget.category;
+    _nameController = TextEditingController(text: category?.displayName ?? '');
+    _selectedType = category?.type ?? widget.initialType;
+    _selectedColor =
+        category?.color ?? AddEditCategorySheet.availableColors.first;
+    _selectedIcon = category != null
+        ? DefaultCategories.getIconData(category.icon)
         : (_selectedType == TransactionType.income
             ? Icons.payments
             : Icons.restaurant);
@@ -68,295 +85,115 @@ class _AddEditCategorySheetState extends ConsumerState<AddEditCategorySheet> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-
     setState(() => _isSaving = true);
 
     try {
-      final name = _nameController.text.trim();
-      final iconStr = _selectedIcon.codePoint.toString();
+      final name = storedCategoryName(widget.category, _nameController.text);
+      final icon = _selectedIcon.codePoint.toString();
       final controller = ref.read(categoryControllerProvider.notifier);
 
-      if (isEditing) {
+      Category? created;
+      if (_isEditing) {
         await controller.updateCategory(
           id: widget.category!.id,
           name: name,
-          icon: iconStr,
+          icon: icon,
           color: _selectedColor,
           type: _selectedType,
         );
       } else {
-        await controller.createCategory(
+        created = await controller.createCategory(
           name: name,
-          icon: iconStr,
+          icon: icon,
           color: _selectedColor,
           type: _selectedType,
         );
       }
-
-      if (mounted) {
-        Navigator.of(context).pop(true);
-      }
+      if (mounted) Navigator.of(context).pop(created);
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to save category: $e'),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
-        setState(() => _isSaving = false);
-      }
+      debugPrint('Failed to save category: $e');
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Kategori gagal disimpan. Coba lagi.')),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final viewInsets = MediaQuery.of(context).viewInsets;
+    final onDelete = widget.onDelete;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: viewInsets.bottom),
-      child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Bottom sheet handle
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: colorScheme.outlineVariant,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SheetHeader(title: _isEditing ? 'Ubah kategori' : 'Kategori baru'),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TransactionTypeChips(
+                    selected: _selectedType,
+                    onSelected: (type) => setState(() => _selectedType = type),
                   ),
-                ),
-
-                // Sheet Header
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      isEditing ? 'Edit Category' : 'Add Category',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      tooltip: 'Close',
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-
-                // Live Preview Card
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Color(_selectedColor).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Color(_selectedColor).withValues(alpha: 0.35),
-                    ),
+                  const SizedBox(height: 12),
+                  LabeledTextField(
+                    controller: _nameController,
+                    label: 'Nama kategori',
+                    hint: 'Misalnya Bensin',
+                    validator: (value) {
+                      final name = value?.trim() ?? '';
+                      if (name.isEmpty) return 'Isi nama kategori';
+                      if (name.length > 40) return 'Maksimal 40 huruf';
+                      return null;
+                    },
                   ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 52,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          color: Color(_selectedColor),
-                          borderRadius: BorderRadius.circular(14),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Color(_selectedColor).withValues(alpha: 0.4),
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          _selectedIcon,
-                          color: Colors.white,
-                          size: 28,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ValueListenableBuilder<TextEditingValue>(
-                              valueListenable: _nameController,
-                              builder: (context, value, _) {
-                                final text = value.text.trim();
-                                return Text(
-                                  text.isEmpty ? 'Category Name' : text,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color: text.isEmpty
-                                        ? colorScheme.onSurfaceVariant
-                                        : colorScheme.onSurface,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                );
-                              },
-                            ),
-                            const SizedBox(height: 4),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: _selectedType == TransactionType.income
-                                    ? AppColors.income.withValues(alpha: 0.15)
-                                    : AppColors.expense.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                _selectedType == TransactionType.income
-                                    ? 'Income Category'
-                                    : 'Expense Category',
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: _selectedType == TransactionType.income
-                                      ? AppColors.income
-                                      : AppColors.expense,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                  const SizedBox(height: 20),
+                  CategoryColorPicker(
+                    selectedColor: _selectedColor,
+                    onColorSelected: (color) =>
+                        setState(() => _selectedColor = color),
                   ),
-                ),
-                const SizedBox(height: 20),
-
-                // Transaction Type Segmented Selector
-                SegmentedButton<TransactionType>(
-                  segments: const [
-                    ButtonSegment<TransactionType>(
-                      value: TransactionType.expense,
-                      label: Text('Expense'),
-                      icon: Icon(Icons.arrow_downward, color: AppColors.expense),
-                    ),
-                    ButtonSegment<TransactionType>(
-                      value: TransactionType.income,
-                      label: Text('Income'),
-                      icon: Icon(Icons.arrow_upward, color: AppColors.income),
-                    ),
-                  ],
-                  selected: {_selectedType},
-                  onSelectionChanged: (newSelection) {
-                    setState(() {
-                      _selectedType = newSelection.first;
-                    });
-                  },
-                ),
-                const SizedBox(height: 16),
-
-                // Name Input Field
-                TextFormField(
-                  controller: _nameController,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Category Name',
-                    hintText: 'e.g. Groceries, Streaming, Freelance',
-                    prefixIcon: Icon(Icons.label_outline),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(12)),
-                    ),
+                  const SizedBox(height: 20),
+                  CategoryIconPicker(
+                    selectedIcon: _selectedIcon,
+                    selectedColor: _selectedColor,
+                    categoryType: _selectedType,
+                    onIconSelected: (icon) =>
+                        setState(() => _selectedIcon = icon),
                   ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Please enter a category name';
-                    }
-                    if (value.trim().length > 40) {
-                      return 'Category name must be 40 characters or less';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 20),
-
-                // Color Selection
-                CategoryColorPicker(
-                  selectedColor: _selectedColor,
-                  onColorSelected: (color) {
-                    setState(() => _selectedColor = color);
-                  },
-                ),
-                const SizedBox(height: 20),
-
-                // Icon Selection
-                CategoryIconPicker(
-                  selectedIcon: _selectedIcon,
-                  selectedColor: _selectedColor,
-                  categoryType: _selectedType,
-                  onIconSelected: (icon) {
-                    setState(() => _selectedIcon = icon);
-                  },
-                ),
-                const SizedBox(height: 24),
-
-                // Action Buttons
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: _isSaving
-                            ? null
-                            : () => Navigator.of(context).pop(),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: const Text('Cancel'),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: _isSaving ? null : _save,
-                        style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: _isSaving
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Text(isEditing ? 'Save Changes' : 'Create Category'),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
-      ),
+        BottomActions(
+          children: [
+            BusyFilledButton(
+              label: _isEditing ? 'Simpan perubahan' : 'Simpan kategori',
+              isBusy: _isSaving,
+              onPressed: _save,
+            ),
+            if (_isEditing && onDelete != null)
+              TextButton(
+                onPressed: _isSaving
+                    ? null
+                    : () {
+                        Navigator.of(context).pop();
+                        onDelete();
+                      },
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                ),
+                child: const Text('Hapus kategori'),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

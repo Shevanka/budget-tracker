@@ -111,11 +111,11 @@ void main() {
       await tester.pumpWidget(buildTestWidget(receipt: null));
       await tester.pumpAndSettle();
 
-      expect(find.text('Tinjau Data Struk'), findsOneWidget);
-      expect(find.text('Tidak ada data struk yang dipilih'), findsOneWidget);
-      expect(find.text('Pindai Struk Sekarang'), findsOneWidget);
+      expect(find.text('Periksa struk'), findsOneWidget);
+      expect(find.text('Belum ada struk'), findsOneWidget);
+      expect(find.text('Pindai struk'), findsOneWidget);
 
-      await tester.tap(find.text('Pindai Struk Sekarang'));
+      await tester.tap(find.text('Pindai struk'));
       await tester.pumpAndSettle();
 
       expect(find.text('Receipt Picker Screen Target'), findsOneWidget);
@@ -130,41 +130,40 @@ void main() {
       await tester.pumpWidget(buildTestWidget(receipt: sampleReceipt));
       await tester.pumpAndSettle();
 
-      expect(find.text('Tinjau Data Struk'), findsOneWidget);
-      expect(find.text('Teks Berhasil Dikenali'), findsOneWidget);
-      expect(find.textContaining('3 baris teks terdeteksi'), findsOneWidget);
+      expect(find.text('Periksa struk'), findsOneWidget);
+      expect(find.text('Tulisan asli di struk'), findsOneWidget);
 
       // Amount field contains 45.000
       final amountField = tester.widget<TextFormField>(
-        find.widgetWithText(TextFormField, 'Total Belanja'),
+        find.widgetWithText(TextFormField, 'Total belanja'),
       );
       expect(amountField.controller?.text, '45.000');
 
       // Merchant field contains INDOMARET
       final merchantField = tester.widget<TextFormField>(
-        find.widgetWithText(TextFormField, 'Nama Toko / Merchant'),
+        find.widgetWithText(TextFormField, 'Nama toko'),
       );
       expect(merchantField.controller?.text, 'INDOMARET');
 
-      // Category is Shopping
-      expect(find.text('Shopping'), findsOneWidget);
+      // The suggested category is selected
+      expect(find.text('Kategori, disarankan Belanja'), findsOneWidget);
       expect(
-        find.text('Saran otomatis untuk Shopping'),
-        findsOneWidget,
+        tester.getSemantics(find.bySemanticsLabel('Belanja')),
+        isSemantics(isSelected: true),
       );
 
-      // Default payment method is Cash
-      final sourceField = tester.widget<TextFormField>(
-        find.widgetWithText(TextFormField, 'Metode Pembayaran'),
+      // Default payment method is cash
+      expect(
+        tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Tunai')).selected,
+        isTrue,
       );
-      expect(sourceField.controller?.text, 'Cash');
 
       // Action buttons
-      expect(find.text('Konfirmasi & Simpan Transaksi'), findsOneWidget);
-      expect(find.text('Gunakan Data di Form Tambah'), findsOneWidget);
+      expect(find.text('Simpan pengeluaran'), findsOneWidget);
+      expect(find.text('Lengkapi di formulir'), findsOneWidget);
     });
 
-    testWidgets('allows editing merchant, amount, and payment method chips',
+    testWidgets('saves the edited merchant, amount, and payment method',
         (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.0;
@@ -175,24 +174,30 @@ void main() {
 
       // Change amount to 60.000
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Total Belanja'),
+        find.widgetWithText(TextFormField, 'Total belanja'),
         '60000',
       );
 
       // Change merchant
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Nama Toko / Merchant'),
+        find.widgetWithText(TextFormField, 'Nama toko'),
         'Alfamidi Dago',
       );
 
       // Select BCA chip
-      await tester.tap(find.widgetWithText(ChoiceChip, 'BCA'));
+      final bca = find.widgetWithText(ChoiceChip, 'BCA');
+      await tester.ensureVisible(bca);
+      await tester.tap(bca);
       await tester.pumpAndSettle();
 
-      final sourceField = tester.widget<TextFormField>(
-        find.widgetWithText(TextFormField, 'Metode Pembayaran'),
-      );
-      expect(sourceField.controller?.text, 'BCA');
+      await tester.tap(find.text('Simpan pengeluaran'));
+      await tester.pumpAndSettle();
+
+      final saved =
+          (await db.transactionDao.getTransactionsWithCategory()).single.transaction;
+      expect(saved.amount, 60000);
+      expect(saved.note, 'Alfamidi Dago');
+      expect(saved.source, 'BCA');
     });
 
     testWidgets('confirms and saves transaction directly to database', (tester) async {
@@ -204,7 +209,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap Confirm & Save
-      await tester.tap(find.text('Konfirmasi & Simpan Transaksi'));
+      await tester.tap(find.text('Simpan pengeluaran'));
       await tester.pumpAndSettle();
 
       // Verify transaction in DB
@@ -219,10 +224,10 @@ void main() {
 
       // SnackBar displayed
       expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('Transaksi disimpan:'), findsOneWidget);
+      expect(find.text('Pengeluaran Rp 45.000 dicatat'), findsOneWidget);
     });
 
-    testWidgets('opens full transaction editor when action icon is tapped', (tester) async {
+    testWidgets('Lengkapi di formulir opens the transaction form', (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -230,7 +235,7 @@ void main() {
       await tester.pumpWidget(buildTestWidget(receipt: sampleReceipt));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.open_in_new_rounded));
+      await tester.tap(find.text('Lengkapi di formulir'));
       await tester.pumpAndSettle();
 
       expect(find.text('Add Transaction Screen Target'), findsOneWidget);

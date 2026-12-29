@@ -3,119 +3,86 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../routing/app_routes.dart';
+import '../../models/draft_transaction.dart';
 import '../../providers/draft_transaction_provider.dart';
 
-/// In-app banner displayed on the dashboard when new unconfirmed transactions
-/// have been detected from banking and e-wallet notifications.
+/// Home screen banner that leads to the drafts read from bank and e-wallet
+/// notifications. Hidden when there are none.
 class DetectedTransactionBanner extends ConsumerWidget {
   const DetectedTransactionBanner({super.key});
 
+  static String _subtitle(List<DraftTransaction> drafts) {
+    if (drafts.length == 1) {
+      final draft = drafts.first;
+      return draft.isRecognized
+          ? '${draft.merchant} ${draft.formattedAmount}, dari ${draft.source}'
+          : 'Dari notifikasi ${draft.source}';
+    }
+    final sources = {for (final draft in drafts) draft.source}.toList();
+    return 'Dari notifikasi ${joinNames(sources)}';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final draftsAsync = ref.watch(pendingDraftTransactionsProvider);
+    final drafts = ref.watch(pendingDraftTransactionsProvider).valueOrNull;
+    if (drafts == null || drafts.isEmpty) return const SizedBox.shrink();
 
-    return draftsAsync.maybeWhen(
-      data: (drafts) {
-        if (drafts.isEmpty) {
-          return const SizedBox.shrink();
-        }
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final radius = BorderRadius.circular(16);
 
-        final theme = Theme.of(context);
-        final colorScheme = theme.colorScheme;
-        final count = drafts.length;
-        final firstDraft = drafts.first;
-
-        final title = count == 1
-            ? 'Transaksi Baru Terdeteksi'
-            : '$count Transaksi Baru Terdeteksi';
-
-        final subtitle = count == 1
-            ? '${firstDraft.formattedAmount} di ${firstDraft.merchant} (${firstDraft.source})'
-            : 'Ketuk untuk meninjau dan mengonfirmasi pengeluaran dari bank & e-wallet';
-
-        return Semantics(
-          container: true,
-          liveRegion: true,
-          label: '$title. $subtitle. Ketuk tombol Review untuk meninjau.',
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Material(
-              color: colorScheme.primaryContainer.withValues(alpha: 0.7),
-              borderRadius: BorderRadius.circular(16),
-              child: InkWell(
-                onTap: () => context.push(AppRoute.smartRecordingReview.path),
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: colorScheme.primary.withValues(alpha: 0.2),
+    return Padding(
+      padding: const EdgeInsets.only(top: 24),
+      child: Semantics(
+        button: true,
+        liveRegion: true,
+        child: Material(
+          color: colors.primaryContainer,
+          borderRadius: radius,
+          child: InkWell(
+            onTap: () => context.push(AppRoute.smartRecordingReview.path),
+            borderRadius: radius,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${drafts.length} transaksi menunggu ditinjau',
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        Text(
+                          _subtitle(drafts),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
                   ),
-                  child: Row(
-                    children: [
-                      ExcludeSemantics(
-                        child: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: colorScheme.primary,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.notifications_active_rounded,
-                            color: colorScheme.onPrimary,
-                            size: 24,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: colorScheme.onPrimaryContainer,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              subtitle,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Semantics(
-                        button: true,
-                        label: 'Tinjau $count transaksi terdeteksi',
-                        child: FilledButton.tonal(
-                          onPressed: () => context.push(AppRoute.smartRecordingReview.path),
-                          style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                            minimumSize: const Size(64, 48),
-                          ),
-                          child: const Text('Review'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                  const SizedBox(width: 12),
+                  Icon(Icons.chevron_right, color: colors.primary),
+                ],
               ),
             ),
           ),
-        );
-      },
-      orElse: () => const SizedBox.shrink(),
+        ),
+      ),
     );
   }
 }
+
+/// Joins names as a sentence: "A", "A dan B", "A, B, dan C", or
+/// "A, B, dan 3 lainnya".
+String joinNames(List<String> names) => switch (names) {
+      [] => '',
+      [final a] => a,
+      [final a, final b] => '$a dan $b',
+      [final a, final b, final c] => '$a, $b, dan $c',
+      [final a, final b, ...final rest] => '$a, $b, dan ${rest.length} lainnya',
+    };

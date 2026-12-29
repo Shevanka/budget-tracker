@@ -5,8 +5,7 @@ import 'package:budget_tracker/database/converters/transaction_type.dart';
 import 'package:budget_tracker/features/reports/domain/models/category_spending.dart';
 import 'package:budget_tracker/features/reports/domain/models/spending_over_time.dart';
 import 'package:budget_tracker/features/reports/presentation/screens/reports_screen.dart';
-import 'package:budget_tracker/features/reports/presentation/widgets/category_breakdown_list.dart';
-import 'package:budget_tracker/features/reports/presentation/widgets/category_pie_chart.dart';
+import 'package:budget_tracker/features/reports/presentation/widgets/category_composition.dart';
 import 'package:budget_tracker/features/reports/presentation/widgets/spending_bar_chart.dart';
 import 'package:budget_tracker/features/reports/providers/reports_provider.dart';
 import 'package:flutter/material.dart';
@@ -112,36 +111,26 @@ void main() {
   }
 
   group('ReportsScreen Presentation Tests', () {
-    testWidgets('renders reports screen with period selector (Month, Week, Custom), pie chart, top category insight, and bar chart',
+    testWidgets('renders period choice, total, composition, and bar chart',
         (tester) async {
       await tester.pumpWidget(buildTestScreen());
       await tester.pumpAndSettle();
 
       // App bar & mode selector
-      expect(find.text('Reports'), findsOneWidget);
-      expect(find.text('Month'), findsOneWidget);
-      expect(find.text('Week'), findsOneWidget);
-      expect(find.text('Custom'), findsOneWidget);
+      expect(find.text('Laporan'), findsOneWidget);
+      expect(find.text('Bulan'), findsOneWidget);
+      expect(find.text('Minggu'), findsOneWidget);
+      expect(find.text('Pilih tanggal'), findsOneWidget);
 
       // Period header
       expect(find.text(YearMonthUtils.formatDisplay(currentMonth)), findsOneWidget);
 
-      // Pie chart card
-      expect(find.byType(CategoryPieChart), findsOneWidget);
-      expect(find.text('Spending by Category'), findsOneWidget);
-      expect(find.text('Rp 1.500.000'), findsWidgets);
-
-      // Insights card
-      expect(find.text('Top Spending Category'), findsOneWidget);
-      expect(find.text('Food & Dining (100.0%)'), findsOneWidget);
-
-      // Spending bar chart card
+      expect(find.text('Total keluar'), findsOneWidget);
+      expect(find.text('Rp 1.500.000'), findsNWidgets(2));
+      expect(find.byType(CategoryComposition), findsOneWidget);
+      expect(find.text('Food & Dining'), findsOneWidget);
+      expect(find.text('100%'), findsOneWidget);
       expect(find.byType(SpendingBarChart), findsOneWidget);
-      expect(find.text('Spending Over Time'), findsOneWidget);
-
-      // Category breakdown list card
-      expect(find.byType(CategoryBreakdownList), findsOneWidget);
-      expect(find.text('Category Breakdown'), findsOneWidget);
     });
 
     testWidgets('switching between Month and Week toggles period view',
@@ -149,14 +138,14 @@ void main() {
       await tester.pumpWidget(buildTestScreen());
       await tester.pumpAndSettle();
 
-      // Tap 'Week' segment
-      await tester.tap(find.text('Week'));
+      // Tap 'Minggu' segment
+      await tester.tap(find.text('Minggu'));
       await tester.pumpAndSettle();
 
-      expect(find.text('This Week'), findsOneWidget);
+      expect(find.text('Minggu ini'), findsOneWidget);
 
-      // Tap 'Month' segment to return
-      await tester.tap(find.text('Month'));
+      // Tap 'Bulan' segment to return
+      await tester.tap(find.text('Bulan'));
       await tester.pumpAndSettle();
 
       expect(find.text(YearMonthUtils.formatDisplay(currentMonth)), findsOneWidget);
@@ -170,15 +159,15 @@ void main() {
       expect(find.text('Rp 1.500.000'), findsWidgets);
 
       // Tap previous month
-      await tester.tap(find.byTooltip('Previous month'));
+      await tester.tap(find.byTooltip('Bulan sebelumnya'));
       await tester.pumpAndSettle();
 
       expect(find.text(YearMonthUtils.formatDisplay(prevMonth)), findsOneWidget);
-      expect(find.text('This Month'), findsOneWidget);
+      expect(find.text('Kembali ke bulan ini'), findsOneWidget);
       expect(find.text('Rp 800.000'), findsWidgets);
 
-      // Tap 'This Month' chip
-      await tester.tap(find.text('This Month'));
+      // Tap 'Kembali ke bulan ini' chip
+      await tester.tap(find.text('Kembali ke bulan ini'));
       await tester.pumpAndSettle();
 
       expect(find.text(YearMonthUtils.formatDisplay(currentMonth)), findsOneWidget);
@@ -189,26 +178,27 @@ void main() {
       await tester.pumpWidget(buildTestScreen());
       await tester.pumpAndSettle();
 
-      // Tap 'Week' segment
-      await tester.tap(find.text('Week'));
+      // Tap 'Minggu' segment
+      await tester.tap(find.text('Minggu'));
       await tester.pumpAndSettle();
 
-      expect(find.text('This Week'), findsOneWidget);
+      expect(find.text('Minggu ini'), findsOneWidget);
 
       // Tap previous week
-      await tester.tap(find.byTooltip('Previous week'));
+      await tester.tap(find.byTooltip('Minggu sebelumnya'));
       await tester.pumpAndSettle();
 
-      // Previous week should show date span and 'This Week' reset chip
-      expect(find.text('This Week'), findsOneWidget); // In the chip
-      expect(find.byTooltip('Next week'), findsOneWidget);
+      // Minggu sebelumnya should show date span and a link back
+      expect(find.text('Minggu ini'), findsNothing);
+      expect(find.text('Kembali ke minggu ini'), findsOneWidget);
+      expect(find.byTooltip('Minggu berikutnya'), findsOneWidget);
 
-      // Tap 'This Week' reset chip
-      await tester.tap(find.text('This Week'));
+      // Tap the reset link
+      await tester.tap(find.text('Kembali ke minggu ini'));
       await tester.pumpAndSettle();
 
       // Returned to current week header
-      expect(find.text('This Week'), findsOneWidget);
+      expect(find.text('Minggu ini'), findsOneWidget);
     });
 
     testWidgets('custom period view displays preset chips and date range button',
@@ -216,43 +206,31 @@ void main() {
       await tester.pumpWidget(buildTestScreen());
       await tester.pumpAndSettle();
 
-      // Tap 'Custom' segment
-      await tester.tap(find.text('Custom'));
+      // Tap 'Pilih tanggal' segment
+      await tester.tap(find.text('Pilih tanggal'));
       await tester.pumpAndSettle();
 
       // Custom controls rendered
-      expect(find.text('Last 30 Days'), findsWidgets);
-      expect(find.text('Last 7 Days'), findsOneWidget);
-      expect(find.textContaining('This Year'), findsOneWidget);
+      expect(find.text('30 hari terakhir'), findsWidgets);
+      expect(find.text('7 hari terakhir'), findsOneWidget);
+      expect(find.text('Tahun ini'), findsOneWidget);
 
-      // Tap 'Last 7 Days' preset chip
-      await tester.tap(find.text('Last 7 Days'));
+      // Tap '7 hari terakhir' preset chip
+      await tester.tap(find.text('7 hari terakhir'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Last 7 Days'), findsWidgets);
+      expect(find.text('7 hari terakhir'), findsWidgets);
     });
 
-    testWidgets('tapping a category in breakdown list selects and highlights it',
-        (tester) async {
-      await tester.pumpWidget(buildTestScreen());
+    testWidgets('a period without spending says so', (tester) async {
+      await tester.pumpWidget(buildTestScreen(reports: const {}));
       await tester.pumpAndSettle();
 
-      final foodTile = find.descendant(
-        of: find.byType(CategoryBreakdownList),
-        matching: find.text('Food & Dining'),
-      );
-      expect(foodTile, findsOneWidget);
-
-      await tester.ensureVisible(foodTile);
-      await tester.tap(foodTile);
-      await tester.pumpAndSettle();
-
-      // Tap again to deselect
-      await tester.tap(foodTile);
-      await tester.pumpAndSettle();
+      expect(find.text('Belum ada pengeluaran'), findsOneWidget);
+      expect(find.byType(CategoryComposition), findsNothing);
     });
 
-    testWidgets('renders error card when report stream yields error',
+    testWidgets('renders error when report stream yields error',
         (tester) async {
       await tester.pumpWidget(
         buildTestScreen(
@@ -261,8 +239,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Failed to load spending report'), findsOneWidget);
-      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Laporan gagal dimuat'), findsOneWidget);
+      expect(find.text('Muat ulang'), findsOneWidget);
     });
   });
 }

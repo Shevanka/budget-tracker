@@ -6,7 +6,7 @@ import '../../../routing/app_routes.dart';
 import '../../alerts/services/notification_service.dart';
 import '../models/smart_reminder_status.dart';
 
-/// Service responsible for periodic smart reminder notifications ("Did you spend today?").
+/// Service responsible for periodic smart reminder notifications ("Sudah catat pengeluaran hari ini?").
 ///
 /// Evaluates daily transaction recording and reminds users if they haven't logged
 /// any expenses for the day.
@@ -20,15 +20,9 @@ class SmartReminderService {
   /// Default notification ID for the smart reminder.
   static const int reminderNotificationId = 888888;
 
-  /// Standard English notification title and body.
-  static const String defaultTitle = 'Did you spend today?';
+  static const String defaultTitle = 'Sudah catat pengeluaran hari ini?';
   static const String defaultBody =
-      "You haven't recorded any expenses today. Tap to add your spending before the day ends!";
-
-  /// Standard Indonesian notification title and body.
-  static const String defaultIndonesianTitle = 'Sudah catat pengeluaran hari ini?';
-  static const String defaultIndonesianBody =
-      'Kamu belum mencatat pengeluaran hari ini. Ketuk untuk mencatat transaksi sebelum hari berganti!';
+      'Belum ada pengeluaran tercatat hari ini. Ketuk untuk mencatat.';
 
   SmartReminderService({
     required AppDatabase db,
@@ -67,7 +61,7 @@ class SmartReminderService {
       const title = defaultTitle;
       final body = expenseCount == 0
           ? defaultBody
-          : 'Great job! You have logged $expenseCount expense${expenseCount > 1 ? 's' : ''} today.';
+          : 'Hari ini sudah ada $expenseCount pengeluaran tercatat.';
 
       await _notificationService.showReminder(
         id: reminderNotificationId,
@@ -82,9 +76,9 @@ class SmartReminderService {
         todayExpenseSum: expenseSum,
         notificationTitle: title,
         notificationBody: body,
-        message: expenseCount == 0
-            ? 'Reminder sent: No expenses recorded today.'
-            : 'Simulated reminder sent: $expenseCount expense(s) already logged.',
+        message: force
+            ? 'Contoh pengingat dikirim'
+            : 'Pengingat dikirim. Belum ada pengeluaran hari ini.',
       );
     }
 
@@ -92,7 +86,7 @@ class SmartReminderService {
       didNotify: false,
       todayExpenseCount: expenseCount,
       todayExpenseSum: expenseSum,
-      message: 'Reminder skipped: User already logged $expenseCount expense(s) today.',
+      message: 'Pengingat dilewati. Sudah ada $expenseCount pengeluaran hari ini.',
     );
   }
 

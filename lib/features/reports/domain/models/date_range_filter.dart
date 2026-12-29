@@ -61,7 +61,7 @@ class DateRangeFilter {
         monday.day == nowMonday.day;
 
     final label = isCurrent
-        ? 'This Week'
+        ? 'Minggu ini'
         : (monday.year == sunday.year
             ? '${DateFormat('d MMM').format(monday)} – ${DateFormat('d MMM yyyy').format(sunday)}'
             : '${DateFormat('d MMM yyyy').format(monday)} – ${DateFormat('d MMM yyyy').format(sunday)}');

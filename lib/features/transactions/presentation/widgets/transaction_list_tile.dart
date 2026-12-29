@@ -1,124 +1,92 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
-import '../../../../core/constants/default_categories.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_custom_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../../core/utils/date_labels.dart';
+import '../../../../core/utils/display_names.dart';
+import '../../../../core/widgets/widgets.dart';
 import '../../../../database/converters/transaction_type.dart';
 import '../../../../database/daos/transaction_dao.dart';
 import '../../../../routing/app_routes.dart';
 
-/// Card-style list tile for displaying an individual transaction.
+/// One transaction. Opens the edit form when tapped.
 class TransactionListTile extends StatelessWidget {
   const TransactionListTile({
     super.key,
     required this.item,
     this.onTap,
+    this.showTime = true,
   });
 
   final TransactionWithCategory item;
   final VoidCallback? onTap;
+  final bool showTime;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final tx = item.transaction;
-    final cat = item.category;
+    final transaction = item.transaction;
+    final category = item.category;
+    final isExpense = transaction.type == TransactionType.expense;
 
-    final isExpense = tx.type == TransactionType.expense;
-    final categoryColor =
-        cat != null ? Color(cat.color) : theme.colorScheme.primary;
-    final iconData = cat != null
-        ? DefaultCategories.getIconData(cat.icon)
-        : Icons.receipt_long;
+    final note = transaction.note?.trim() ?? '';
+    final categoryName = category?.displayName ?? 'Tanpa kategori';
+    final title = note.isNotEmpty ? note : categoryName;
+    final details = [
+      if (note.isNotEmpty) categoryName,
+      sourceDisplayName(transaction.source),
+      if (showTime) DateLabels.time(transaction.date.toLocal()),
+    ].join(', ');
+    final amount = transaction.amount.toIdr();
 
-    final hasNote = tx.note != null && tx.note!.trim().isNotEmpty;
-    final titleText = hasNote ? tx.note!.trim() : (cat?.name ?? 'Uncategorized');
-
-    final timeStr = DateFormat('HH:mm').format(tx.date.toLocal());
-    final subtitleParts = <String>[];
-    if (hasNote && cat != null) {
-      subtitleParts.add(cat.name);
-    }
-    subtitleParts.add(tx.source);
-    subtitleParts.add(timeStr);
-    final subtitleText = subtitleParts.join(' · ');
-
-    final amountColor = isExpense ? AppColors.expense : AppColors.income;
-    final amountPrefix = isExpense ? '-' : '+';
-    final amountText = '$amountPrefix${CurrencyFormatter.format(tx.amount)}';
-
-    final typeStr = isExpense ? 'Pengeluaran' : 'Pemasukan';
-    final semanticLabel = '$titleText, $subtitleText, $typeStr ${CurrencyFormatter.format(tx.amount)}';
+    void open() => context.push(
+          AppRoute.editTransaction.path.replaceAll(':id', transaction.id),
+        );
 
     return Semantics(
-      container: true,
       button: true,
-      label: semanticLabel,
+      label: '$title, $details, '
+          '${isExpense ? 'pengeluaran' : 'pemasukan'} $amount',
+      excludeSemantics: true,
+      onTap: onTap ?? open,
       child: InkWell(
-        onTap: onTap ??
-            () {
-              context.push(
-                AppRoute.editTransaction.path.replaceAll(':id', tx.id),
-              );
-            },
+        onTap: onTap ?? open,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           child: Row(
             children: [
-              // Category Icon Badge (Exclude decorative icon from screen reader)
-              ExcludeSemantics(
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: categoryColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    iconData,
-                    color: categoryColor,
-                    size: 24,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
-
-              // Note / Category & Source Info
+              CategoryIconTile(category),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      titleText,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                      maxLines: 1,
+                      title,
+                      style: theme.textTheme.titleSmall,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
                     Text(
-                      subtitleText,
+                      details,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 12),
-
-              // Amount Display
               Text(
-                amountText,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: amountColor,
+                isExpense ? '-$amount' : '+$amount',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: isExpense
+                      ? context.customColors.expense
+                      : context.customColors.income,
                 ),
               ),
             ],
