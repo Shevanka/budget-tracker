@@ -5,7 +5,8 @@ import '../../transactions/providers/transactions_provider.dart';
 import '../models/draft_transaction.dart';
 import 'notification_watcher_provider.dart';
 
-/// Streams unconfirmed draft transactions derived from unparsed notification logs.
+/// Streams unconfirmed draft transactions derived from unparsed notification logs,
+/// leaving out promotions and other notifications that are not transactions.
 final pendingDraftTransactionsProvider =
     StreamProvider.autoDispose<List<DraftTransaction>>((ref) {
   final parser = ref.watch(notificationParserProvider);
@@ -23,7 +24,7 @@ final pendingDraftTransactionsProvider =
         log: log,
         parsed: parsed,
       );
-    }).toList();
+    }).where((draft) => draft.mayBeTransaction).toList();
   });
 });
 

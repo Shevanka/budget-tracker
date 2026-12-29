@@ -79,6 +79,52 @@ void main() {
       expect(mandiriDraft.suggestedCategoryId, equals(DefaultCategories.foodId));
     });
 
+    Future<List<String?>> pendingBodies(List<(String?, String)> notifications) async {
+      final container = ProviderContainer(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final logService = container.read(notificationLogServiceProvider);
+      for (final (title, body) in notifications) {
+        await logService.logRaw(appPackage: 'com.gojek.gopay', title: title, body: body);
+      }
+      final drafts = await container.read(pendingDraftTransactionsProvider.future);
+      return drafts.map((d) => d.rawBody).toList();
+    }
+
+    test('promotional notifications do not become drafts', () async {
+      expect(
+        await pendingBodies([
+          ('KPR balé properti 2026', 'Cari rumah, simulasi KPR, hingga pengajuan KPR'),
+          (
+            'GoPay Later QRIS di sini',
+            'Coba belanja pake GoPay Later via pembayaran QRIS. Lebih praktis, bunganya 0%, dan ada cashback tiap hari. Cobain!',
+          ),
+          (
+            'Paket Data Rp1 buat kamu',
+            'Check in 7 hari di Nonton Anime dan klaim paket data Rp1 spesial buat kamu!',
+          ),
+          (null, 'Gunakan GoPay untuk hemat hingga Rp 20.000 minggu ini.'),
+          (null, 'Voucher diskon Rp 15.000 sudah masuk ke kantongmu. Yuk jajan di GoFood!'),
+        ]),
+        isEmpty,
+      );
+    });
+
+    test('unrecognized notifications that may be transactions stay in review', () async {
+      const bodies = [
+        'Tagihan listrik Rp 150.000 sudah lunas',
+        'Belanja Rp 50.000 sukses, kamu dapat cashback Rp 500',
+      ];
+      expect(
+        await pendingBodies([for (final body in bodies) (null, body)]),
+        unorderedEquals(bodies),
+      );
+    });
+
     test('confirmDraft creates transaction and marks log as parsed', () async {
       final container = ProviderContainer(
         overrides: [

@@ -34,6 +34,26 @@ class DraftTransaction {
   /// Whether this draft was successfully recognized as a financial transaction.
   bool get isRecognized => parsed != null;
 
+  static final _amountPattern =
+      RegExp(r'\b(?:rp\.?|idr)\s*\d', caseSensitive: false);
+  static final _promoPattern = RegExp(
+    r'\b(?:promo|diskon|cashback|voucher|hemat|hingga|klaim)\b',
+    caseSensitive: false,
+  );
+  static final _successPattern =
+      RegExp(r'\b(?:berhasil|sukses)\b', caseSensitive: false);
+
+  /// Whether this notification is worth reviewing.
+  ///
+  /// Unrecognized ones are kept if they mention an amount and do not read like
+  /// a promotion, since they may be transactions in an unsupported format.
+  bool get mayBeTransaction {
+    if (isRecognized) return true;
+    final text = '${rawTitle ?? ''} ${rawBody ?? ''}';
+    if (!_amountPattern.hasMatch(text)) return false;
+    return !_promoPattern.hasMatch(text) || _successPattern.hasMatch(text);
+  }
+
   /// Detected amount in IDR (or 0 if unrecognized).
   int get amount => parsed?.amount ?? 0;
 
