@@ -170,6 +170,38 @@ void main() {
       expect(unparsed, isEmpty);
     });
 
+    test('deleting a linked transaction unlinks the log and keeps it handled', () async {
+      await db.categoryDao.insertCategory(
+        CategoriesCompanion(
+          id: const drift.Value('cat-food'),
+          name: const drift.Value('Food'),
+          icon: const drift.Value('restaurant'),
+          color: const drift.Value(0xFF43A047),
+          createdAt: drift.Value(DateTime.utc(2026, 10, 1)),
+        ),
+      );
+      await db.transactionDao.insertTransaction(
+        TransactionsCompanion(
+          id: const drift.Value('tx-100'),
+          amount: const drift.Value(35000),
+          type: const drift.Value(TransactionType.expense),
+          categoryId: const drift.Value('cat-food'),
+          source: const drift.Value('Mandiri'),
+          date: drift.Value(DateTime.utc(2026, 10, 30)),
+          createdAt: drift.Value(DateTime.utc(2026, 10, 30)),
+        ),
+      );
+      final log = await logService.logRaw(appPackage: 'com.bca', body: 'Rp 35.000');
+      await logService.markAsParsed(logId: log!.id, transactionId: 'tx-100');
+
+      expect(await db.transactionDao.deleteTransaction('tx-100'), 1);
+
+      expect(await db.transactionDao.getTransactionById('tx-100'), isNull);
+      final updated = await logService.getLogById(log.id);
+      expect(updated!.transactionId, isNull);
+      expect(updated.parsed, isTrue);
+    });
+
     test('deleteLog removes the entry from the database', () async {
       final log = await logService.logRaw(
         appPackage: 'id.dana',
@@ -244,6 +276,39 @@ void main() {
       final fromDb = await logService.getLogById(payload.log.id);
       expect(fromDb, isNotNull);
       expect(fromDb!.body, contains('Dapatkan diskon 50%'));
+    });
+
+    test('processEvent records the same notification only once', () async {
+      final first = await watcherService.processEvent(createEvent());
+      final second = await watcherService.processEvent(createEvent());
+
+      expect(first, isNotNull);
+      expect(second, isNull);
+      expect(await logService.getAllLogs(), hasLength(1));
+    });
+
+    test('processEvent keeps identical purchases posted at different times', () async {
+      final posted = DateTime.utc(2026, 10, 30, 14).millisecondsSinceEpoch;
+      await watcherService.processEvent(createEvent(timestamp: posted));
+      await watcherService.processEvent(createEvent(timestamp: posted + 60000));
+
+      expect(await logService.getAllLogs(), hasLength(2));
+    });
+
+    test('processEvent matches truncated live text with full drawer text', () async {
+      final full = 'Pembelian Rp 45.000 ${'x' * 600}';
+      await watcherService
+          .processEvent(createEvent(content: '${full.substring(0, 500)}...'));
+
+      expect(await watcherService.processEvent(createEvent(content: full)), isNull);
+    });
+
+    test('processEvent does not recapture a dismissed notification', () async {
+      final payload = await watcherService.processEvent(createEvent());
+      await logService.dismissLog(payload!.log.id);
+
+      expect(await watcherService.processEvent(createEvent()), isNull);
+      expect(await logService.getUnparsedLogs(), isEmpty);
     });
 
     test('processEvent returns null when event is dismissed or unwatched', () async {

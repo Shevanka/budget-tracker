@@ -86,11 +86,11 @@ class DraftTransactionController extends AutoDisposeAsyncNotifier<void> {
     }
   }
 
-  /// Dismisses / deletes an unconfirmed notification log so it no longer appears in review.
+  /// Dismisses an unconfirmed notification log so it no longer appears in review.
   Future<bool> dismissDraft(String logId) async {
     try {
       final logService = ref.read(notificationLogServiceProvider);
-      await logService.deleteLog(logId);
+      await logService.dismissLog(logId);
       return true;
     } catch (e, st) {
       state = AsyncValue.error(e, st);

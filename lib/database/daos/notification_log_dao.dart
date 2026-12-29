@@ -23,6 +23,16 @@ class NotificationLogDao extends DatabaseAccessor<AppDatabase>
     return into(notificationLogs).insert(_normalizeUtc(entry));
   }
 
+  /// Inserts [entry] unless a log with the same id already exists.
+  ///
+  /// Returns the inserted row, or `null` if it was a duplicate.
+  Future<NotificationLog?> insertLogIfAbsent(NotificationLogsCompanion entry) {
+    return into(notificationLogs).insertReturningOrNull(
+      _normalizeUtc(entry),
+      mode: InsertMode.insertOrIgnore,
+    );
+  }
+
   /// Fetches a notification log by id.
   Future<NotificationLog?> getLogById(String id) {
     return (select(notificationLogs)..where((tbl) => tbl.id.equals(id)))
@@ -86,6 +96,12 @@ class NotificationLogDao extends DatabaseAccessor<AppDatabase>
         transactionId: Value(transactionId),
       ),
     );
+  }
+
+  /// Marks a log as handled without linking it to a transaction.
+  Future<int> markAsDismissed(String logId) {
+    return (update(notificationLogs)..where((tbl) => tbl.id.equals(logId)))
+        .write(const NotificationLogsCompanion(parsed: Value(true)));
   }
 
   /// Deletes a notification log.

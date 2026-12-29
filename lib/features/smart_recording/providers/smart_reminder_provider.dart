@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,12 +21,10 @@ const smartReminderMinutePrefKey = 'smart_reminder_minute';
 final smartReminderServiceProvider = Provider<SmartReminderService>((ref) {
   final db = ref.watch(databaseProvider);
   final notificationService = ref.watch(notificationServiceProvider);
-  final service = SmartReminderService(
+  return SmartReminderService(
     db: db,
     notificationService: notificationService,
   );
-  ref.onDispose(service.dispose);
-  return service;
 });
 
 /// State notifier managing whether daily smart spending reminders are enabled.
@@ -82,6 +81,12 @@ final smartReminderTimeProvider =
     NotifierProvider<SmartReminderTimeNotifier, TimeOfDay>(
   SmartReminderTimeNotifier.new,
 );
+
+/// Emits whenever transactions change, so reminders can be rescheduled.
+final transactionTableUpdatesProvider = StreamProvider<Object>((ref) {
+  final db = ref.watch(databaseProvider);
+  return db.tableUpdates(TableUpdateQuery.onTable(db.transactions));
+});
 
 /// Evaluates today's transaction status for smart reminders asynchronously.
 final smartReminderStatusProvider =

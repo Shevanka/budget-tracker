@@ -1,16 +1,27 @@
 import 'package:budget_tracker/app.dart';
+import 'package:budget_tracker/core/constants/default_categories.dart';
 import 'package:budget_tracker/database/app_database.dart';
+import 'package:budget_tracker/database/converters/transaction_type.dart';
 import 'package:budget_tracker/database/database_provider.dart';
+import 'package:budget_tracker/features/alerts/providers/alerts_provider.dart';
+import 'package:budget_tracker/features/alerts/services/notification_service.dart';
 import 'package:budget_tracker/features/budget/domain/models/budget_status.dart';
 import 'package:budget_tracker/features/budget/providers/budget_provider.dart';
 import 'package:budget_tracker/features/dashboard/domain/models/financial_summary.dart';
 import 'package:budget_tracker/features/dashboard/providers/dashboard_provider.dart';
 import 'package:budget_tracker/features/notification_watcher/providers/draft_transaction_provider.dart';
+import 'package:budget_tracker/features/smart_recording/providers/smart_reminder_provider.dart';
+import 'package:budget_tracker/features/smart_recording/services/smart_reminder_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class MockNotificationService extends Mock implements NotificationService {}
 
 void main() {
+  setUpAll(() => registerFallbackValue(DateTime(2026)));
+
   testWidgets('BudgetTrackerApp smoke test renders navigation and dashboard',
       (WidgetTester tester) async {
     final db = AppDatabase.inMemory();
@@ -69,5 +80,65 @@ void main() {
     expect(find.text('Transactions'), findsOneWidget);
     expect(find.text('Reports'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
+  });
+
+  testWidgets('BudgetTrackerApp schedules reminders on start and after an expense',
+      (WidgetTester tester) async {
+    final db = AppDatabase.inMemory(seedDefaults: true);
+    addTearDown(db.close);
+    final notifications = MockNotificationService();
+    final scheduled = <DateTime>[];
+    when(() => notifications.isPermissionGranted()).thenAnswer((_) async => true);
+    when(() => notifications.cancel(any())).thenAnswer((_) async {});
+    when(
+      () => notifications.scheduleReminder(
+        id: any(named: 'id'),
+        title: any(named: 'title'),
+        body: any(named: 'body'),
+        scheduledDate: any(named: 'scheduledDate'),
+        payload: any(named: 'payload'),
+      ),
+    ).thenAnswer((invocation) async {
+      scheduled.add(invocation.namedArguments[#scheduledDate] as DateTime);
+    });
+
+    final now = DateTime.now();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          notificationServiceProvider.overrideWithValue(notifications),
+          smartReminderServiceProvider.overrideWithValue(
+            SmartReminderService(
+              db: db,
+              notificationService: notifications,
+              clock: () => DateTime(now.year, now.month, now.day, 12),
+            ),
+          ),
+        ],
+        child: const BudgetTrackerApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(scheduled.first, DateTime(now.year, now.month, now.day, 20));
+
+    scheduled.clear();
+    await db.transactionDao.insertTransaction(
+      TransactionsCompanion.insert(
+        id: 'tx-1',
+        amount: 20000,
+        type: TransactionType.expense,
+        categoryId: DefaultCategories.foodId,
+        source: 'Cash',
+        date: DateTime(now.year, now.month, now.day, 12),
+        createdAt: now,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(scheduled.first, DateTime(now.year, now.month, now.day + 1, 20));
+
+    // Let drift close its query streams before the test ends.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
   });
 }

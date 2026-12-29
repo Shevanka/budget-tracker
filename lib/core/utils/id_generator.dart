@@ -6,4 +6,7 @@ abstract final class IdGenerator {
 
   /// Generates a random RFC 4122 version 4 UUID string.
   static String generate() => _uuid.v4();
+
+  /// Generates a deterministic UUID v5 so the same [key] always yields the same ID.
+  static String fromKey(String key) => _uuid.v5(Namespace.url.value, key);
 }

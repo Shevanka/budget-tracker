@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'package:flutter/foundation.dart';
 
 import '../../../database/app_database.dart';
 import '../../../database/converters/transaction_type.dart';
@@ -15,7 +15,7 @@ class SmartReminderService {
   final NotificationService _notificationService;
   final DateTime Function() _clock;
 
-  Timer? _periodicTimer;
+  Future<void> _pendingSync = Future.value();
 
   /// Default notification ID for the smart reminder.
   static const int reminderNotificationId = 888888;
@@ -38,8 +38,13 @@ class SmartReminderService {
         _notificationService = notificationService,
         _clock = clock ?? DateTime.now;
 
-  /// Whether a periodic reminder timer is actively running.
-  bool get isPeriodicRunning => _periodicTimer != null && _periodicTimer!.isActive;
+  /// How many days ahead reminders are scheduled. They stop if the app is not
+  /// opened for longer than this.
+  static const int scheduledDays = 7;
+
+  /// Notification ID of the scheduled reminder for [weekday] (1 = Monday).
+  static int scheduledNotificationId(int weekday) =>
+      reminderNotificationId + weekday;
 
   /// Evaluates today's transactions and sends a smart reminder notification if no expenses
   /// were recorded, or if [force] is true (e.g. for testing / simulation from settings).
@@ -91,26 +96,57 @@ class SmartReminderService {
     );
   }
 
-  /// Starts a periodic reminder check timer (e.g. daily interval).
-  void startPeriodicReminder({
-    Duration interval = const Duration(hours: 24),
+  /// Replaces the scheduled daily reminders for the next [scheduledDays] days.
+  ///
+  /// Today is skipped if its time has passed or an expense is already recorded.
+  /// Call this whenever the settings or transactions change and when the app is
+  /// opened. Calls run one at a time so an older one cannot overwrite a newer one.
+  Future<void> syncSchedule({
+    required bool enabled,
+    required int hour,
+    required int minute,
   }) {
-    _periodicTimer?.cancel();
-    _periodicTimer = Timer.periodic(interval, (_) {
-      evaluateAndRemind();
-    });
+    final next = _pendingSync.then(
+      (_) => _syncSchedule(enabled: enabled, hour: hour, minute: minute),
+    );
+    _pendingSync = next.catchError(
+      (Object e) => debugPrint('Failed to sync daily reminders: $e'),
+    );
+    return _pendingSync;
   }
 
-  /// Cancels any active periodic timer and clears the active reminder notification.
-  Future<void> cancelReminder() async {
-    _periodicTimer?.cancel();
-    _periodicTimer = null;
-    await _notificationService.cancel(reminderNotificationId);
-  }
+  Future<void> _syncSchedule({
+    required bool enabled,
+    required int hour,
+    required int minute,
+  }) async {
+    for (var weekday = 1; weekday <= scheduledDays; weekday++) {
+      await _notificationService.cancel(scheduledNotificationId(weekday));
+    }
+    if (!enabled) {
+      await _notificationService.cancel(reminderNotificationId);
+      return;
+    }
 
-  /// Disposes timer resources.
-  void dispose() {
-    _periodicTimer?.cancel();
-    _periodicTimer = null;
+    final now = _clock();
+    final todayTransactions = await _db.transactionDao.getTransactionsByDateRange(
+      DateTime(now.year, now.month, now.day),
+      DateTime(now.year, now.month, now.day, 23, 59, 59, 999),
+    );
+    final hasExpenseToday =
+        todayTransactions.any((t) => t.type == TransactionType.expense);
+
+    for (var offset = 0; offset < scheduledDays; offset++) {
+      final date = DateTime(now.year, now.month, now.day + offset, hour, minute);
+      if (!date.isAfter(now) || (offset == 0 && hasExpenseToday)) continue;
+
+      await _notificationService.scheduleReminder(
+        id: scheduledNotificationId(date.weekday),
+        title: defaultTitle,
+        body: defaultBody,
+        scheduledDate: date,
+        payload: AppRoute.addTransaction.path,
+      );
+    }
   }
 }

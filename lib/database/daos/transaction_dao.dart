@@ -38,7 +38,15 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
 
   /// Deletes a transaction by id.
   Future<int> deleteTransaction(String id) {
-    return (delete(transactions)..where((tbl) => tbl.id.equals(id))).go();
+    return transaction(() async {
+      // Unlink the source notification first to satisfy its foreign key.
+      await (db.update(db.notificationLogs)
+            ..where((tbl) => tbl.transactionId.equals(id)))
+          .write(
+        const NotificationLogsCompanion(transactionId: Value(null)),
+      );
+      return (delete(transactions)..where((tbl) => tbl.id.equals(id))).go();
+    });
   }
 
   /// Fetches a transaction by id.

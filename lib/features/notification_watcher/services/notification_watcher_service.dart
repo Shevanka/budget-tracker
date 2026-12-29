@@ -44,7 +44,8 @@ class NotificationWatcherService {
   /// Processes an intercepted [ServiceNotificationEvent]:
   /// 1. Persists the raw event to the database via [NotificationLogService].
   /// 2. If valid and saved, parses the body/title with [NotificationParser].
-  /// 3. Returns an [IncomingNotificationPayload] combining the saved log and parsed result.
+  /// 3. Returns an [IncomingNotificationPayload] combining the saved log and parsed result,
+  ///    or `null` if the event was ignored or already processed.
   Future<IncomingNotificationPayload?> processEvent(
     ServiceNotificationEvent event, {
     Set<String>? watchedPackages,

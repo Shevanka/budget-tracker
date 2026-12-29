@@ -20,6 +20,7 @@ class NotificationLogService {
   /// - Events without a valid package name.
   /// - Events whose package is not present in [watchedPackages] (if specified).
   /// - Empty events with neither title nor content.
+  /// - Events that were already logged (e.g. seen again in the notification drawer).
   ///
   /// Returns the saved [NotificationLog], or `null` if the event was ignored.
   Future<NotificationLog?> logNotificationEvent(
@@ -60,6 +61,7 @@ class NotificationLogService {
         : DateTime.now().toUtc();
 
     return logRaw(
+      id: event.timestamp > 0 ? _eventLogId(event, title, body) : null,
       appPackage: packageName,
       title: title.isNotEmpty ? title : null,
       body: body.isNotEmpty ? body : null,
@@ -68,8 +70,29 @@ class NotificationLogService {
     );
   }
 
+  /// Builds a stable log ID so one posted notification is only recorded once.
+  ///
+  /// Text is compared by its first 100 characters because the live stream
+  /// truncates long notifications while the drawer returns them in full.
+  String _eventLogId(ServiceNotificationEvent event, String title, String body) {
+    String head(String text) => text.length > 100 ? text.substring(0, 100) : text;
+    return IdGenerator.fromKey(
+      [
+        event.packageName.trim().toLowerCase(),
+        event.id,
+        event.timestamp,
+        head(title),
+        head(body),
+      ].join('|'),
+    );
+  }
+
   /// Inserts a raw notification log entry with explicit fields.
+  ///
+  /// Returns `null` if a log with the given [id] already exists. A random ID is
+  /// generated when [id] is omitted.
   Future<NotificationLog?> logRaw({
+    String? id,
     required String appPackage,
     String? title,
     String? body,
@@ -104,11 +127,10 @@ class NotificationLogService {
       }
     }
 
-    final id = IdGenerator.generate();
     final timestamp = (receivedAt ?? DateTime.now()).toUtc();
 
     final companion = NotificationLogsCompanion(
-      id: Value(id),
+      id: Value(id ?? IdGenerator.generate()),
       appPackage: Value(cleanPackage),
       title: Value(cleanTitle),
       body: Value(cleanBody),
@@ -117,8 +139,7 @@ class NotificationLogService {
       transactionId: const Value(null),
     );
 
-    await _dao.insertLog(companion);
-    return _dao.getLogById(id);
+    return _dao.insertLogIfAbsent(companion);
   }
 
   /// Fetches a specific notification log by its [id].
@@ -145,6 +166,10 @@ class NotificationLogService {
   }) {
     return _dao.markAsParsed(logId, transactionId);
   }
+
+  /// Marks a log as skipped. The row is kept so the same notification is not
+  /// captured again while it is still in the notification drawer.
+  Future<int> dismissLog(String id) => _dao.markAsDismissed(id);
 
   /// Deletes a notification log entry by [id].
   Future<int> deleteLog(String id) => _dao.deleteLog(id);

@@ -24,6 +24,20 @@ abstract class NotificationListenerWrapper {
 class DefaultNotificationListenerWrapper implements NotificationListenerWrapper {
   const DefaultNotificationListenerWrapper();
 
+  /// Decodes one entry returned by the native `getActiveNotifications` call.
+  ///
+  /// The native side omits `haveExtraPicture`, which
+  /// [ServiceNotificationEvent.fromMap] requires to be non-null.
+  @visibleForTesting
+  static ServiceNotificationEvent decodeActiveNotification(
+    Map<dynamic, dynamic> map,
+  ) {
+    return ServiceNotificationEvent.fromMap({
+      ...map,
+      'haveExtraPicture': map['haveExtraPicture'] ?? false,
+    });
+  }
+
   @override
   Future<bool> isPermissionGranted() async {
     if (!Platform.isAndroid) return false;
@@ -61,7 +75,11 @@ class DefaultNotificationListenerWrapper implements NotificationListenerWrapper 
   Future<List<ServiceNotificationEvent>> getActiveNotifications() async {
     if (!Platform.isAndroid) return const [];
     try {
-      return await NotificationListenerService.getActiveNotifications();
+      // The plugin's own getActiveNotifications() throws for every non-empty
+      // drawer, so its method channel is called directly instead.
+      final result = await methodeChannel
+          .invokeListMethod<Map<dynamic, dynamic>>('getActiveNotifications');
+      return (result ?? const []).map(decodeActiveNotification).toList();
     } catch (e) {
       debugPrint('Failed to get active notifications: $e');
       return const [];

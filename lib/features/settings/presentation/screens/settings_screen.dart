@@ -210,14 +210,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                   : 'Disabled — toggle to receive reminders when no spending is logged',
             ),
             value: isReminderEnabled,
-            onChanged: (value) async {
+            // The root app widget listens to this setting and reschedules.
+            onChanged: (value) {
               ref.read(smartReminderEnabledProvider.notifier).state = value;
-              final reminderService = ref.read(smartReminderServiceProvider);
-              if (value) {
-                reminderService.startPeriodicReminder();
-              } else {
-                await reminderService.cancelReminder();
-              }
             },
           ),
           ListTile(

@@ -18,6 +18,8 @@ void main() {
 
   final fixedDate = DateTime(2026, 10, 30, 20, 0);
 
+  setUpAll(() => registerFallbackValue(DateTime(2026)));
+
   setUp(() async {
     db = AppDatabase.inMemory(seedDefaults: true);
     mockNotificationService = MockNotificationService();
@@ -27,6 +29,16 @@ void main() {
         id: any(named: 'id'),
         title: any(named: 'title'),
         body: any(named: 'body'),
+        payload: any(named: 'payload'),
+      ),
+    ).thenAnswer((_) async {});
+
+    when(
+      () => mockNotificationService.scheduleReminder(
+        id: any(named: 'id'),
+        title: any(named: 'title'),
+        body: any(named: 'body'),
+        scheduledDate: any(named: 'scheduledDate'),
         payload: any(named: 'payload'),
       ),
     ).thenAnswer((_) async {});
@@ -43,7 +55,6 @@ void main() {
   });
 
   tearDown(() async {
-    service.dispose();
     await db.close();
   });
 
@@ -201,16 +212,67 @@ void main() {
       ).called(1);
     });
 
-    test('starts and cancels periodic reminder timer', () async {
-      expect(service.isPeriodicRunning, isFalse);
+    List<DateTime> capturedSchedule() => verify(
+          () => mockNotificationService.scheduleReminder(
+            id: any(named: 'id'),
+            title: any(named: 'title'),
+            body: any(named: 'body'),
+            scheduledDate: captureAny(named: 'scheduledDate'),
+            payload: AppRoute.addTransaction.path,
+          ),
+        ).captured.cast<DateTime>();
 
-      service.startPeriodicReminder(interval: const Duration(seconds: 1));
-      expect(service.isPeriodicRunning, isTrue);
+    test('syncSchedule schedules seven days including today', () async {
+      await service.syncSchedule(enabled: true, hour: 21, minute: 30);
 
-      await service.cancelReminder();
-      expect(service.isPeriodicRunning, isFalse);
+      expect(capturedSchedule(), [
+        for (var i = 0; i < 7; i++) DateTime(2026, 10, 30 + i, 21, 30),
+      ]);
+    });
 
+    test('syncSchedule starts tomorrow when the time has passed', () async {
+      await service.syncSchedule(enabled: true, hour: 19, minute: 0);
+
+      expect(capturedSchedule().first, DateTime(2026, 10, 31, 19));
+    });
+
+    test('syncSchedule skips today when an expense is recorded', () async {
+      await db.transactionDao.insertTransaction(
+        TransactionsCompanion(
+          id: const drift.Value('tx-expense-1'),
+          amount: const drift.Value(45000),
+          type: const drift.Value(TransactionType.expense),
+          categoryId: const drift.Value(DefaultCategories.foodId),
+          source: const drift.Value('GoPay'),
+          date: drift.Value(fixedDate),
+          createdAt: drift.Value(fixedDate),
+        ),
+      );
+
+      await service.syncSchedule(enabled: true, hour: 21, minute: 0);
+
+      expect(capturedSchedule().first, DateTime(2026, 10, 31, 21));
+    });
+
+    test('syncSchedule cancels everything when disabled', () async {
+      await service.syncSchedule(enabled: false, hour: 21, minute: 0);
+
+      for (var weekday = 1; weekday <= 7; weekday++) {
+        verify(
+          () => mockNotificationService
+              .cancel(SmartReminderService.scheduledNotificationId(weekday)),
+        ).called(1);
+      }
       verify(() => mockNotificationService.cancel(SmartReminderService.reminderNotificationId)).called(1);
+      verifyNever(
+        () => mockNotificationService.scheduleReminder(
+          id: any(named: 'id'),
+          title: any(named: 'title'),
+          body: any(named: 'body'),
+          scheduledDate: any(named: 'scheduledDate'),
+          payload: any(named: 'payload'),
+        ),
+      );
     });
 
     test('SmartReminderStatus model properties and equality', () {

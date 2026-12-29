@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../constants/notification_channels.dart';
 
@@ -43,7 +44,21 @@ abstract class NotificationService {
     String? payload,
   });
 
-  /// Cancels an active notification by id.
+  /// Schedules a reminder shown by the system at [scheduledDate], even if the
+  /// app is not running.
+  Future<void> scheduleReminder({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime scheduledDate,
+    String? payload,
+  });
+
+  /// Returns the payload of the notification that launched the app, or `null`
+  /// if the app was opened normally.
+  Future<String?> getLaunchPayload();
+
+  /// Cancels an active or scheduled notification by id.
   Future<void> cancel(int id);
 
   /// Cancels all active notifications.
@@ -197,6 +212,48 @@ class LocalNotificationService implements NotificationService {
       );
     } catch (e) {
       debugPrint('Failed to show reminder notification: $e');
+    }
+  }
+
+  @override
+  Future<void> scheduleReminder({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime scheduledDate,
+    String? payload,
+  }) async {
+    const details = NotificationDetails(
+      android: NotificationChannels.reminderDetails,
+    );
+    try {
+      await _plugin.zonedSchedule(
+        id: id,
+        title: title,
+        body: body,
+        // A fixed instant, so UTC is enough and no time zone lookup is needed.
+        scheduledDate: tz.TZDateTime.from(scheduledDate, tz.UTC),
+        notificationDetails: details,
+        // Inexact alarms need no extra permission but may fire a bit late.
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: payload,
+      );
+    } catch (e) {
+      debugPrint('Failed to schedule reminder notification: $e');
+    }
+  }
+
+  @override
+  Future<String?> getLaunchPayload() async {
+    try {
+      final details = await _plugin.getNotificationAppLaunchDetails();
+      if (details?.didNotificationLaunchApp ?? false) {
+        return details!.notificationResponse?.payload;
+      }
+      return null;
+    } catch (e) {
+      debugPrint('Failed to read notification launch details: $e');
+      return null;
     }
   }
 

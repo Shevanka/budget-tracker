@@ -6,11 +6,12 @@ import 'core/utils/currency_formatter.dart';
 import 'features/alerts/providers/alerts_provider.dart';
 import 'features/notification_watcher/providers/notification_watcher_provider.dart';
 import 'features/notification_watcher/services/notification_watcher_service.dart';
+import 'features/smart_recording/providers/smart_reminder_provider.dart';
 import 'routing/app_router.dart';
 
 /// Root application widget configuring MaterialApp.router, AppTheme,
 /// and maintaining active root listeners and lifecycle observers for
-/// the bank/e-wallet notification watcher.
+/// the bank/e-wallet notification watcher and the daily spending reminder.
 class BudgetTrackerApp extends ConsumerStatefulWidget {
   const BudgetTrackerApp({super.key});
 
@@ -27,6 +28,7 @@ class _BudgetTrackerAppState extends ConsumerState<BudgetTrackerApp>
     // Initial sync of active notifications sitting in the drawer
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _syncDrawerNotifications();
+      _syncReminderSchedule();
     });
   }
 
@@ -41,7 +43,17 @@ class _BudgetTrackerAppState extends ConsumerState<BudgetTrackerApp>
     if (state == AppLifecycleState.resumed) {
       ref.read(notificationAccessPermissionProvider.notifier).refresh();
       _syncDrawerNotifications();
+      _syncReminderSchedule();
     }
+  }
+
+  void _syncReminderSchedule() {
+    final time = ref.read(smartReminderTimeProvider);
+    ref.read(smartReminderServiceProvider).syncSchedule(
+          enabled: ref.read(smartReminderEnabledProvider),
+          hour: time.hour,
+          minute: time.minute,
+        );
   }
 
   Future<void> _syncDrawerNotifications() async {
@@ -95,6 +107,13 @@ class _BudgetTrackerAppState extends ConsumerState<BudgetTrackerApp>
         }
       },
     );
+
+    // Keep the scheduled daily reminders in line with settings and transactions.
+    ref.listen(smartReminderEnabledProvider, (_, _) => _syncReminderSchedule());
+    ref.listen(smartReminderTimeProvider, (_, _) => _syncReminderSchedule());
+    ref.listen(transactionTableUpdatesProvider, (_, next) {
+      if (next.hasValue) _syncReminderSchedule();
+    });
 
     final router = ref.watch(appRouterProvider);
 
