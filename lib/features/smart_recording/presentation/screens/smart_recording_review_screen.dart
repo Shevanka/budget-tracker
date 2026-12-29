@@ -82,7 +82,7 @@ class _SmartRecordingReviewScreenState
             return SingleChildScrollView(
               child: AppEmptyState(
                 icon: Icons.task_alt,
-                title: 'Semua sudah dicatat',
+                title: 'Tidak ada yang menunggu',
                 message: 'Transaksi baru dari notifikasi bank dan e-wallet '
                     'akan muncul di sini.',
                 actionLabel: 'Kembali ke Beranda',

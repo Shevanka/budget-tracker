@@ -124,7 +124,7 @@ void main() {
       await tester.pumpWidget(buildTestWidget(drafts: []));
       await tester.pumpAndSettle();
 
-      expect(find.text('Semua sudah dicatat'), findsOneWidget);
+      expect(find.text('Tidak ada yang menunggu'), findsOneWidget);
       expect(find.text('Kembali ke Beranda'), findsOneWidget);
     });
 

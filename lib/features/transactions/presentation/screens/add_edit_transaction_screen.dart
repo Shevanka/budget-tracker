@@ -143,6 +143,16 @@ class _AddEditTransactionScreenState
               tooltip: 'Hapus transaksi',
               onPressed: _isLoadingInitial ? null : _confirmDelete,
             )
+          else if (MediaQuery.textScalerOf(context).scale(10) > 11.5)
+            // Enlarged text leaves no room for both the title and the label.
+            IconButton(
+              icon: Icon(
+                Icons.document_scanner_outlined,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              tooltip: 'Pindai struk',
+              onPressed: _scanReceipt,
+            )
           else
             TextButton.icon(
               onPressed: _scanReceipt,

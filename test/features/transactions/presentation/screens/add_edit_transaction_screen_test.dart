@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:budget_tracker/core/constants/default_categories.dart';
+import 'package:budget_tracker/core/theme/app_theme.dart';
 import 'package:budget_tracker/database/app_database.dart';
 import 'package:budget_tracker/database/converters/transaction_type.dart';
 import 'package:budget_tracker/database/database_provider.dart';
@@ -8,6 +11,8 @@ import 'package:budget_tracker/features/transactions/presentation/screens/add_ed
 import 'package:budget_tracker/routing/app_routes.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -91,6 +96,7 @@ void main() {
 
   Widget createTestWidget({
     String? transactionId,
+    ThemeData? theme,
   }) {
     final router = GoRouter(
       initialLocation: AppRoute.transactions.path,
@@ -165,6 +171,7 @@ void main() {
         ),
       ],
       child: MaterialApp.router(
+        theme: theme,
         routerConfig: router,
       ),
     );
@@ -210,6 +217,34 @@ void main() {
       expect(find.text('Pindai struk'), findsOneWidget);
       expect(find.text('Simpan pengeluaran'), findsOneWidget);
     });
+
+    for (final scale in [1.0, 1.3, 1.5, 2.0]) {
+      testWidgets('title stays whole beside the scan action at ${scale}x text', (tester) async {
+        final font = FontLoader('PlusJakartaSans');
+        for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+          final bytes = File('assets/fonts/PlusJakartaSans-$weight.ttf').readAsBytesSync();
+          font.addFont(Future.value(ByteData.sublistView(bytes)));
+        }
+        await font.load();
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1.0;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        await tester.pumpWidget(createTestWidget(theme: AppTheme.lightTheme));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Open Add/Edit'));
+        await tester.pumpAndSettle();
+
+        final title = tester.renderObject<RenderParagraph>(find.text('Catat transaksi'));
+        expect(title.didExceedMaxLines, isFalse);
+
+        await tester.tap(find.byIcon(Icons.document_scanner_outlined));
+        await tester.pumpAndSettle();
+        expect(find.text('Receipt Picker Target'), findsOneWidget);
+      });
+    }
 
     testWidgets('validates required fields on empty submit', (tester) async {
       await pumpScreen(tester);
