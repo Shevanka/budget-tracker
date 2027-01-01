@@ -73,6 +73,7 @@ The guides are in Indonesian.
 - [Release guide](docs/rilis.md)
 - [Privacy policy draft](docs/kebijakan-privasi.md)
 - [Audit report](docs/audit-2027-01.md)
+- [Promo video and screenshots](docs/promosi/README.md)
 
 ## License
 
