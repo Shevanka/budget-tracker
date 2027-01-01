@@ -17,7 +17,7 @@ void main() {
 
   final foodCategory = Category(
     id: DefaultCategories.foodId,
-    name: 'Food',
+    name: 'Makanan',
     icon: 'restaurant',
     color: 0xFF43A047,
     type: TransactionType.expense,
@@ -29,7 +29,7 @@ void main() {
 
   final transportCategory = Category(
     id: DefaultCategories.transportId,
-    name: 'Transport',
+    name: 'Transportasi',
     icon: 'directions_car',
     color: 0xFF1E88E5,
     type: TransactionType.expense,
@@ -41,7 +41,7 @@ void main() {
 
   final salaryCategory = Category(
     id: DefaultCategories.salaryId,
-    name: 'Salary',
+    name: 'Gaji',
     icon: 'payments',
     color: 0xFF2E7D32,
     type: TransactionType.income,
@@ -186,37 +186,38 @@ void main() {
     testWidgets('renders add transaction form fields and default values', (tester) async {
       await pumpScreen(tester);
 
-      expect(find.text('Add Transaction'), findsOneWidget);
-      expect(find.text('Expense'), findsOneWidget);
-      expect(find.text('Income'), findsOneWidget);
-      expect(find.widgetWithText(TextFormField, 'Amount'), findsOneWidget);
-      expect(find.text('Select a category'), findsOneWidget);
-      expect(find.text('Cash'), findsWidgets); // Default source text & chip
-      expect(find.text('Transaction Date'), findsOneWidget);
-      expect(find.text('Scan Receipt (OCR)'), findsOneWidget);
-      expect(find.text('Save Transaction'), findsOneWidget);
+      expect(find.text('Tambah Transaksi'), findsOneWidget);
+      expect(find.text('Pengeluaran'), findsOneWidget);
+      expect(find.text('Pemasukan'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'Jumlah'), findsOneWidget);
+      expect(find.text('Pilih kategori'), findsOneWidget);
+      expect(find.text('Tunai'), findsWidgets); // Default source text & chip
+      expect(find.text('Tanggal Transaksi'), findsOneWidget);
+      expect(find.text('Pindai Struk'), findsOneWidget);
+      expect(find.text('Simpan Transaksi'), findsOneWidget);
     });
 
     testWidgets('validates required fields on empty submit', (tester) async {
       await pumpScreen(tester);
 
       // Tap save without filling amount or category
-      await tester.tap(find.text('Save Transaction'));
+      await tester.tap(find.text('Simpan Transaksi'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Please enter an amount'), findsOneWidget);
-      expect(find.text('Please select a category'), findsOneWidget);
+      expect(find.text('Isi jumlah'), findsOneWidget);
+      // The placeholder and the error below the field.
+      expect(find.text('Pilih kategori'), findsNWidgets(2));
     });
 
     testWidgets('validates zero amount as invalid', (tester) async {
       await pumpScreen(tester);
 
       // Enter '0'
-      await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '0');
-      await tester.tap(find.text('Save Transaction'));
+      await tester.enterText(find.widgetWithText(TextFormField, 'Jumlah'), '0');
+      await tester.tap(find.text('Simpan Transaksi'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Please enter a valid amount greater than 0'), findsOneWidget);
+      expect(find.text('Isi jumlah lebih dari 0'), findsOneWidget);
     });
 
     testWidgets('source quick chip updates source text field', (tester) async {
@@ -227,7 +228,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final sourceField = tester.widget<TextFormField>(
-        find.widgetWithText(TextFormField, 'Payment Method / Source'),
+        find.widgetWithText(TextFormField, 'Metode Pembayaran'),
       );
       expect(sourceField.controller?.text, 'BCA');
     });
@@ -235,7 +236,7 @@ void main() {
     testWidgets('navigates to receipt picker when scan receipt is tapped', (tester) async {
       await pumpScreen(tester);
 
-      await tester.tap(find.text('Scan Receipt (OCR)'));
+      await tester.tap(find.text('Pindai Struk'));
       await tester.pumpAndSettle();
 
       expect(find.text('Receipt Picker Target'), findsOneWidget);
@@ -245,7 +246,7 @@ void main() {
       await pumpScreen(tester);
 
       // Tap Scan Receipt
-      await tester.tap(find.text('Scan Receipt (OCR)'));
+      await tester.tap(find.text('Pindai Struk'));
       await tester.pumpAndSettle();
 
       expect(find.text('Receipt Picker Target'), findsOneWidget);
@@ -256,17 +257,17 @@ void main() {
 
       // Form fields should be pre-filled
       final amountField = tester.widget<TextFormField>(
-        find.widgetWithText(TextFormField, 'Amount'),
+        find.widgetWithText(TextFormField, 'Jumlah'),
       );
       expect(amountField.controller?.text, '75.000');
 
       final noteField = tester.widget<TextFormField>(
-        find.widgetWithText(TextFormField, 'Note (Optional)'),
+        find.widgetWithText(TextFormField, 'Catatan (opsional)'),
       );
       expect(noteField.controller?.text, 'KOPI KENANGAN');
 
       // Category should be pre-selected to Food
-      expect(find.text('Food'), findsOneWidget);
+      expect(find.text('Makanan'), findsOneWidget);
     });
 
     testWidgets('shows live category suggestion chip when note matches keyword and applies on tap', (tester) async {
@@ -274,14 +275,14 @@ void main() {
 
       // Enter note containing keyword 'kopi'
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Note (Optional)'),
+        find.widgetWithText(TextFormField, 'Catatan (opsional)'),
         'Minum kopi pagi hari',
       );
       await tester.pumpAndSettle();
 
       // Suggestion chip should appear
       expect(find.byKey(const ValueKey('category_suggestion_chip')), findsOneWidget);
-      expect(find.textContaining('Saran Kategori: Food'), findsOneWidget);
+      expect(find.textContaining('Saran Kategori: Makanan'), findsOneWidget);
       expect(find.text('Terapkan'), findsOneWidget);
 
       // Tap suggestion chip to apply category
@@ -289,7 +290,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Category should now be Food
-      expect(find.text('Food'), findsOneWidget);
+      expect(find.text('Makanan'), findsOneWidget);
 
       // Chip should disappear once category matches
       expect(find.byKey(const ValueKey('category_suggestion_chip')), findsNothing);
@@ -299,41 +300,41 @@ void main() {
       await pumpScreen(tester);
 
       // Select expense category Food
-      await tester.tap(find.text('Select a category'));
+      await tester.tap(find.text('Pilih kategori'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Food'));
+      await tester.tap(find.text('Makanan'));
       await tester.pumpAndSettle();
-      expect(find.text('Food'), findsOneWidget);
+      expect(find.text('Makanan'), findsOneWidget);
 
       // Switch to Income
-      await tester.tap(find.text('Income'));
+      await tester.tap(find.text('Pemasukan'));
       await tester.pumpAndSettle();
 
       // Food should be cleared and reset to prompt
-      expect(find.text('Select a category'), findsOneWidget);
-      expect(find.text('Food'), findsNothing);
+      expect(find.text('Pilih kategori'), findsOneWidget);
+      expect(find.text('Makanan'), findsNothing);
     });
 
     testWidgets('successfully creates an expense transaction with category and amount', (tester) async {
       await pumpScreen(tester);
 
       // Enter amount: 50.000
-      await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '50000');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Jumlah'), '50000');
 
       // Select category
-      await tester.tap(find.text('Select a category'));
+      await tester.tap(find.text('Pilih kategori'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Food'));
+      await tester.tap(find.text('Makanan'));
       await tester.pumpAndSettle();
 
       // Enter note
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Note (Optional)'),
+        find.widgetWithText(TextFormField, 'Catatan (opsional)'),
         'Dinner with friends',
       );
 
       // Save
-      await tester.tap(find.text('Save Transaction'));
+      await tester.tap(find.text('Simpan Transaksi'));
       await tester.pumpAndSettle();
 
       // Verify transaction in DB
@@ -343,11 +344,11 @@ void main() {
       expect(created.amount, 50000);
       expect(created.type, TransactionType.expense);
       expect(created.categoryId, DefaultCategories.foodId);
-      expect(created.source, 'Cash');
+      expect(created.source, 'Tunai');
       expect(created.note, 'Dinner with friends');
 
       // Returns to list and shows snackbar
-      expect(find.text('Transaction saved'), findsOneWidget);
+      expect(find.text('Transaksi tersimpan'), findsOneWidget);
       expect(find.text('Open Add/Edit'), findsOneWidget);
     });
 
@@ -355,16 +356,16 @@ void main() {
       await pumpScreen(tester);
 
       // Switch to Income
-      await tester.tap(find.text('Income'));
+      await tester.tap(find.text('Pemasukan'));
       await tester.pumpAndSettle();
 
       // Enter amount: 5.000.000
-      await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '5000000');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Jumlah'), '5000000');
 
       // Select category Salary
-      await tester.tap(find.text('Select a category'));
+      await tester.tap(find.text('Pilih kategori'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Salary'));
+      await tester.tap(find.text('Gaji'));
       await tester.pumpAndSettle();
 
       // Tap Mandiri chip
@@ -372,7 +373,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Save
-      await tester.tap(find.text('Save Transaction'));
+      await tester.tap(find.text('Simpan Transaksi'));
       await tester.pumpAndSettle();
 
       final transactions = await db.transactionDao.getTransactionsWithCategory();
@@ -384,7 +385,7 @@ void main() {
       expect(created.source, 'Mandiri');
 
       // Returns to list and shows snackbar
-      expect(find.text('Transaction saved'), findsOneWidget);
+      expect(find.text('Transaksi tersimpan'), findsOneWidget);
       expect(find.text('Open Add/Edit'), findsOneWidget);
     });
   });
@@ -410,23 +411,23 @@ void main() {
     testWidgets('loads and pre-populates existing transaction', (tester) async {
       await pumpScreen(tester, transactionId: existingTxId);
 
-      expect(find.text('Edit Transaction'), findsOneWidget);
+      expect(find.text('Ubah Transaksi'), findsOneWidget);
       expect(find.byIcon(Icons.delete_outline), findsOneWidget);
-      expect(find.text('Food'), findsOneWidget);
-      expect(find.text('Update Transaction'), findsOneWidget);
+      expect(find.text('Makanan'), findsOneWidget);
+      expect(find.text('Simpan Perubahan'), findsOneWidget);
 
       final amountField = tester.widget<TextFormField>(
-        find.widgetWithText(TextFormField, 'Amount'),
+        find.widgetWithText(TextFormField, 'Jumlah'),
       );
       expect(amountField.controller?.text, '75.000');
 
       final sourceField = tester.widget<TextFormField>(
-        find.widgetWithText(TextFormField, 'Payment Method / Source'),
+        find.widgetWithText(TextFormField, 'Metode Pembayaran'),
       );
       expect(sourceField.controller?.text, 'GoPay');
 
       final noteField = tester.widget<TextFormField>(
-        find.widgetWithText(TextFormField, 'Note (Optional)'),
+        find.widgetWithText(TextFormField, 'Catatan (opsional)'),
       );
       expect(noteField.controller?.text, 'Initial Lunch');
     });
@@ -435,16 +436,16 @@ void main() {
       await pumpScreen(tester, transactionId: existingTxId);
 
       // Change amount to 90.000
-      await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '90000');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Jumlah'), '90000');
 
       // Change category to Transport
-      await tester.tap(find.text('Food'));
+      await tester.tap(find.text('Makanan'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Transport'));
+      await tester.tap(find.text('Transportasi'));
       await tester.pumpAndSettle();
 
       // Update
-      await tester.tap(find.text('Update Transaction'));
+      await tester.tap(find.text('Simpan Perubahan'));
       await tester.pumpAndSettle();
 
       final updated = await db.transactionDao.getTransactionById(existingTxId);
@@ -454,7 +455,7 @@ void main() {
       expect(updated.updatedAt, isNotNull);
 
       // Returns to list and shows snackbar
-      expect(find.text('Transaction updated'), findsOneWidget);
+      expect(find.text('Transaksi diperbarui'), findsOneWidget);
       expect(find.text('Open Add/Edit'), findsOneWidget);
     });
 
@@ -465,14 +466,14 @@ void main() {
       await tester.tap(find.byIcon(Icons.delete_outline));
       await tester.pumpAndSettle();
 
-      expect(find.text('Delete Transaction'), findsWidgets);
+      expect(find.text('Hapus Transaksi'), findsWidgets);
       expect(
-        find.text('Are you sure you want to delete this transaction?'),
+        find.text('Hapus transaksi ini?'),
         findsOneWidget,
       );
 
       // Cancel
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text('Batal'));
       await tester.pumpAndSettle();
 
       // Not deleted
@@ -487,16 +488,16 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap Delete in dialog
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Hapus'));
       await tester.pumpAndSettle();
 
       // Transaction is deleted
       expect(await db.transactionDao.getTransactionById(existingTxId), isNull);
-      expect(find.text('Transaction deleted'), findsOneWidget);
-      expect(find.text('Undo'), findsOneWidget);
+      expect(find.text('Transaksi dihapus'), findsOneWidget);
+      expect(find.text('Urungkan'), findsOneWidget);
 
       // Tap Undo
-      await tester.tap(find.text('Undo'));
+      await tester.tap(find.text('Urungkan'));
       await tester.pumpAndSettle();
 
       // Transaction is restored

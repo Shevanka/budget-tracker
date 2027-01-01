@@ -34,7 +34,7 @@
         <!-- Notification Listener Service for incoming bank & e-wallet notifications -->
         <service
             android:name="notification.listener.service.NotificationListener"
-            android:label="Budget Tracker Notification Watcher"
+            android:label="Budget Tracker"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
             android:exported="true">
             <intent-filter>

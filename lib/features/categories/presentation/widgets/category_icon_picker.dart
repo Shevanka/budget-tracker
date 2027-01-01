@@ -52,309 +52,309 @@ class CategoryIconPicker extends StatefulWidget {
     // Food & Dining
     CategoryIconItem(
       icon: Icons.restaurant,
-      name: 'Restaurant',
-      group: 'Food',
+      name: 'Restoran',
+      group: 'Makanan',
       tags: ['dining', 'dinner', 'lunch', 'eat', 'meal'],
     ),
     CategoryIconItem(
       icon: Icons.fastfood,
-      name: 'Fast Food',
-      group: 'Food',
+      name: 'Makanan Cepat Saji',
+      group: 'Makanan',
       tags: ['burger', 'fries', 'snack', 'junk food'],
     ),
     CategoryIconItem(
       icon: Icons.local_cafe,
-      name: 'Coffee & Cafe',
-      group: 'Food',
+      name: 'Kopi & Kafe',
+      group: 'Makanan',
       tags: ['coffee', 'tea', 'cafe', 'starbucks', 'beverage'],
     ),
     CategoryIconItem(
       icon: Icons.local_bar,
-      name: 'Bar & Alcohol',
-      group: 'Food',
+      name: 'Bar',
+      group: 'Makanan',
       tags: ['drink', 'beer', 'cocktail', 'nightlife', 'wine'],
     ),
     CategoryIconItem(
       icon: Icons.cake,
-      name: 'Bakery & Cake',
-      group: 'Food',
+      name: 'Roti & Kue',
+      group: 'Makanan',
       tags: ['dessert', 'sweet', 'birthday', 'pastry'],
     ),
     CategoryIconItem(
       icon: Icons.icecream,
-      name: 'Ice Cream',
-      group: 'Food',
+      name: 'Es Krim',
+      group: 'Makanan',
       tags: ['snack', 'gelato', 'dessert'],
     ),
     CategoryIconItem(
       icon: Icons.local_pizza,
       name: 'Pizza',
-      group: 'Food',
+      group: 'Makanan',
       tags: ['italian', 'dinner', 'takeout'],
     ),
 
     // Transport & Travel
     CategoryIconItem(
       icon: Icons.directions_car,
-      name: 'Car & Auto',
-      group: 'Transport',
+      name: 'Mobil',
+      group: 'Transportasi',
       tags: ['drive', 'vehicle', 'automobile'],
     ),
     CategoryIconItem(
       icon: Icons.directions_bus,
-      name: 'Bus & Transit',
-      group: 'Transport',
+      name: 'Bus & Angkutan',
+      group: 'Transportasi',
       tags: ['public transport', 'transjakarta', 'commute'],
     ),
     CategoryIconItem(
       icon: Icons.local_gas_station,
-      name: 'Fuel & Gas',
-      group: 'Transport',
+      name: 'Bensin',
+      group: 'Transportasi',
       tags: ['petrol', 'gasoline', 'pertamina', 'shell', 'bensin'],
     ),
     CategoryIconItem(
       icon: Icons.two_wheeler,
-      name: 'Motorcycle & Bike',
-      group: 'Transport',
+      name: 'Motor & Sepeda',
+      group: 'Transportasi',
       tags: ['motorbike', 'scooter', 'motor', 'ojek'],
     ),
     CategoryIconItem(
       icon: Icons.local_taxi,
-      name: 'Taxi & Rideshare',
-      group: 'Transport',
+      name: 'Taksi & Ojek Online',
+      group: 'Transportasi',
       tags: ['grab', 'gojek', 'maxim', 'cab'],
     ),
     CategoryIconItem(
       icon: Icons.flight,
-      name: 'Flight & Airplane',
-      group: 'Transport',
+      name: 'Pesawat',
+      group: 'Transportasi',
       tags: ['travel', 'vacation', 'holiday', 'plane'],
     ),
     CategoryIconItem(
       icon: Icons.train,
-      name: 'Train & Railway',
-      group: 'Transport',
+      name: 'Kereta',
+      group: 'Transportasi',
       tags: ['mrt', 'lrt', 'kai', 'subway'],
     ),
     CategoryIconItem(
       icon: Icons.commute,
-      name: 'Daily Commute',
-      group: 'Transport',
+      name: 'Perjalanan Harian',
+      group: 'Transportasi',
       tags: ['travel', 'work route'],
     ),
 
     // Shopping
     CategoryIconItem(
       icon: Icons.shopping_bag,
-      name: 'Shopping Bag',
-      group: 'Shopping',
+      name: 'Tas Belanja',
+      group: 'Belanja',
       tags: ['mall', 'retail', 'clothes', 'purchase'],
     ),
     CategoryIconItem(
       icon: Icons.shopping_cart,
       name: 'Supermarket',
-      group: 'Shopping',
+      group: 'Belanja',
       tags: ['groceries', 'indomaret', 'alfamart', 'market'],
     ),
     CategoryIconItem(
       icon: Icons.store,
-      name: 'Store & Shop',
-      group: 'Shopping',
+      name: 'Toko',
+      group: 'Belanja',
       tags: ['convenience', 'outlet'],
     ),
     CategoryIconItem(
       icon: Icons.checkroom,
-      name: 'Fashion & Clothes',
-      group: 'Shopping',
+      name: 'Pakaian',
+      group: 'Belanja',
       tags: ['apparel', 'shoes', 'outfit', 'wardrobe'],
     ),
     CategoryIconItem(
       icon: Icons.sell,
-      name: 'Deals & Sales',
-      group: 'Shopping',
+      name: 'Diskon & Promo',
+      group: 'Belanja',
       tags: ['discount', 'promo', 'clearance'],
     ),
 
     // Bills & Utilities
     CategoryIconItem(
       icon: Icons.receipt_long,
-      name: 'Bills & Invoice',
-      group: 'Bills',
+      name: 'Tagihan & Faktur',
+      group: 'Tagihan',
       tags: ['utility', 'tax', 'receipt', 'tagihan'],
     ),
     CategoryIconItem(
       icon: Icons.home,
-      name: 'Housing & Rent',
-      group: 'Bills',
+      name: 'Rumah & Kos',
+      group: 'Tagihan',
       tags: ['apartment', 'kost', 'mortgage', 'property'],
     ),
     CategoryIconItem(
       icon: Icons.bolt,
-      name: 'Electricity',
-      group: 'Bills',
+      name: 'Listrik',
+      group: 'Tagihan',
       tags: ['pln', 'token', 'power', 'energy'],
     ),
     CategoryIconItem(
       icon: Icons.water_drop,
-      name: 'Water & Utilities',
-      group: 'Bills',
+      name: 'Air',
+      group: 'Tagihan',
       tags: ['pdam', 'water utility'],
     ),
     CategoryIconItem(
       icon: Icons.wifi,
       name: 'Internet & WiFi',
-      group: 'Bills',
+      group: 'Tagihan',
       tags: ['broadband', 'indihome', 'biznet', 'data'],
     ),
     CategoryIconItem(
       icon: Icons.phone_android,
-      name: 'Mobile Phone',
-      group: 'Bills',
+      name: 'Pulsa & Ponsel',
+      group: 'Tagihan',
       tags: ['pulsa', 'telecom', 'telkomsel', 'xl', 'indosat'],
     ),
     CategoryIconItem(
       icon: Icons.build,
-      name: 'Repair & Tools',
-      group: 'Bills',
+      name: 'Perbaikan',
+      group: 'Tagihan',
       tags: ['maintenance', 'hardware', 'service'],
     ),
     CategoryIconItem(
       icon: Icons.cleaning_services,
-      name: 'Cleaning & Laundry',
-      group: 'Bills',
+      name: 'Kebersihan & Laundry',
+      group: 'Tagihan',
       tags: ['laundry', 'maid', 'hygiene'],
     ),
 
     // Health & Wellness
     CategoryIconItem(
       icon: Icons.medical_services,
-      name: 'Medical & Health',
-      group: 'Health',
+      name: 'Medis',
+      group: 'Kesehatan',
       tags: ['hospital', 'doctor', 'clinic', 'dentist'],
     ),
     CategoryIconItem(
       icon: Icons.local_pharmacy,
-      name: 'Pharmacy',
-      group: 'Health',
+      name: 'Apotek',
+      group: 'Kesehatan',
       tags: ['medicine', 'drugs', 'apotek', 'vitamins'],
     ),
     CategoryIconItem(
       icon: Icons.fitness_center,
-      name: 'Fitness & Gym',
-      group: 'Health',
+      name: 'Kebugaran',
+      group: 'Kesehatan',
       tags: ['workout', 'exercise', 'training', 'sport'],
     ),
     CategoryIconItem(
       icon: Icons.spa,
-      name: 'Beauty & Spa',
-      group: 'Health',
+      name: 'Perawatan Diri',
+      group: 'Kesehatan',
       tags: ['salon', 'barber', 'haircut', 'skincare'],
     ),
     CategoryIconItem(
       icon: Icons.sports_soccer,
-      name: 'Sports & Games',
-      group: 'Health',
+      name: 'Olahraga',
+      group: 'Kesehatan',
       tags: ['football', 'badminton', 'match', 'futsal'],
     ),
 
     // Leisure & Life
     CategoryIconItem(
       icon: Icons.movie,
-      name: 'Cinema & Movie',
-      group: 'Leisure',
+      name: 'Bioskop',
+      group: 'Hiburan',
       tags: ['netflix', 'film', 'theater', 'xx1'],
     ),
     CategoryIconItem(
       icon: Icons.sports_esports,
-      name: 'Gaming',
-      group: 'Leisure',
+      name: 'Gim',
+      group: 'Hiburan',
       tags: ['playstation', 'steam', 'xbox', 'nintendo'],
     ),
     CategoryIconItem(
       icon: Icons.music_note,
-      name: 'Music & Audio',
-      group: 'Leisure',
+      name: 'Musik',
+      group: 'Hiburan',
       tags: ['spotify', 'concert', 'streaming'],
     ),
     CategoryIconItem(
       icon: Icons.pets,
-      name: 'Pets',
-      group: 'Leisure',
+      name: 'Hewan Peliharaan',
+      group: 'Hiburan',
       tags: ['dog', 'cat', 'veterinary', 'pet food'],
     ),
     CategoryIconItem(
       icon: Icons.card_giftcard,
-      name: 'Gift & Donation',
-      group: 'Leisure',
+      name: 'Hadiah & Donasi',
+      group: 'Hiburan',
       tags: ['present', 'charity', 'birthday', 'zakat'],
     ),
     CategoryIconItem(
       icon: Icons.school,
-      name: 'Education & School',
-      group: 'Leisure',
+      name: 'Pendidikan',
+      group: 'Hiburan',
       tags: ['tuition', 'course', 'college', 'books'],
     ),
     CategoryIconItem(
       icon: Icons.menu_book,
-      name: 'Books & Learning',
-      group: 'Leisure',
+      name: 'Buku',
+      group: 'Hiburan',
       tags: ['reading', 'novel', 'study'],
     ),
 
     // Finance & Income
     CategoryIconItem(
       icon: Icons.payments,
-      name: 'Salary & Wages',
-      group: 'Finance',
+      name: 'Gaji & Upah',
+      group: 'Keuangan',
       tags: ['payroll', 'paycheck', 'gaji', 'income'],
     ),
     CategoryIconItem(
       icon: Icons.trending_up,
-      name: 'Investments',
-      group: 'Finance',
+      name: 'Investasi',
+      group: 'Keuangan',
       tags: ['stocks', 'crypto', 'shares', 'mutual fund', 'reksadana'],
     ),
     CategoryIconItem(
       icon: Icons.savings,
-      name: 'Savings & Deposit',
-      group: 'Finance',
+      name: 'Tabungan',
+      group: 'Keuangan',
       tags: ['tabungan', 'piggy bank', 'emergency fund'],
     ),
     CategoryIconItem(
       icon: Icons.work,
-      name: 'Side Job & Freelance',
-      group: 'Finance',
+      name: 'Kerja Sampingan & Lepas',
+      group: 'Keuangan',
       tags: ['freelance', 'project', 'gig', 'hustle'],
     ),
     CategoryIconItem(
       icon: Icons.monetization_on,
-      name: 'Bonus & Allowance',
-      group: 'Finance',
+      name: 'Bonus & Uang Saku',
+      group: 'Keuangan',
       tags: ['thr', 'bonus', 'dividend', 'reward'],
     ),
     CategoryIconItem(
       icon: Icons.account_balance,
       name: 'Bank & Transfer',
-      group: 'Finance',
+      group: 'Keuangan',
       tags: ['atm', 'bca', 'mandiri', 'bni', 'transfer'],
     ),
     CategoryIconItem(
       icon: Icons.credit_card,
-      name: 'Credit Card',
-      group: 'Finance',
+      name: 'Kartu Kredit',
+      group: 'Keuangan',
       tags: ['card', 'installment', 'cicilan'],
     ),
   ];
 
   static const List<String> groups = [
-    'All',
-    'Food',
-    'Transport',
-    'Shopping',
-    'Bills',
-    'Health',
-    'Leisure',
-    'Finance',
+    'Semua',
+    'Makanan',
+    'Transportasi',
+    'Belanja',
+    'Tagihan',
+    'Kesehatan',
+    'Hiburan',
+    'Keuangan',
   ];
 
   @override
@@ -370,8 +370,8 @@ class _CategoryIconPickerState extends State<CategoryIconPicker> {
   void initState() {
     super.initState();
     _selectedGroup = widget.categoryType == TransactionType.income
-        ? 'Finance'
-        : 'All';
+        ? 'Keuangan'
+        : 'Semua';
   }
 
   @override
@@ -382,7 +382,7 @@ class _CategoryIconPickerState extends State<CategoryIconPicker> {
 
   List<CategoryIconItem> get _filteredIcons {
     return CategoryIconPicker.allIcons.where((item) {
-      if (_selectedGroup != 'All' && item.group != _selectedGroup) {
+      if (_selectedGroup != 'Semua' && item.group != _selectedGroup) {
         return false;
       }
       return item.matches(_searchQuery);
@@ -401,7 +401,7 @@ class _CategoryIconPickerState extends State<CategoryIconPicker> {
       children: [
         // Section Title
         Text(
-          'Icon',
+          'Ikon',
           style: theme.textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -412,12 +412,12 @@ class _CategoryIconPickerState extends State<CategoryIconPicker> {
         TextField(
           controller: _searchController,
           decoration: InputDecoration(
-            hintText: 'Search icons (e.g. food, salary, car)...',
+            hintText: 'Cari ikon (mis. makan, gaji, mobil)...',
             prefixIcon: const Icon(Icons.search, size: 20),
             suffixIcon: _searchQuery.isNotEmpty
                 ? IconButton(
                     icon: const Icon(Icons.clear, size: 18),
-                    tooltip: 'Clear search',
+                    tooltip: 'Hapus pencarian',
                     onPressed: () {
                       _searchController.clear();
                       setState(() => _searchQuery = '');
@@ -492,7 +492,7 @@ class _CategoryIconPickerState extends State<CategoryIconPicker> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'No icons match "$_searchQuery"',
+                        'Tidak ada ikon untuk "$_searchQuery"',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),

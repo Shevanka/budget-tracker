@@ -14,7 +14,7 @@ void main() {
 
   final foodCategory = Category(
     id: 'cat-food',
-    name: 'Food',
+    name: 'Makanan',
     icon: 'restaurant',
     color: 0xFF43A047,
     type: TransactionType.expense,
@@ -93,7 +93,7 @@ void main() {
       expect(find.text('INDOMARET'), findsOneWidget);
 
       // Ensure Save button is visible
-      final saveButton = find.widgetWithText(FilledButton, 'Save Transaction');
+      final saveButton = find.widgetWithText(FilledButton, 'Simpan Transaksi');
       await tester.ensureVisible(saveButton);
       await tester.pumpAndSettle();
 

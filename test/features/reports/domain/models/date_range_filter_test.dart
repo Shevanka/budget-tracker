@@ -29,7 +29,7 @@ void main() {
       final filter = DateRangeFilter.currentWeek();
 
       expect(filter.type, DateRangeType.week);
-      expect(filter.label, 'This Week');
+      expect(filter.label, 'Minggu Ini');
       expect(filter.startDate.toLocal().weekday, DateTime.monday);
       expect(filter.endDate.weekday, DateTime.sunday);
       expect(filter.endDate.isAfter(filter.startDate), isTrue);
@@ -44,7 +44,7 @@ void main() {
       expect(filter.type, DateRangeType.week);
       expect(filter.startDate, DateTime(2026, 5, 11, 0, 0, 0).toUtc()); // Monday
       expect(filter.endDate, DateTime(2026, 5, 17, 23, 59, 59, 999).toUtc()); // Sunday
-      expect(filter.label, '11 May – 17 May 2026');
+      expect(filter.label, '11 Mei – 17 Mei 2026');
       expect(filter.isCurrent, isFalse);
     });
 
@@ -71,7 +71,7 @@ void main() {
 
       expect(filter.startDate, DateTime(2026, 10, 5).toUtc());
       expect(filter.endDate, DateTime(2026, 10, 20, 23, 59, 59, 999).toUtc());
-      expect(filter.label, '5 Oct – 20 Oct 2026');
+      expect(filter.label, '5 Okt – 20 Okt 2026');
     });
 
     test('custom formats single-day range correctly', () {
@@ -80,7 +80,7 @@ void main() {
 
       expect(filter.startDate, DateTime(2026, 10, 15).toUtc());
       expect(filter.endDate, DateTime(2026, 10, 15, 23, 59, 59, 999).toUtc());
-      expect(filter.label, '15 Oct 2026');
+      expect(filter.label, '15 Okt 2026');
     });
 
     test('copyWith updates specified fields', () {

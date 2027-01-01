@@ -23,7 +23,7 @@ void main() {
         amount: 1000,
         type: TransactionType.expense,
         categoryId: 'cat-food',
-        source: 'Cash',
+        source: 'Tunai',
         date: DateTime.utc(2026, 10, 1),
         createdAt: DateTime.utc(2026, 10, 1),
         updatedAt: null,
@@ -50,7 +50,7 @@ void main() {
     await db.categoryDao.insertCategory(
       CategoriesCompanion(
         id: const drift.Value('cat-food'),
-        name: const drift.Value('Food'),
+        name: const drift.Value('Makanan'),
         icon: const drift.Value('restaurant'),
         color: const drift.Value(0xFF43A047),
         createdAt: drift.Value(DateTime.utc(2026, 10, 1)),
@@ -70,7 +70,7 @@ void main() {
         amount: const drift.Value(25000),
         type: const drift.Value(TransactionType.expense),
         categoryId: const drift.Value('cat-food'),
-        source: const drift.Value('Cash'),
+        source: const drift.Value('Tunai'),
         date: drift.Value(DateTime.utc(2026, 10, 15, 12, 0)),
         createdAt: drift.Value(DateTime.utc(2026, 10, 15, 12, 0)),
       ),
@@ -157,7 +157,7 @@ void main() {
       amount: 10000000,
       type: TransactionType.income,
       categoryId: 'cat-food',
-      source: 'Salary',
+      source: 'Gaji',
       date: DateTime.utc(2026, 10, 1),
       note: 'Monthly Salary',
     );
@@ -173,7 +173,7 @@ void main() {
       amount: 30000,
       type: TransactionType.expense,
       categoryId: 'cat-food',
-      source: 'Cash',
+      source: 'Tunai',
       date: DateTime.utc(2026, 10, 10),
       note: 'Initial Note',
     );
@@ -217,7 +217,7 @@ void main() {
       amount: 50000,
       type: TransactionType.expense,
       categoryId: 'cat-food',
-      source: 'Cash',
+      source: 'Tunai',
       date: DateTime.utc(2026, 10, 15),
       note: 'Coffee',
     );

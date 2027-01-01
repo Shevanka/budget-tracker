@@ -61,13 +61,13 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Dashboard is the initial screen
-    expect(find.text('Dashboard'), findsWidgets);
-    expect(find.text('Net Balance'), findsOneWidget);
+    expect(find.text('Beranda'), findsWidgets);
+    expect(find.text('Saldo Bersih'), findsOneWidget);
 
     // Verify 4 NavigationDestination tabs are present in NavigationBar
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('Transactions'), findsOneWidget);
-    expect(find.text('Reports'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Transaksi'), findsOneWidget);
+    expect(find.text('Laporan'), findsOneWidget);
+    expect(find.text('Pengaturan'), findsOneWidget);
   });
 }

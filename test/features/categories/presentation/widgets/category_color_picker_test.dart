@@ -18,8 +18,8 @@ void main() {
         ),
       );
 
-      expect(find.text('Color'), findsOneWidget);
-      expect(find.text('Red'), findsOneWidget); // First color is Red (0xFFE53935)
+      expect(find.text('Warna'), findsOneWidget);
+      expect(find.text('Merah'), findsOneWidget); // First color is Red (0xFFE53935)
       expect(find.byIcon(Icons.check), findsOneWidget);
     });
 
@@ -39,7 +39,7 @@ void main() {
       );
 
       // Find the blue color circle tooltip / semantics
-      final blueCircle = find.byTooltip('Blue');
+      final blueCircle = find.byTooltip('Biru');
       expect(blueCircle, findsOneWidget);
 
       await tester.tap(blueCircle);

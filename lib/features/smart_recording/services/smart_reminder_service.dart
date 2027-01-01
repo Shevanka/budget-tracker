@@ -25,15 +25,10 @@ class SmartReminderService {
   /// time the app is opened.
   static const int scheduledDays = 14;
 
-  /// Standard English notification title and body.
-  static const String defaultTitle = 'Did you spend today?';
+  /// Notification title and body.
+  static const String defaultTitle = 'Sudah catat pengeluaran hari ini?';
   static const String defaultBody =
-      "You haven't recorded any expenses today. Tap to add your spending before the day ends!";
-
-  /// Standard Indonesian notification title and body.
-  static const String defaultIndonesianTitle = 'Sudah catat pengeluaran hari ini?';
-  static const String defaultIndonesianBody =
-      'Kamu belum mencatat pengeluaran hari ini. Ketuk untuk mencatat transaksi sebelum hari berganti!';
+      'Belum ada pengeluaran yang dicatat hari ini. Ketuk untuk mencatat sebelum hari berganti.';
 
   SmartReminderService({
     required AppDatabase db,
@@ -54,7 +49,7 @@ class SmartReminderService {
       const title = defaultTitle;
       final body = expenseCount == 0
           ? defaultBody
-          : 'Great job! You have logged $expenseCount expense${expenseCount > 1 ? 's' : ''} today.';
+          : 'Bagus! $expenseCount pengeluaran sudah dicatat hari ini.';
 
       await _notificationService.showReminder(
         id: reminderNotificationId,
@@ -70,8 +65,8 @@ class SmartReminderService {
         notificationTitle: title,
         notificationBody: body,
         message: expenseCount == 0
-            ? 'Reminder sent: No expenses recorded today.'
-            : 'Simulated reminder sent: $expenseCount expense(s) already logged.',
+            ? 'Pengingat terkirim: belum ada pengeluaran hari ini.'
+            : 'Contoh pengingat terkirim: $expenseCount pengeluaran sudah dicatat.',
       );
     }
 
@@ -79,7 +74,7 @@ class SmartReminderService {
       didNotify: false,
       todayExpenseCount: expenseCount,
       todayExpenseSum: expenseSum,
-      message: 'Reminder skipped: User already logged $expenseCount expense(s) today.',
+      message: 'Pengingat dilewati: $expenseCount pengeluaran sudah dicatat hari ini.',
     );
   }
 

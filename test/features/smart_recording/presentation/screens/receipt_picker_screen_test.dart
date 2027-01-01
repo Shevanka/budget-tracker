@@ -41,8 +41,8 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      expect(find.text('Scan Receipt'), findsOneWidget);
-      expect(find.text('Receipt Scanner'), findsOneWidget);
+      expect(find.text('Pindai Struk'), findsOneWidget);
+      expect(find.text('Pemindai Struk'), findsOneWidget);
       expect(find.text('Tips Pemindaian Struk'), findsOneWidget);
       expect(find.text('Ambil Foto Kamera'), findsOneWidget);
       expect(find.text('Pilih dari Galeri'), findsOneWidget);

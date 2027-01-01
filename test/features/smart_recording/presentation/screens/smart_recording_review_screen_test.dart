@@ -124,8 +124,8 @@ void main() {
       await tester.pumpWidget(buildTestWidget(drafts: []));
       await tester.pumpAndSettle();
 
-      expect(find.text('All Caught Up!'), findsOneWidget);
-      expect(find.textContaining('No pending draft transactions'), findsOneWidget);
+      expect(find.text('Semua Sudah Ditinjau!'), findsOneWidget);
+      expect(find.textContaining('Tidak ada draf dari notifikasi'), findsOneWidget);
       expect(find.byIcon(Icons.task_alt_rounded), findsOneWidget);
     });
 
@@ -138,11 +138,11 @@ void main() {
       expect(find.text('BCA'), findsOneWidget);
       expect(find.text('Rp 45.000'), findsOneWidget);
       expect(find.text('INDOMARET'), findsOneWidget);
-      expect(find.text('Shopping'), findsOneWidget);
-      expect(find.textContaining('Auto-suggested from "Shopping"'), findsOneWidget);
-      expect(find.text('Confirm'), findsOneWidget);
-      expect(find.text('Edit'), findsOneWidget);
-      expect(find.text('Skip'), findsOneWidget);
+      expect(find.text('Belanja'), findsOneWidget);
+      expect(find.textContaining('Saran otomatis: Belanja'), findsOneWidget);
+      expect(find.text('Konfirmasi'), findsOneWidget);
+      expect(find.text('Ubah'), findsOneWidget);
+      expect(find.text('Lewati'), findsOneWidget);
     });
 
     testWidgets('tapping Confirm calls controller and displays feedback snackbar', (tester) async {
@@ -162,7 +162,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Confirm'));
+      await tester.tap(find.text('Konfirmasi'));
       await tester.pump();
 
       verify(() => mockController.confirmDraft(
@@ -171,7 +171,7 @@ void main() {
           )).called(1);
 
       await tester.pumpAndSettle();
-      expect(find.textContaining('Saved: Rp 45.000 at INDOMARET'), findsOneWidget);
+      expect(find.textContaining('Tersimpan: Rp 45.000 · INDOMARET'), findsOneWidget);
     });
 
     testWidgets('tapping Skip calls dismissDraft on controller', (tester) async {
@@ -188,13 +188,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Skip'));
+      await tester.tap(find.text('Lewati'));
       await tester.pump();
 
       verify(() => mockController.dismissDraft(draft.id)).called(1);
 
       await tester.pumpAndSettle();
-      expect(find.text('Notification dismissed'), findsOneWidget);
+      expect(find.text('Notifikasi dilewati'), findsOneWidget);
     });
 
     testWidgets('shows Confirm All button in AppBar when multiple drafts exist', (tester) async {
@@ -212,9 +212,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Confirm All'), findsOneWidget);
+      expect(find.text('Konfirmasi Semua'), findsOneWidget);
 
-      await tester.tap(find.text('Confirm All'));
+      await tester.tap(find.text('Konfirmasi Semua'));
       await tester.pumpAndSettle();
 
       verify(() => mockController.confirmAll(any())).called(1);
@@ -227,7 +227,7 @@ void main() {
       await tester.pumpWidget(buildTestWidget(drafts: [draft]));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Edit'));
+      await tester.tap(find.text('Ubah'));
       await tester.pumpAndSettle();
 
       expect(find.textContaining('AddEdit Screen:'), findsOneWidget);

@@ -53,7 +53,7 @@ class SpendingBarChart extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      'Spending Over Time',
+                      'Pengeluaran Harian',
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -68,7 +68,7 @@ class SpendingBarChart extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      'Avg ${report.averageDailyExpense.toCompactIdr()}/d',
+                      'Rata-rata ${report.averageDailyExpense.toCompactIdr()}/hari',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
@@ -82,7 +82,7 @@ class SpendingBarChart extends StatelessWidget {
             // Peak Day Subtitle if available
             if (report.hasData && report.highestSpendingDay != null) ...[
               Text(
-                'Peak: ${report.highestSpendingDay!.formattedDate} (${report.highestSpendingDay!.amount.toIdr()})',
+                'Tertinggi: ${report.highestSpendingDay!.formattedDate} (${report.highestSpendingDay!.amount.toIdr()})',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -97,8 +97,8 @@ class SpendingBarChart extends StatelessWidget {
             else
               Semantics(
                 container: true,
-                label: 'Spending over time chart. Average daily spending: ${report.averageDailyExpense.toCompactIdr()}. '
-                    '${report.highestSpendingDay != null ? "Peak spending on ${report.highestSpendingDay!.formattedDate}: ${report.highestSpendingDay!.amount.toIdr()}" : ""}',
+                label: 'Grafik pengeluaran harian. Rata-rata per hari: ${report.averageDailyExpense.toCompactIdr()}. '
+                    '${report.highestSpendingDay != null ? "Tertinggi pada ${report.highestSpendingDay!.formattedDate}: ${report.highestSpendingDay!.amount.toIdr()}" : ""}',
                 child: SizedBox(
                   height: 200,
                   child: ExcludeSemantics(
@@ -130,7 +130,7 @@ class SpendingBarChart extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'No spending recorded',
+            'Belum ada pengeluaran',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w600,
@@ -138,7 +138,7 @@ class SpendingBarChart extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            'Transactions will appear here as daily bars',
+            'Transaksi akan tampil sebagai batang harian',
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
             ),

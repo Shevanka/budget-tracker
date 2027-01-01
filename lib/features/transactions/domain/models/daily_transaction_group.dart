@@ -29,14 +29,14 @@ class DailyTransactionGroup {
     if (today.year == target.year &&
         today.month == target.month &&
         today.day == target.day) {
-      return 'Today';
+      return 'Hari Ini';
     }
 
     final yesterday = today.subtract(const Duration(days: 1));
     if (yesterday.year == target.year &&
         yesterday.month == target.month &&
         yesterday.day == target.day) {
-      return 'Yesterday';
+      return 'Kemarin';
     }
 
     return DateFormat('EEE, d MMM yyyy').format(date);

@@ -42,7 +42,7 @@ class DashboardRecentTransactions extends ConsumerWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Recent Transactions',
+                  'Transaksi Terbaru',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -58,7 +58,7 @@ class DashboardRecentTransactions extends ConsumerWidget {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('See All'),
+                  Text('Lihat Semua'),
                   SizedBox(width: 4),
                   Icon(Icons.arrow_forward_rounded, size: 16),
                 ],
@@ -71,11 +71,11 @@ class DashboardRecentTransactions extends ConsumerWidget {
         recentAsync.when(
           loading: () => const AppLoadingState(
             height: 120,
-            message: 'Loading recent transactions...',
+            message: 'Memuat transaksi terbaru...',
           ),
           error: (error, _) => AppErrorState(
             isCard: true,
-            title: 'Failed to load recent transactions',
+            title: 'Gagal memuat transaksi terbaru',
             message: error.toString(),
             onRetry: () => ref.invalidate(
               recentTransactionsForMonthProvider(selectedYearMonth),
@@ -106,7 +106,7 @@ class DashboardRecentTransactions extends ConsumerWidget {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'No transactions in $displayMonth',
+                        'Belum ada transaksi di $displayMonth',
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -114,7 +114,7 @@ class DashboardRecentTransactions extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Record your expenses and incomes to track them here.',
+                        'Catat pengeluaran dan pemasukan untuk melihatnya di sini.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -125,7 +125,7 @@ class DashboardRecentTransactions extends ConsumerWidget {
                         onPressed: () =>
                             context.push(AppRoute.addTransaction.path),
                         icon: const Icon(Icons.add, size: 18),
-                        label: const Text('Add Transaction'),
+                        label: const Text('Tambah Transaksi'),
                       ),
                     ],
                   ),
@@ -180,7 +180,7 @@ class DashboardRecentTransactions extends ConsumerWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            'See All Transactions',
+                            'Lihat Semua Transaksi',
                             style: theme.textTheme.labelLarge?.copyWith(
                               color: colorScheme.primary,
                               fontWeight: FontWeight.w600,

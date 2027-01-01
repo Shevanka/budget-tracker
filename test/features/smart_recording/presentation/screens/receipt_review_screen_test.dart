@@ -16,7 +16,7 @@ void main() {
 
   final foodCategory = Category(
     id: DefaultCategories.foodId,
-    name: 'Food',
+    name: 'Makanan',
     icon: 'restaurant',
     color: 0xFF43A047,
     type: TransactionType.expense,
@@ -28,7 +28,7 @@ void main() {
 
   final shoppingCategory = Category(
     id: DefaultCategories.shoppingId,
-    name: 'Shopping',
+    name: 'Belanja',
     icon: 'shopping_bag',
     color: 0xFFFB8C00,
     type: TransactionType.expense,
@@ -147,9 +147,9 @@ void main() {
       expect(merchantField.controller?.text, 'INDOMARET');
 
       // Category is Shopping
-      expect(find.text('Shopping'), findsOneWidget);
+      expect(find.text('Belanja'), findsOneWidget);
       expect(
-        find.text('Saran otomatis untuk Shopping'),
+        find.text('Saran otomatis untuk Belanja'),
         findsOneWidget,
       );
 
@@ -157,7 +157,7 @@ void main() {
       final sourceField = tester.widget<TextFormField>(
         find.widgetWithText(TextFormField, 'Metode Pembayaran'),
       );
-      expect(sourceField.controller?.text, 'Cash');
+      expect(sourceField.controller?.text, 'Tunai');
 
       // Action buttons
       expect(find.text('Konfirmasi & Simpan Transaksi'), findsOneWidget);
@@ -214,7 +214,7 @@ void main() {
       expect(savedTx.amount, 45000);
       expect(savedTx.type, TransactionType.expense);
       expect(savedTx.categoryId, DefaultCategories.shoppingId);
-      expect(savedTx.source, 'Cash');
+      expect(savedTx.source, 'Tunai');
       expect(savedTx.note, 'INDOMARET');
 
       // SnackBar displayed

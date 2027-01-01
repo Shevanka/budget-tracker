@@ -116,36 +116,36 @@ void main() {
       await tester.pumpWidget(createTestApp());
       await tester.pumpAndSettle();
 
-      expect(find.text('Net Balance'), findsOneWidget);
+      expect(find.text('Saldo Bersih'), findsOneWidget);
 
-      await tester.tap(find.text('Transactions'));
+      await tester.tap(find.text('Transaksi'));
       await tester.pumpAndSettle();
 
       expect(find.byType(TransactionsScreen), findsOneWidget);
-      expect(find.text('No transactions yet'), findsOneWidget);
+      expect(find.text('Belum ada transaksi'), findsOneWidget);
     });
 
     testWidgets('switches to Reports tab on tap', (tester) async {
       await tester.pumpWidget(createTestApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Reports'));
+      await tester.tap(find.text('Laporan'));
       await tester.pumpAndSettle();
 
       expect(find.byType(ReportsScreen), findsOneWidget);
-      expect(find.text('Spending by Category'), findsOneWidget);
+      expect(find.text('Pengeluaran per Kategori'), findsOneWidget);
     });
 
     testWidgets('switches to Settings tab on tap', (tester) async {
       await tester.pumpWidget(createTestApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Settings'));
+      await tester.tap(find.text('Pengaturan'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Categories'), findsOneWidget);
-      expect(find.text('Budget Setup'), findsOneWidget);
-      expect(find.text('Smart Recording Review'), findsOneWidget);
+      expect(find.text('Kategori'), findsOneWidget);
+      expect(find.text('Atur Anggaran'), findsOneWidget);
+      expect(find.text('Tinjau Transaksi Terdeteksi'), findsOneWidget);
     });
   });
 
@@ -155,53 +155,53 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap "Add Transaction" on Dashboard
-      final addButton = find.text('Add Transaction').first;
+      final addButton = find.text('Tambah Transaksi').first;
       await tester.ensureVisible(addButton);
       await tester.tap(addButton);
       await tester.pumpAndSettle();
 
       expect(find.byType(AddEditTransactionScreen), findsOneWidget);
-      expect(find.text('Add Transaction'), findsWidgets);
+      expect(find.text('Tambah Transaksi'), findsWidgets);
     });
 
     testWidgets('navigates to Budget Setup screen', (tester) async {
       await tester.pumpWidget(createTestApp());
       await tester.pumpAndSettle();
 
-      final setupButton = find.text('Setup Budget');
+      final setupButton = find.text('Atur Anggaran').last;
       await tester.ensureVisible(setupButton);
       await tester.tap(setupButton);
       await tester.pumpAndSettle();
 
-      expect(find.text('Monthly Budget Setup'), findsOneWidget);
+      expect(find.text('Anggaran Bulanan'), findsOneWidget);
     });
 
     testWidgets('navigates to Category Manager from Settings', (tester) async {
       await tester.pumpWidget(createTestApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Settings'));
+      await tester.tap(find.text('Pengaturan'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Categories'));
+      await tester.tap(find.text('Kategori'));
       await tester.pumpAndSettle();
 
       expect(find.byType(CategoryManagerScreen), findsOneWidget);
-      expect(find.text('Category Manager'), findsOneWidget);
+      expect(find.text('Kelola Kategori'), findsOneWidget);
     });
 
     testWidgets('navigates to Smart Recording Review from Settings', (tester) async {
       await tester.pumpWidget(createTestApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Settings'));
+      await tester.tap(find.text('Pengaturan'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Smart Recording Review'));
+      await tester.tap(find.text('Tinjau Transaksi Terdeteksi'));
       await tester.pumpAndSettle();
 
       expect(find.byType(SmartRecordingReviewScreen), findsOneWidget);
-      expect(find.text('Review Transactions'), findsOneWidget);
+      expect(find.text('Tinjau Transaksi'), findsOneWidget);
     });
 
     testWidgets('navigates to Edit Transaction with parameter', (tester) async {
@@ -209,12 +209,12 @@ void main() {
       await tester.pumpAndSettle();
 
       final BuildContext context =
-          tester.element(find.text('Net Balance'));
+          tester.element(find.text('Saldo Bersih'));
       context.push(AppRoute.editTransaction.path.replaceAll(':id', 'tx-123'));
       await tester.pumpAndSettle();
 
       expect(find.byType(AddEditTransactionScreen), findsOneWidget);
-      expect(find.text('Edit Transaction'), findsOneWidget);
+      expect(find.text('Ubah Transaksi'), findsOneWidget);
     });
 
     testWidgets('navigates to Receipt Picker screen', (tester) async {
@@ -222,12 +222,12 @@ void main() {
       await tester.pumpAndSettle();
 
       final BuildContext context =
-          tester.element(find.text('Net Balance'));
+          tester.element(find.text('Saldo Bersih'));
       context.push(AppRoute.receiptPicker.path);
       await tester.pumpAndSettle();
 
-      expect(find.text('Scan Receipt'), findsOneWidget);
-      expect(find.text('Receipt Scanner'), findsOneWidget);
+      expect(find.text('Pindai Struk'), findsOneWidget);
+      expect(find.text('Pemindai Struk'), findsOneWidget);
     });
 
     testWidgets('navigates to Receipt Review screen', (tester) async {
@@ -235,7 +235,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final BuildContext context =
-          tester.element(find.text('Net Balance'));
+          tester.element(find.text('Saldo Bersih'));
       context.push(AppRoute.receiptReview.path);
       await tester.pumpAndSettle();
 

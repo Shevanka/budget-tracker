@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme/theme.dart';
+import 'core/utils/app_locale.dart';
 import 'core/utils/currency_formatter.dart';
 import 'database/converters/transaction_type.dart';
 import 'features/alerts/providers/alerts_provider.dart';
@@ -112,6 +114,9 @@ class _BudgetTrackerAppState extends ConsumerState<BudgetTrackerApp>
       title: 'Budget Tracker',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      locale: appLocale,
+      supportedLocales: const [appLocale],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: router,
     );
   }

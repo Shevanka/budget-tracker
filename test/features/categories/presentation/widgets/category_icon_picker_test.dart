@@ -20,12 +20,12 @@ void main() {
         ),
       );
 
-      expect(find.text('Icon'), findsOneWidget);
+      expect(find.text('Ikon'), findsOneWidget);
       expect(find.byType(TextField), findsOneWidget);
-      expect(find.text('All'), findsOneWidget);
-      expect(find.text('Food'), findsOneWidget);
-      expect(find.text('Transport'), findsOneWidget);
-      expect(find.text('Finance'), findsOneWidget);
+      expect(find.text('Semua'), findsOneWidget);
+      expect(find.text('Makanan'), findsOneWidget);
+      expect(find.text('Transportasi'), findsOneWidget);
+      expect(find.text('Keuangan'), findsOneWidget);
       expect(find.byIcon(Icons.restaurant), findsOneWidget);
     });
 
@@ -44,7 +44,7 @@ void main() {
       );
 
       final financeChip = tester.widget<ChoiceChip>(
-        find.widgetWithText(ChoiceChip, 'Finance'),
+        find.widgetWithText(ChoiceChip, 'Keuangan'),
       );
       expect(financeChip.selected, isTrue);
       expect(find.byIcon(Icons.payments), findsOneWidget);
@@ -64,7 +64,7 @@ void main() {
       );
 
       // Tap Transport chip
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Transport'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Transportasi'));
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.directions_car), findsOneWidget);
@@ -114,7 +114,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'xyznonexistent123');
       await tester.pumpAndSettle();
 
-      expect(find.text('No icons match "xyznonexistent123"'), findsOneWidget);
+      expect(find.text('Tidak ada ikon untuk "xyznonexistent123"'), findsOneWidget);
       expect(find.byIcon(Icons.search_off), findsOneWidget);
     });
 

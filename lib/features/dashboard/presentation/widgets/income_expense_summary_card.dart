@@ -62,7 +62,7 @@ class IncomeExpenseSummaryCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'Income',
+                          'Pemasukan',
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
@@ -128,7 +128,7 @@ class IncomeExpenseSummaryCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'Expense',
+                          'Pengeluaran',
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w600,

@@ -35,7 +35,7 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
   final _formKey = GlobalKey<FormState>();
   final _amountController = TextEditingController();
   final _merchantController = TextEditingController();
-  final _sourceController = TextEditingController(text: 'Cash');
+  final _sourceController = TextEditingController(text: 'Tunai');
 
   String? _selectedCategoryId;
   String? _categoryError;
@@ -43,7 +43,7 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
   bool _isSaving = false;
 
   static const List<String> _commonSources = [
-    'Cash',
+    'Tunai',
     'BCA',
     'Mandiri',
     'GoPay',
@@ -396,7 +396,7 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(
                     labelText: 'Metode Pembayaran',
-                    hintText: 'Contoh: Cash, BCA, GoPay',
+                    hintText: 'Contoh: Tunai, BCA, GoPay',
                     prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),

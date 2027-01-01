@@ -36,8 +36,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Labels and Icons
-      expect(find.text('Income'), findsOneWidget);
-      expect(find.text('Expense'), findsOneWidget);
+      expect(find.text('Pemasukan'), findsOneWidget);
+      expect(find.text('Pengeluaran'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_downward_rounded), findsOneWidget);
       expect(find.byIcon(Icons.arrow_upward_rounded), findsOneWidget);
 

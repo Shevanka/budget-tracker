@@ -28,14 +28,14 @@ class _MonthPickerDialogState extends State<MonthPickerDialog> {
     'Feb',
     'Mar',
     'Apr',
-    'May',
+    'Mei',
     'Jun',
     'Jul',
-    'Aug',
+    'Agu',
     'Sep',
-    'Oct',
+    'Okt',
     'Nov',
-    'Dec',
+    'Des',
   ];
 
   @override
@@ -104,7 +104,7 @@ class _MonthPickerDialogState extends State<MonthPickerDialog> {
                   IconButton(
                     onPressed: _selectedYear > widget.minYear ? _previousYear : null,
                     icon: const Icon(Icons.chevron_left_rounded),
-                    tooltip: 'Previous year',
+                    tooltip: 'Tahun sebelumnya',
                   ),
                   Text(
                     '$_selectedYear',
@@ -116,7 +116,7 @@ class _MonthPickerDialogState extends State<MonthPickerDialog> {
                   IconButton(
                     onPressed: _selectedYear < widget.maxYear ? _nextYear : null,
                     icon: const Icon(Icons.chevron_right_rounded),
-                    tooltip: 'Next year',
+                    tooltip: 'Tahun berikutnya',
                   ),
                 ],
               ),
@@ -205,11 +205,11 @@ class _MonthPickerDialogState extends State<MonthPickerDialog> {
                   TextButton.icon(
                     onPressed: _selectCurrentMonth,
                     icon: const Icon(Icons.today_rounded, size: 18),
-                    label: const Text('This Month'),
+                    label: const Text('Bulan Ini'),
                   ),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const Text('Batal'),
                   ),
                 ],
               ),

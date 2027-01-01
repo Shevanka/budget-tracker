@@ -44,7 +44,7 @@ class DashboardBudgetSection extends ConsumerWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Budget Progress',
+                  'Progres Anggaran',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -54,7 +54,7 @@ class DashboardBudgetSection extends ConsumerWidget {
             TextButton.icon(
               onPressed: () => context.push(AppRoute.budgetSetup.path),
               icon: const Icon(Icons.tune, size: 16),
-              label: const Text('Manage'),
+              label: const Text('Kelola'),
             ),
           ],
         ),
@@ -63,11 +63,11 @@ class DashboardBudgetSection extends ConsumerWidget {
         budgetStatusAsync.when(
           loading: () => const AppLoadingState(
             height: 160,
-            message: 'Loading budget progress...',
+            message: 'Memuat progres anggaran...',
           ),
           error: (error, _) => AppErrorState(
             isCard: true,
-            title: 'Failed to load budget status',
+            title: 'Gagal memuat status anggaran',
             message: error.toString(),
             onRetry: () => ref.invalidate(
               monthlyBudgetStatusProvider(selectedYearMonth),
@@ -105,7 +105,7 @@ class DashboardBudgetSection extends ConsumerWidget {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  'Copied budget from ${YearMonthUtils.formatDisplay(prevBudget.yearMonth)}',
+                                  'Anggaran disalin dari ${YearMonthUtils.formatDisplay(prevBudget.yearMonth)}',
                                 ),
                               ),
                             );
@@ -122,7 +122,7 @@ class DashboardBudgetSection extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Category Budgets',
+                        'Anggaran Kategori',
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: colorScheme.onSurfaceVariant,
@@ -136,7 +136,7 @@ class DashboardBudgetSection extends ConsumerWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                             visualDensity: VisualDensity.compact,
                           ),
-                          child: const Text('View All'),
+                          child: const Text('Lihat Semua'),
                         ),
                     ],
                   ),

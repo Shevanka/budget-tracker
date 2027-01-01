@@ -36,9 +36,9 @@ void main() {
       await tester.pumpWidget(buildTestCard(summary: summary));
       await tester.pumpAndSettle();
 
-      expect(find.text('Net Balance'), findsOneWidget);
+      expect(find.text('Saldo Bersih'), findsOneWidget);
       expect(find.text('Rp 6.500.000'), findsOneWidget);
-      expect(find.text('Surplus for this month'), findsOneWidget);
+      expect(find.text('Surplus bulan ini'), findsOneWidget);
       expect(find.text(YearMonthUtils.formatDisplay('2026-10')), findsOneWidget);
       expect(find.byIcon(Icons.account_balance_wallet), findsOneWidget);
 
@@ -58,9 +58,9 @@ void main() {
       await tester.pumpWidget(buildTestCard(summary: summary));
       await tester.pumpAndSettle();
 
-      expect(find.text('Net Balance'), findsOneWidget);
+      expect(find.text('Saldo Bersih'), findsOneWidget);
       expect(find.text('Rp 0'), findsOneWidget);
-      expect(find.text('No transactions recorded yet'), findsOneWidget);
+      expect(find.text('Belum ada transaksi'), findsOneWidget);
       expect(find.text(YearMonthUtils.formatDisplay('2026-10')), findsOneWidget);
 
       final balanceText = tester.widget<Text>(find.text('Rp 0'));
@@ -81,9 +81,9 @@ void main() {
       await tester.pumpWidget(buildTestCard(summary: summary));
       await tester.pumpAndSettle();
 
-      expect(find.text('Net Balance'), findsOneWidget);
+      expect(find.text('Saldo Bersih'), findsOneWidget);
       expect(find.text('-Rp 1.500.000'), findsOneWidget);
-      expect(find.text('Deficit (spending exceeds income)'), findsOneWidget);
+      expect(find.text('Defisit (pengeluaran melebihi pemasukan)'), findsOneWidget);
 
       final balanceText = tester.widget<Text>(find.text('-Rp 1.500.000'));
       expect(balanceText.style?.color, AppColors.expense);

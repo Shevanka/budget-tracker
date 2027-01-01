@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../database/converters/transaction_type.dart';
 import '../../../../routing/app_routes.dart';
 import '../../providers/draft_transaction_provider.dart';
 
@@ -29,14 +30,16 @@ class DetectedTransactionBanner extends ConsumerWidget {
             ? 'Transaksi Baru Terdeteksi'
             : '$count Transaksi Baru Terdeteksi';
 
+        final preposition =
+            firstDraft.type == TransactionType.income ? 'dari' : 'di';
         final subtitle = count == 1
-            ? '${firstDraft.formattedAmount} di ${firstDraft.merchant} (${firstDraft.source})'
-            : 'Ketuk untuk meninjau dan mengonfirmasi pengeluaran dari bank & e-wallet';
+            ? '${firstDraft.formattedAmount} $preposition ${firstDraft.merchant} (${firstDraft.source})'
+            : 'Ketuk untuk meninjau dan mengonfirmasi transaksi dari bank & e-wallet';
 
         return Semantics(
           container: true,
           liveRegion: true,
-          label: '$title. $subtitle. Ketuk tombol Review untuk meninjau.',
+          label: '$title. $subtitle. Ketuk tombol Tinjau untuk meninjau.',
           child: Padding(
             padding: const EdgeInsets.only(bottom: 16),
             child: Material(
@@ -104,7 +107,7 @@ class DetectedTransactionBanner extends ConsumerWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                             minimumSize: const Size(64, 48),
                           ),
-                          child: const Text('Review'),
+                          child: const Text('Tinjau'),
                         ),
                       ),
                     ],

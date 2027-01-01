@@ -28,7 +28,7 @@ void main() {
 
   final testIncomeCategory = Category(
     id: 'cat-salary',
-    name: 'Salary',
+    name: 'Gaji',
     icon: 'attach_money',
     color: 0xFF2E7D32,
     type: TransactionType.income,
@@ -132,8 +132,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Section Header
-      expect(find.text('Recent Transactions'), findsOneWidget);
-      expect(find.text('See All'), findsOneWidget);
+      expect(find.text('Transaksi Terbaru'), findsOneWidget);
+      expect(find.text('Lihat Semua'), findsOneWidget);
 
       // First transaction (Expense)
       expect(find.text('GrabFood lunch'), findsOneWidget);
@@ -141,12 +141,12 @@ void main() {
       expect(find.text('-Rp 25.000'), findsOneWidget);
 
       // Second transaction (Income)
-      expect(find.text('Salary'), findsOneWidget);
+      expect(find.text('Gaji'), findsOneWidget);
       expect(find.textContaining('BCA'), findsOneWidget);
       expect(find.text('+Rp 5.000.000'), findsOneWidget);
 
       // Bottom footer button
-      expect(find.text('See All Transactions'), findsOneWidget);
+      expect(find.text('Lihat Semua Transaksi'), findsOneWidget);
     });
 
     testWidgets('renders empty state when no transactions exist for the month',
@@ -157,11 +157,11 @@ void main() {
       await tester.pumpAndSettle();
 
       final displayMonth = YearMonthUtils.formatDisplay(currentMonth);
-      expect(find.text('No transactions in $displayMonth'), findsOneWidget);
-      expect(find.text('Add Transaction'), findsOneWidget);
+      expect(find.text('Belum ada transaksi di $displayMonth'), findsOneWidget);
+      expect(find.text('Tambah Transaksi'), findsOneWidget);
 
       // Tapping "Add Transaction" navigates to add transaction screen
-      await tester.tap(find.text('Add Transaction'));
+      await tester.tap(find.text('Tambah Transaksi'));
       await tester.pumpAndSettle();
       expect(find.text('Add Transaction Screen Target'), findsOneWidget);
     });
@@ -173,7 +173,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('See All'));
+      await tester.tap(find.text('Lihat Semua'));
       await tester.pumpAndSettle();
       expect(find.text('Transactions Screen Target'), findsOneWidget);
     });
@@ -185,7 +185,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final footerButton = find.text('See All Transactions');
+      final footerButton = find.text('Lihat Semua Transaksi');
       await tester.ensureVisible(footerButton);
       await tester.tap(footerButton);
       await tester.pumpAndSettle();
@@ -216,8 +216,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Failed to load recent transactions'), findsOneWidget);
-      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Gagal memuat transaksi terbaru'), findsOneWidget);
+      expect(find.text('Coba Lagi'), findsOneWidget);
     });
   });
 }

@@ -42,7 +42,7 @@ class ReceiptPickerScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Scan Receipt'),
+        title: const Text('Pindai Struk'),
         actions: [
           if (state is ReceiptScannerSuccess)
             IconButton(
@@ -115,7 +115,7 @@ class ReceiptPickerScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'On-device ML Kit Text Recognition',
+                          'Diproses di HP Anda dengan ML Kit',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -164,14 +164,14 @@ class ReceiptPickerScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Receipt Scanner',
+                  'Pemindai Struk',
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Capture a photo or pick an image from gallery to extract clean transaction details.',
+                  'Foto struk atau pilih gambar dari galeri, lalu rincian transaksinya terisi sendiri.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),

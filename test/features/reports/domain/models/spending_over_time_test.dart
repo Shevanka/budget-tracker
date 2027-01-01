@@ -14,8 +14,8 @@ void main() {
       expect(daily.amount, 250000);
       expect(daily.transactionCount, 3);
       expect(daily.dayOfMonth, '15');
-      expect(daily.formattedDate, '15 Oct');
-      expect(daily.toString(), contains('15 Oct'));
+      expect(daily.formattedDate, '15 Okt');
+      expect(daily.toString(), contains('15 Okt'));
       expect(daily.toString(), contains('250000'));
     });
 

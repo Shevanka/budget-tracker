@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final foodCategory = Category(
     id: 'cat-food',
-    name: 'Food',
+    name: 'Makanan',
     icon: 'restaurant',
     color: 0xFF43A047,
     type: TransactionType.expense,
@@ -21,7 +21,7 @@ void main() {
 
   final transportCategory = Category(
     id: 'cat-transport',
-    name: 'Transport',
+    name: 'Transportasi',
     icon: 'directions_car',
     color: 0xFF1E88E5,
     type: TransactionType.expense,
@@ -33,7 +33,7 @@ void main() {
 
   final salaryCategory = Category(
     id: 'cat-salary',
-    name: 'Salary',
+    name: 'Gaji',
     icon: 'payments',
     color: 0xFF2E7D32,
     type: TransactionType.income,
@@ -80,24 +80,24 @@ void main() {
     await tester.pumpWidget(createWidget());
     await tester.pumpAndSettle();
 
-    expect(find.text('Category'), findsOneWidget);
-    expect(find.text('Select a category'), findsOneWidget);
+    expect(find.text('Kategori'), findsOneWidget);
+    expect(find.text('Pilih kategori'), findsOneWidget);
   });
 
   testWidgets('renders error message when provided', (tester) async {
     await tester.pumpWidget(
-      createWidget(errorMessage: 'Please select a category'),
+      createWidget(errorMessage: 'Kategori wajib diisi'),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Please select a category'), findsOneWidget);
+    expect(find.text('Kategori wajib diisi'), findsOneWidget);
   });
 
   testWidgets('renders selected category details when categoryId is provided', (tester) async {
     await tester.pumpWidget(createWidget(selectedCategoryId: 'cat-food'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Food'), findsOneWidget);
+    expect(find.text('Makanan'), findsOneWidget);
     expect(find.byIcon(Icons.restaurant), findsOneWidget);
   });
 
@@ -114,19 +114,19 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap field to open bottom sheet
-    await tester.tap(find.text('Select a category'));
+    await tester.tap(find.text('Pilih kategori'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Select Category'), findsOneWidget);
-    expect(find.text('Food'), findsOneWidget);
-    expect(find.text('Transport'), findsOneWidget);
+    expect(find.text('Pilih Kategori'), findsOneWidget);
+    expect(find.text('Makanan'), findsOneWidget);
+    expect(find.text('Transportasi'), findsOneWidget);
 
     // Tap Transport
-    await tester.tap(find.text('Transport'));
+    await tester.tap(find.text('Transportasi'));
     await tester.pumpAndSettle();
 
     // Bottom sheet is closed and category is selected
-    expect(find.text('Select Category'), findsNothing);
+    expect(find.text('Pilih Kategori'), findsNothing);
     expect(picked, isNotNull);
     expect(picked!.id, 'cat-transport');
   });
@@ -136,12 +136,12 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap field to open bottom sheet
-    await tester.tap(find.text('Select a category'));
+    await tester.tap(find.text('Pilih kategori'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Select Income Category'), findsOneWidget);
-    expect(find.text('Salary'), findsOneWidget);
-    expect(find.text('Food'), findsNothing);
-    expect(find.text('Transport'), findsNothing);
+    expect(find.text('Pilih Kategori Pemasukan'), findsOneWidget);
+    expect(find.text('Gaji'), findsOneWidget);
+    expect(find.text('Makanan'), findsNothing);
+    expect(find.text('Transportasi'), findsNothing);
   });
 }

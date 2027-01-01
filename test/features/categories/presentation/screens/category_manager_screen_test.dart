@@ -220,10 +220,10 @@ void main() {
     testWidgets('renders category manager screen with tabs and category list', (tester) async {
       await pumpScreen(tester);
 
-      expect(find.text('Category Manager'), findsOneWidget);
-      expect(find.text('Expense Categories'), findsOneWidget);
-      expect(find.text('Income Categories'), findsOneWidget);
-      expect(find.text('Add Category'), findsOneWidget);
+      expect(find.text('Kelola Kategori'), findsOneWidget);
+      expect(find.text('Kategori Pengeluaran'), findsOneWidget);
+      expect(find.text('Kategori Pemasukan'), findsOneWidget);
+      expect(find.text('Tambah Kategori'), findsOneWidget);
 
       // Default tab is Expense: shows Food & Dining and Transportation
       expect(find.text('Food & Dining'), findsOneWidget);
@@ -237,7 +237,7 @@ void main() {
     testWidgets('switches to Income tab and displays income categories', (tester) async {
       await pumpScreen(tester);
 
-      await tester.tap(find.text('Income Categories'));
+      await tester.tap(find.text('Kategori Pemasukan'));
       await tester.pumpAndSettle();
 
       expect(find.text('Monthly Salary'), findsOneWidget);
@@ -250,33 +250,33 @@ void main() {
       expect(find.text('Archived Subscriptions'), findsNothing);
 
       // Tap show inactive button in AppBar
-      await tester.tap(find.byTooltip('Show inactive'));
+      await tester.tap(find.byTooltip('Tampilkan yang nonaktif'));
       await tester.pumpAndSettle();
 
       expect(find.text('Archived Subscriptions'), findsOneWidget);
-      expect(find.text('Inactive'), findsOneWidget);
-      expect(find.byTooltip('Restore'), findsOneWidget);
+      expect(find.text('Nonaktif'), findsOneWidget);
+      expect(find.byTooltip('Pulihkan'), findsOneWidget);
     });
 
     testWidgets('restore inactive category re-activates it and shows snackbar', (tester) async {
       await pumpScreen(tester);
 
       // Reveal inactive
-      await tester.tap(find.byTooltip('Show inactive'));
+      await tester.tap(find.byTooltip('Tampilkan yang nonaktif'));
       await tester.pumpAndSettle();
 
       // Tap restore icon
-      await tester.tap(find.byTooltip('Restore'));
+      await tester.tap(find.byTooltip('Pulihkan'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Category "Archived Subscriptions" restored'), findsOneWidget);
+      expect(find.text('Kategori "Archived Subscriptions" dipulihkan'), findsOneWidget);
     });
 
     testWidgets('renders empty state when no categories exist for type', (tester) async {
       await pumpScreen(tester, initialCats: []);
 
-      expect(find.text('No expense categories'), findsOneWidget);
-      expect(find.text('Add Expense Category'), findsOneWidget);
+      expect(find.text('Belum ada kategori pengeluaran'), findsOneWidget);
+      expect(find.text('Tambah Kategori Pengeluaran'), findsOneWidget);
     });
   });
 
@@ -285,26 +285,26 @@ void main() {
       await pumpScreen(tester);
 
       // Tap "Add Category" FAB
-      await tester.tap(find.text('Add Category'));
+      await tester.tap(find.text('Tambah Kategori'));
       await tester.pumpAndSettle();
 
       // Validate sheet appears
-      expect(find.text('Add Category'), findsWidgets);
-      expect(find.text('Create Category'), findsOneWidget);
+      expect(find.text('Tambah Kategori'), findsWidgets);
+      expect(find.text('Buat Kategori'), findsOneWidget);
 
       // Attempt save with empty name -> validation error
-      await tester.tap(find.text('Create Category'));
+      await tester.tap(find.text('Buat Kategori'));
       await tester.pumpAndSettle();
-      expect(find.text('Please enter a category name'), findsOneWidget);
+      expect(find.text('Isi nama kategori'), findsOneWidget);
 
       // Enter category name
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Category Name'),
+        find.widgetWithText(TextFormField, 'Nama Kategori'),
         'Coffee & Snacks',
       );
 
       // Tap Create Category
-      await tester.tap(find.text('Create Category'));
+      await tester.tap(find.text('Buat Kategori'));
       await tester.pumpAndSettle();
 
       // Category appears in the list
@@ -315,21 +315,21 @@ void main() {
       await pumpScreen(tester);
 
       // Tap edit icon on Food & Dining
-      final editButtons = find.byTooltip('Edit');
+      final editButtons = find.byTooltip('Ubah');
       await tester.tap(editButtons.first);
       await tester.pumpAndSettle();
 
-      expect(find.text('Edit Category'), findsOneWidget);
-      expect(find.text('Save Changes'), findsOneWidget);
+      expect(find.text('Ubah Kategori'), findsOneWidget);
+      expect(find.text('Simpan Perubahan'), findsOneWidget);
 
       // Change category name
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Category Name'),
+        find.widgetWithText(TextFormField, 'Nama Kategori'),
         'Groceries & Food',
       );
 
       // Save changes
-      await tester.tap(find.text('Save Changes'));
+      await tester.tap(find.text('Simpan Perubahan'));
       await tester.pumpAndSettle();
 
       // Verify updated name in UI
@@ -340,20 +340,20 @@ void main() {
       await pumpScreen(tester);
 
       // Tap delete icon on Food & Dining
-      final deleteButtons = find.byTooltip('Delete');
+      final deleteButtons = find.byTooltip('Hapus');
       await tester.tap(deleteButtons.first);
       await tester.pumpAndSettle();
 
       // Dialog appears
-      expect(find.text('Delete Category'), findsOneWidget);
+      expect(find.text('Hapus Kategori'), findsOneWidget);
       expect(
-        find.text('Are you sure you want to delete "Food & Dining"?\n\n'
-            'Existing transactions will preserve this category, but it will no longer be available for new transactions.'),
+        find.text('Hapus "Food & Dining"?\n\n'
+            'Transaksi lama tetap memakai kategori ini, tetapi kategori tidak bisa dipilih untuk transaksi baru.'),
         findsOneWidget,
       );
 
       // Cancel first
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text('Batal'));
       await tester.pumpAndSettle();
 
       expect(find.text('Food & Dining'), findsOneWidget);
@@ -362,16 +362,16 @@ void main() {
       await tester.tap(deleteButtons.first);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Hapus'));
       await tester.pumpAndSettle();
 
       // Snackbar appears and category is hidden
-      expect(find.text('Category "Food & Dining" deleted'), findsOneWidget);
-      expect(find.text('Undo'), findsOneWidget);
+      expect(find.text('Kategori "Food & Dining" dihapus'), findsOneWidget);
+      expect(find.text('Urungkan'), findsOneWidget);
       expect(find.text('Food & Dining'), findsNothing);
 
       // Tap Undo
-      await tester.tap(find.text('Undo'));
+      await tester.tap(find.text('Urungkan'));
       await tester.pumpAndSettle();
 
       // Category is restored
@@ -387,16 +387,16 @@ void main() {
       );
 
       // Tap delete icon on Food & Dining
-      final deleteButtons = find.byTooltip('Delete');
+      final deleteButtons = find.byTooltip('Hapus');
       await tester.tap(deleteButtons.first);
       await tester.pumpAndSettle();
 
       // Prevention alert dialog appears
-      expect(find.text('Cannot Delete Category'), findsOneWidget);
+      expect(find.text('Kategori Tidak Bisa Dihapus'), findsOneWidget);
       expect(
         find.text(
-          'Cannot delete "Food & Dining" because it is linked to 3 transactions.\n\n'
-          'Please reassign or delete these transactions before deleting this category.',
+          '"Food & Dining" masih dipakai oleh 3 transaksi.\n\n'
+          'Pindahkan atau hapus transaksi tersebut sebelum menghapus kategori ini.',
         ),
         findsOneWidget,
       );
@@ -407,7 +407,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Dialog is dismissed and Food & Dining is still visible and active
-      expect(find.text('Cannot Delete Category'), findsNothing);
+      expect(find.text('Kategori Tidak Bisa Dihapus'), findsNothing);
       expect(find.text('Food & Dining'), findsOneWidget);
     });
   });

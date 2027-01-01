@@ -33,7 +33,7 @@ void main() {
         amount: 15000,
         type: TransactionType.expense,
         categoryId: category.id,
-        source: 'Cash',
+        source: 'Tunai',
         date: DateTime(2026, 11, 1, 6, 30),
         createdAt: DateTime(2026, 11, 1, 6, 30),
         note: const drift.Value('Nasi pecel'),

@@ -78,11 +78,11 @@ void main() {
       await tester.pumpAndSettle();
 
       // Card Header
-      expect(find.text('Spending by Category'), findsOneWidget);
+      expect(find.text('Pengeluaran per Kategori'), findsOneWidget);
       expect(find.text('2 categories'), findsOneWidget);
 
       // Default Center Donut Content
-      expect(find.text('Total Spent'), findsOneWidget);
+      expect(find.text('Total Pengeluaran'), findsOneWidget);
       expect(find.text('Rp 1.000.000'), findsOneWidget);
 
       // Legend items
@@ -133,7 +133,7 @@ void main() {
 
       expect(selectedCategory?.category.name, 'Transportation');
       expect(find.text('Rp 400.000'), findsOneWidget);
-      expect(find.text('40.0%'), findsOneWidget);
+      expect(find.text('40,0%'), findsOneWidget);
       // Transportation now appears in both center hole and legend
       expect(find.text('Transportation'), findsNWidgets(2));
 
@@ -142,7 +142,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(selectedCategory, isNull);
-      expect(find.text('Total Spent'), findsOneWidget);
+      expect(find.text('Total Pengeluaran'), findsOneWidget);
     });
 
     testWidgets('renders empty state when report has no data', (tester) async {
@@ -156,8 +156,8 @@ void main() {
       await tester.pumpWidget(buildTestChart(report: emptyReport));
       await tester.pumpAndSettle();
 
-      expect(find.text('Spending by Category'), findsOneWidget);
-      expect(find.text('No expenses'), findsOneWidget);
+      expect(find.text('Pengeluaran per Kategori'), findsOneWidget);
+      expect(find.text('Tidak ada pengeluaran'), findsOneWidget);
       expect(find.byIcon(Icons.savings_outlined), findsOneWidget);
     });
   });

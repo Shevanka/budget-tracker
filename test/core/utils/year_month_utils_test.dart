@@ -58,7 +58,7 @@ void main() {
     });
 
     test('formatDisplay formats human-readable string', () {
-      expect(YearMonthUtils.formatDisplay('2026-10'), 'October 2026');
+      expect(YearMonthUtils.formatDisplay('2026-10'), 'Oktober 2026');
       expect(YearMonthUtils.formatDisplay('invalid'), 'invalid');
     });
   });

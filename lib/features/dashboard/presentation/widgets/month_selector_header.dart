@@ -36,7 +36,7 @@ class MonthSelectorHeader extends StatelessWidget {
         IconButton(
           onPressed: onPrevious,
           icon: const Icon(Icons.chevron_left_rounded),
-          tooltip: 'Previous month',
+          tooltip: 'Bulan sebelumnya',
         ),
 
         // Month Title & Current Month Chip
@@ -45,7 +45,7 @@ class MonthSelectorHeader extends StatelessWidget {
           children: [
             Semantics(
               button: true,
-              label: 'Selected month $displayMonth. Tap to change month',
+              label: 'Bulan terpilih $displayMonth. Ketuk untuk mengganti bulan',
               child: InkWell(
                 onTap: onMonthSelected != null
                     ? () async {
@@ -96,7 +96,7 @@ class MonthSelectorHeader extends StatelessWidget {
               const SizedBox(width: 4),
               Semantics(
                 button: true,
-                label: 'Jump to current month',
+                label: 'Kembali ke bulan ini',
                 child: InkWell(
                   onTap: onResetCurrent,
                   borderRadius: BorderRadius.circular(12),
@@ -111,7 +111,7 @@ class MonthSelectorHeader extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          'This Month',
+                          'Bulan Ini',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colorScheme.onPrimaryContainer,
                             fontWeight: FontWeight.bold,
@@ -130,7 +130,7 @@ class MonthSelectorHeader extends StatelessWidget {
         IconButton(
           onPressed: onNext,
           icon: const Icon(Icons.chevron_right_rounded),
-          tooltip: 'Next month',
+          tooltip: 'Bulan berikutnya',
         ),
       ],
     );

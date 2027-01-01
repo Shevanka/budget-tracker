@@ -64,7 +64,7 @@ class CategoryBreakdownList extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      'Category Breakdown',
+                      'Rincian Kategori',
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -131,7 +131,7 @@ class CategoryBreakdownList extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'No expenses in this period',
+            'Tidak ada pengeluaran pada periode ini',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w600,
@@ -139,7 +139,7 @@ class CategoryBreakdownList extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            'Categorized expenses will appear here',
+            'Pengeluaran per kategori akan tampil di sini',
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
             ),
@@ -162,7 +162,7 @@ class CategoryBreakdownList extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      label: '${item.category.name}: ${item.amount.toIdr()}, ${item.percentage.toStringAsFixed(1)}% of total, ${item.transactionCount} transactions',
+      label: '${item.category.name}: ${item.amount.toIdr()}, ${item.percentage.toPercent()} dari total, ${item.transactionCount} transaksi',
       child: InkWell(
         onTap: () {
           if (isSelected) {
@@ -220,7 +220,7 @@ class CategoryBreakdownList extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${item.transactionCount} ${item.transactionCount == 1 ? 'transaction' : 'transactions'}',
+                        '${item.transactionCount} transaksi',
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -246,7 +246,7 @@ class CategoryBreakdownList extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        '${item.percentage.toStringAsFixed(1)}%',
+                        item.percentage.toPercent(),
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.bold,
@@ -266,7 +266,7 @@ class CategoryBreakdownList extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: (item.percentage / 100).clamp(0.0, 1.0),
                 minHeight: 6,
-                semanticsLabel: '${item.category.name} share of spending',
+                semanticsLabel: 'Porsi pengeluaran ${item.category.name}',
                 semanticsValue: '${item.percentage.toStringAsFixed(1)}%',
                 backgroundColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
                 valueColor: AlwaysStoppedAnimation<Color>(catColor),

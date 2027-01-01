@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/services/preferences_service.dart';
+import 'core/utils/app_locale.dart';
 import 'features/alerts/providers/alerts_provider.dart';
 import 'features/alerts/services/notification_service.dart';
 import 'routing/app_router.dart';
@@ -14,6 +15,7 @@ void main() async {
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
+  await useIndonesianLocale();
   final sharedPreferences = await SharedPreferences.getInstance();
   final preferencesService = SharedPrefsPreferencesService(sharedPreferences);
   final notificationService = LocalNotificationService();

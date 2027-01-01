@@ -132,7 +132,7 @@ void main() {
       await db.categoryDao.insertCategory(
         CategoriesCompanion(
           id: const drift.Value('cat-food'),
-          name: const drift.Value('Food'),
+          name: const drift.Value('Makanan'),
           icon: const drift.Value('restaurant'),
           color: const drift.Value(0xFF43A047),
           createdAt: drift.Value(DateTime.utc(2026, 10, 1)),

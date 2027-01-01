@@ -69,7 +69,7 @@ void main() {
             amount: amount,
             type: TransactionType.expense,
             categoryId: DefaultCategories.foodId,
-            source: 'Cash',
+            source: 'Tunai',
             date: DateTime.now(),
           );
 

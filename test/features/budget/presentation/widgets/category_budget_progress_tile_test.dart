@@ -53,8 +53,8 @@ void main() {
       expect(find.text('Food & Dining'), findsOneWidget);
       expect(find.text('Rp 850.000 / Rp 1.000.000'), findsOneWidget);
       expect(find.text('85%'), findsOneWidget);
-      expect(find.text('Remaining: Rp 150.000'), findsOneWidget);
-      expect(find.text('Near limit'), findsOneWidget);
+      expect(find.text('Sisa: Rp 150.000'), findsOneWidget);
+      expect(find.text('Mendekati batas'), findsOneWidget);
       expect(find.byType(BudgetProgressBar), findsOneWidget);
     });
 
@@ -73,7 +73,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Exceeded by Rp 250.000'), findsOneWidget);
+      expect(find.text('Lebih Rp 250.000'), findsOneWidget);
       expect(find.text('125%'), findsOneWidget);
     });
 
@@ -94,7 +94,7 @@ void main() {
 
       expect(find.text('Food & Dining'), findsOneWidget);
       expect(find.text('Rp 350.000'), findsOneWidget);
-      expect(find.text('No Limit'), findsOneWidget);
+      expect(find.text('Tanpa Batas'), findsOneWidget);
       expect(find.byType(BudgetProgressBar), findsNothing);
     });
 

@@ -110,7 +110,7 @@ class _CategoryPieChartState extends State<CategoryPieChart> {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      'Spending by Category',
+                      'Pengeluaran per Kategori',
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -132,9 +132,9 @@ class _CategoryPieChartState extends State<CategoryPieChart> {
             Semantics(
               container: true,
               label: report.isEmpty
-                  ? 'Spending breakdown chart. No expenses in this period.'
-                  : 'Spending by Category chart. Total spent: ${report.totalExpense.toIdr()}. '
-                      'Breakdown: ${report.items.map((e) => "${e.category.name} ${e.percentage.toStringAsFixed(0)}%").join(", ")}',
+                  ? 'Grafik rincian pengeluaran. Tidak ada pengeluaran pada periode ini.'
+                  : 'Grafik pengeluaran per kategori. Total: ${report.totalExpense.toIdr()}. '
+                      'Rincian: ${report.items.map((e) => "${e.category.name} ${e.percentage.toStringAsFixed(0)}%").join(", ")}',
               child: SizedBox(
                 height: 240,
                 child: Stack(
@@ -227,7 +227,7 @@ class _CategoryPieChartState extends State<CategoryPieChart> {
           ),
           const SizedBox(height: 4),
           Text(
-            'No expenses',
+            'Tidak ada pengeluaran',
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w600,
@@ -267,7 +267,7 @@ class _CategoryPieChartState extends State<CategoryPieChart> {
             ),
           ),
           Text(
-            '${selected.percentage.toStringAsFixed(1)}%',
+            selected.percentage.toPercent(),
             style: theme.textTheme.labelSmall?.copyWith(
               color: Color(selected.category.color),
               fontWeight: FontWeight.bold,
@@ -282,7 +282,7 @@ class _CategoryPieChartState extends State<CategoryPieChart> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'Total Spent',
+          'Total Pengeluaran',
           style: theme.textTheme.labelSmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
             letterSpacing: 0.4,

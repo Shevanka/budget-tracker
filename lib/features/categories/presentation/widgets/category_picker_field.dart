@@ -47,7 +47,7 @@ class CategoryPickerField extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Category',
+          'Kategori',
           style: theme.textTheme.labelMedium?.copyWith(
             fontWeight: FontWeight.bold,
             color: hasError ? colorScheme.error : colorScheme.onSurfaceVariant,
@@ -111,7 +111,7 @@ class CategoryPickerField extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Select a category',
+                      'Pilih kategori',
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -157,10 +157,10 @@ class CategoryPickerField extends ConsumerWidget {
                 : sheetRef.watch(activeCategoriesProvider);
 
             final sheetTitle = categoryType == TransactionType.income
-                ? 'Select Income Category'
+                ? 'Pilih Kategori Pemasukan'
                 : categoryType == TransactionType.expense
-                    ? 'Select Expense Category'
-                    : 'Select Category';
+                    ? 'Pilih Kategori Pengeluaran'
+                    : 'Pilih Kategori';
 
             return SafeArea(
               child: Padding(
@@ -201,7 +201,7 @@ class CategoryPickerField extends ConsumerWidget {
                           if (categories.isEmpty) {
                             return const Padding(
                               padding: EdgeInsets.all(24),
-                              child: Text('No categories found'),
+                              child: Text('Kategori tidak ditemukan'),
                             );
                           }
 
@@ -288,7 +288,7 @@ class CategoryPickerField extends ConsumerWidget {
                         ),
                         error: (err, _) => Padding(
                           padding: const EdgeInsets.all(24),
-                          child: Text('Failed to load categories: $err'),
+                          child: Text('Gagal memuat kategori: $err'),
                         ),
                       ),
                     ),

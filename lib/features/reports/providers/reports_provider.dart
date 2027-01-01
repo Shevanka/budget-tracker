@@ -123,7 +123,7 @@ final categorySpendingReportProvider =
           final cat = item.category ??
               Category(
                 id: 'uncategorized',
-                name: 'Uncategorized',
+                name: 'Tanpa Kategori',
                 icon: 'receipt_long',
                 color: 0xFF78909C,
                 type: TransactionType.expense,

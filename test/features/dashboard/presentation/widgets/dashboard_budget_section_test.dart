@@ -64,7 +64,7 @@ void main() {
 
   final catShopping = Category(
     id: 'cat-shopping',
-    name: 'Shopping',
+    name: 'Belanja',
     icon: 'shopping_bag',
     color: 0xFFFB8C00,
     type: TransactionType.expense,
@@ -76,7 +76,7 @@ void main() {
 
   final catEntertainment = Category(
     id: 'cat-ent',
-    name: 'Entertainment',
+    name: 'Hiburan',
     icon: 'movie',
     color: 0xFF8E24AA,
     type: TransactionType.expense,
@@ -161,18 +161,18 @@ void main() {
       await tester.pumpAndSettle();
 
       // Section Header
-      expect(find.text('Budget Progress'), findsOneWidget);
-      expect(find.text('Manage'), findsOneWidget);
+      expect(find.text('Progres Anggaran'), findsOneWidget);
+      expect(find.text('Kelola'), findsOneWidget);
 
       // Monthly Budget Card
       expect(find.byType(MonthlyBudgetCard), findsOneWidget);
       expect(find.text('Rp 2.500.000'), findsOneWidget);
-      expect(find.text('of Rp 5.000.000'), findsOneWidget);
+      expect(find.text('dari Rp 5.000.000'), findsOneWidget);
       expect(find.text('50%'), findsOneWidget);
-      expect(find.text('Remaining: Rp 2.500.000'), findsOneWidget);
+      expect(find.text('Sisa: Rp 2.500.000'), findsOneWidget);
 
       // Category Budgets Header & Tiles
-      expect(find.text('Category Budgets'), findsOneWidget);
+      expect(find.text('Anggaran Kategori'), findsOneWidget);
       expect(find.byType(CategoryBudgetProgressTile), findsNWidgets(2));
       expect(find.text('Food & Dining'), findsOneWidget);
       expect(find.text('Transportation'), findsOneWidget);
@@ -216,10 +216,10 @@ void main() {
 
       // Only top 3 tiles are rendered on the dashboard
       expect(find.byType(CategoryBudgetProgressTile), findsNWidgets(3));
-      expect(find.text('View All'), findsOneWidget);
+      expect(find.text('Lihat Semua'), findsOneWidget);
 
       // Tapping "View All" navigates to Budget Setup
-      await tester.tap(find.text('View All'));
+      await tester.tap(find.text('Lihat Semua'));
       await tester.pumpAndSettle();
       expect(find.text('Budget Setup Screen Target'), findsOneWidget);
     });
@@ -239,13 +239,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Budget Progress'), findsOneWidget);
-      expect(find.textContaining('No Budget Set for'), findsOneWidget);
-      expect(find.text('Set Up Budget'), findsOneWidget);
+      expect(find.text('Progres Anggaran'), findsOneWidget);
+      expect(find.textContaining('Belum Ada Anggaran'), findsOneWidget);
+      expect(find.text('Atur Anggaran'), findsOneWidget);
       expect(find.byType(CategoryBudgetProgressTile), findsNothing);
 
       // Tapping "Set Up Budget" navigates to Budget Setup
-      await tester.tap(find.text('Set Up Budget'));
+      await tester.tap(find.text('Atur Anggaran'));
       await tester.pumpAndSettle();
       expect(find.text('Budget Setup Screen Target'), findsOneWidget);
     });
@@ -278,7 +278,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final copyText = 'Copy ${YearMonthUtils.formatDisplay(prevMonth)}';
+      final copyText = 'Salin ${YearMonthUtils.formatDisplay(prevMonth)}';
       expect(find.text(copyText), findsOneWidget);
 
       await tester.tap(find.text(copyText));
@@ -287,7 +287,7 @@ void main() {
       expect(mockController.copyCalled, isTrue);
       expect(mockController.fromMonth, prevMonth);
       expect(mockController.toMonth, currentMonth);
-      expect(find.textContaining('Copied budget from'), findsOneWidget);
+      expect(find.textContaining('Anggaran disalin dari'), findsOneWidget);
     });
 
     testWidgets('renders error card when budget status fails to load',
@@ -302,8 +302,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Failed to load budget status'), findsOneWidget);
-      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('Gagal memuat status anggaran'), findsOneWidget);
+      expect(find.text('Coba Lagi'), findsOneWidget);
     });
 
     testWidgets('tapping Manage button in section header navigates to budget setup',
@@ -321,7 +321,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Manage'));
+      await tester.tap(find.text('Kelola'));
       await tester.pumpAndSettle();
       expect(find.text('Budget Setup Screen Target'), findsOneWidget);
     });

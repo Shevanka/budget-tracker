@@ -72,18 +72,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
 
     final String watchedAppsSubtitle;
     if (enabledWatchedAppIds.isEmpty) {
-      watchedAppsSubtitle = 'None selected — tap to choose institutions';
+      watchedAppsSubtitle = 'Belum ada yang dipilih — ketuk untuk memilih';
     } else if (enabledWatchedAppIds.length == WatchedApps.allApps.length) {
       watchedAppsSubtitle =
-          'All ${WatchedApps.allApps.length} banks & e-wallets active (BCA, Mandiri, GoPay, etc.)';
+          'Semua ${WatchedApps.allApps.length} bank & e-wallet aktif (BCA, Mandiri, GoPay, dll.)';
     } else {
       watchedAppsSubtitle =
-          '${enabledWatchedAppIds.length} of ${WatchedApps.allApps.length} institutions active';
+          '${enabledWatchedAppIds.length} dari ${WatchedApps.allApps.length} bank & e-wallet aktif';
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: const Text('Pengaturan'),
       ),
       body: ListView(
         children: [
@@ -91,7 +91,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
-              'Budget & Data',
+              'Anggaran & Data',
               style: theme.textTheme.titleSmall?.copyWith(
                 color: colorScheme.primary,
                 fontWeight: FontWeight.bold,
@@ -100,24 +100,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
           ),
           ListTile(
             leading: const Icon(Icons.category_outlined),
-            title: const Text('Categories'),
-            subtitle: const Text('Manage spending and income categories'),
+            title: const Text('Kategori'),
+            subtitle: const Text('Kelola kategori pengeluaran dan pemasukan'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(AppRoute.categoryManager.path),
           ),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.tune_outlined),
-            title: const Text('Budget Setup'),
-            subtitle: const Text('Configure monthly budget limits'),
+            title: const Text('Atur Anggaran'),
+            subtitle: const Text('Tentukan batas anggaran bulanan'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(AppRoute.budgetSetup.path),
           ),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.document_scanner_outlined),
-            title: const Text('Smart Recording Review'),
-            subtitle: const Text('Review intercepted notifications and receipts'),
+            title: const Text('Tinjau Transaksi Terdeteksi'),
+            subtitle: const Text('Periksa transaksi dari notifikasi bank'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(AppRoute.smartRecordingReview.path),
           ),
@@ -127,7 +127,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
-              'Notifications & Alerts',
+              'Notifikasi & Peringatan',
               style: theme.textTheme.titleSmall?.copyWith(
                 color: colorScheme.primary,
                 fontWeight: FontWeight.bold,
@@ -140,11 +140,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                   ? Icons.notifications_active_outlined
                   : Icons.notifications_off_outlined,
             ),
-            title: const Text('Budget Alert Notifications'),
+            title: const Text('Notifikasi Anggaran'),
             subtitle: Text(
               isAlertPermissionGranted
-                  ? 'Enabled — 80% warning and 100% exceeded alerts active'
-                  : 'Disabled — tap to request notification permission',
+                  ? 'Aktif — peringatan saat 80% dan 100%'
+                  : 'Nonaktif — ketuk untuk memberi izin notifikasi',
             ),
             value: isAlertPermissionGranted,
             onChanged: (value) async {
@@ -156,7 +156,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text(
-                        'Notification permission was denied. Please enable it in system settings.',
+                        'Izin notifikasi ditolak. Aktifkan lewat pengaturan sistem.',
                       ),
                     ),
                   );
@@ -166,7 +166,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text(
-                        'To disable notifications, please adjust permissions in system settings.',
+                        'Untuk mematikan notifikasi, ubah izinnya di pengaturan sistem.',
                       ),
                     ),
                   );
@@ -176,8 +176,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
           ),
           ListTile(
             leading: const Icon(Icons.notification_add_outlined),
-            title: const Text('Test Budget Alert'),
-            subtitle: const Text('Send a sample 80% threshold notification'),
+            title: const Text('Coba Peringatan Anggaran'),
+            subtitle: const Text('Kirim contoh notifikasi 80%'),
             enabled: isAlertPermissionGranted,
             onTap: isAlertPermissionGranted
                 ? () async {
@@ -190,7 +190,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Test notification sent!'),
+                          content: Text('Contoh notifikasi terkirim!'),
                         ),
                       );
                     }
@@ -203,13 +203,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                   ? Icons.alarm_on_outlined
                   : Icons.alarm_off_outlined,
             ),
-            title: const Text('Daily Spending Reminder'),
+            title: const Text('Pengingat Harian'),
             subtitle: Text(
               !isReminderEnabled
-                  ? 'Disabled — toggle to receive reminders when no spending is logged'
+                  ? 'Nonaktif — nyalakan untuk diingatkan jika belum mencatat'
                   : isAlertPermissionGranted
-                      ? 'Active at ${reminderTime.format(context)} — "Did you spend today?"'
-                      : 'Needs notification permission — turn on Budget Alert Notifications above',
+                      ? 'Aktif pukul ${reminderTime.format(context)}, hanya jika belum mencatat'
+                      : 'Perlu izin notifikasi — nyalakan Notifikasi Anggaran di atas',
             ),
             value: isReminderEnabled,
             onChanged: (value) {
@@ -218,7 +218,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
           ),
           ListTile(
             leading: const Icon(Icons.schedule_outlined),
-            title: const Text('Reminder Time'),
+            title: const Text('Jam Pengingat'),
             subtitle: Text(reminderTime.format(context)),
             trailing: const Icon(Icons.chevron_right),
             enabled: isReminderEnabled,
@@ -234,8 +234,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
           ),
           ListTile(
             leading: const Icon(Icons.schedule_send_outlined),
-            title: const Text('Test Spending Reminder'),
-            subtitle: const Text('Simulate "Did you spend today?" notification'),
+            title: const Text('Coba Pengingat Harian'),
+            subtitle: const Text('Kirim contoh pengingat sekarang'),
             enabled: isAlertPermissionGranted,
             onTap: isAlertPermissionGranted
                 ? () async {
@@ -258,7 +258,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
-              'Notification Watcher (Auto-Record)',
+              'Catat Otomatis dari Notifikasi',
               style: theme.textTheme.titleSmall?.copyWith(
                 color: colorScheme.primary,
                 fontWeight: FontWeight.bold,
@@ -271,13 +271,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                   ? Icons.mark_email_read_outlined
                   : Icons.mark_email_unread_outlined,
             ),
-            title: const Text('Bank & E-Wallet Watcher'),
+            title: const Text('Pantau Bank & E-Wallet'),
             subtitle: Text(
               !hasNotificationAccess
-                  ? 'Access required — tap to grant Notification Access'
+                  ? 'Perlu izin — ketuk untuk memberi Akses Notifikasi'
                   : isWatcherEnabled
-                      ? 'Active — auto-capturing BCA, Mandiri, BNI, GoPay, etc.'
-                      : 'Paused — toggle to enable automatic transaction capture',
+                      ? 'Aktif — membaca BCA, Mandiri, BNI, GoPay, dll.'
+                      : 'Dijeda — nyalakan untuk mencatat otomatis',
             ),
             value: isWatcherEnabled && hasNotificationAccess,
             onChanged: (value) async {
@@ -296,11 +296,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
           ),
           ListTile(
             leading: const Icon(Icons.security_outlined),
-            title: const Text('Notification Access Status'),
+            title: const Text('Status Akses Notifikasi'),
             subtitle: Text(
               hasNotificationAccess
-                  ? 'Granted — passive & battery-efficient listener'
-                  : 'Not Granted — special Android permission required',
+                  ? 'Diizinkan — pasif dan hemat baterai'
+                  : 'Belum diizinkan — perlu izin khusus Android',
             ),
             trailing: hasNotificationAccess
                 ? const Icon(Icons.check_circle, color: Colors.green, size: 20)
@@ -309,7 +309,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                       _awaitingAccessPermission = true;
                       NotificationAccessDialog.show(context);
                     },
-                    child: const Text('Grant'),
+                    child: const Text('Izinkan'),
                   ),
             onTap: !hasNotificationAccess
                 ? () {
@@ -321,7 +321,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
           const Divider(),
           ListTile(
             leading: const Icon(Icons.apps_rounded),
-            title: const Text('Watched Applications'),
+            title: const Text('Aplikasi yang Dipantau'),
             subtitle: Text(watchedAppsSubtitle),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,

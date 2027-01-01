@@ -187,7 +187,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
     if (availableCategories.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('All expense categories have already been added.'),
+          content: Text('Semua kategori pengeluaran sudah ditambahkan.'),
         ),
       );
       return;
@@ -211,13 +211,14 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   child: Row(
                     children: [
-                      Text(
-                        'Select Category to Budget',
-                        style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                      Expanded(
+                        child: Text(
+                          'Pilih Kategori untuk Dianggarkan',
+                          style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
                       ),
-                      const Spacer(),
                       IconButton(
                         icon: const Icon(Icons.close),
                         tooltip: 'Tutup',
@@ -284,15 +285,15 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        title: const Text('Delete Budget'),
+        title: const Text('Hapus Anggaran'),
         content: Text(
-          'Are you sure you want to delete the budget for ${_formatMonthYear(_yearMonth)}?\n\n'
-          'All category limits for this month will be removed.',
+          'Hapus anggaran ${_formatMonthYear(_yearMonth)}?\n\n'
+          'Semua batas kategori bulan ini ikut terhapus.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogCtx).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -300,7 +301,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
               foregroundColor: Theme.of(dialogCtx).colorScheme.onError,
             ),
             onPressed: () => Navigator.of(dialogCtx).pop(true),
-            child: const Text('Delete'),
+            child: const Text('Hapus'),
           ),
         ],
       ),
@@ -315,7 +316,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Budget for ${_formatMonthYear(_yearMonth)} deleted'),
+              content: Text('Anggaran ${_formatMonthYear(_yearMonth)} dihapus'),
             ),
           );
           _loadBudgetForMonth(_yearMonth);
@@ -324,7 +325,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to delete budget: $e'),
+              content: Text('Gagal menghapus anggaran: $e'),
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
           );
@@ -342,7 +343,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
     if (totalLimit <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please enter a total budget amount greater than 0.'),
+          content: Text('Isi total anggaran lebih dari 0.'),
         ),
       );
       return;
@@ -370,7 +371,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Budget for ${_formatMonthYear(_yearMonth)} saved'),
+            content: Text('Anggaran ${_formatMonthYear(_yearMonth)} tersimpan'),
           ),
         );
         _loadBudgetForMonth(_yearMonth);
@@ -379,7 +380,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to save budget: $e'),
+            content: Text('Gagal menyimpan anggaran: $e'),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -398,12 +399,12 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Budget Setup'),
+        title: const Text('Atur Anggaran'),
         actions: [
           if (_currentBudgetId != null)
             IconButton(
               icon: Icon(Icons.delete_outline, color: colorScheme.error),
-              tooltip: 'Delete Budget',
+              tooltip: 'Hapus Anggaran',
               onPressed: _confirmDeleteBudget,
             ),
         ],
@@ -432,7 +433,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
                             children: [
                               IconButton(
                                 icon: const Icon(Icons.chevron_left),
-                                tooltip: 'Previous month',
+                                tooltip: 'Bulan sebelumnya',
                                 onPressed: _goToPreviousMonth,
                               ),
                               Text(
@@ -443,7 +444,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
                               ),
                               IconButton(
                                 icon: const Icon(Icons.chevron_right),
-                                tooltip: 'Next month',
+                                tooltip: 'Bulan berikutnya',
                                 onPressed: _goToNextMonth,
                               ),
                             ],
@@ -454,14 +455,14 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
 
                       // Header Title & Description
                       Text(
-                        'Monthly Budget Setup',
+                        'Anggaran Bulanan',
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Configure total budget and per-category spending limits',
+                        'Tentukan total anggaran dan batas tiap kategori',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -488,7 +489,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
                                       color: colorScheme.primary, size: 22),
                                   const SizedBox(width: 8),
                                   Text(
-                                    'Total Monthly Budget',
+                                    'Total Anggaran Bulanan',
                                     style: theme.textTheme.titleMedium?.copyWith(
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -503,18 +504,18 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
                                   CurrencyInputFormatter(),
                                 ],
                                 decoration: const InputDecoration(
-                                  labelText: 'Total Budget Amount',
+                                  labelText: 'Jumlah total anggaran',
                                   prefixText: 'Rp ',
                                   hintText: '0',
                                   border: OutlineInputBorder(),
                                 ),
                                 validator: (val) {
                                   if (val == null || val.trim().isEmpty) {
-                                    return 'Please enter a total budget';
+                                    return 'Isi total anggaran';
                                   }
                                   final amount = CurrencyFormatter.tryParse(val);
                                   if (amount == null || amount <= 0) {
-                                    return 'Please enter an amount greater than 0';
+                                    return 'Isi jumlah lebih dari 0';
                                   }
                                   return null;
                                 },
@@ -539,7 +540,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    'Category Limits',
+                                    'Batas per Kategori',
                                     style: theme.textTheme.titleMedium?.copyWith(
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -571,7 +572,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
                           OutlinedButton.icon(
                             onPressed: _openAddCategorySheet,
                             icon: const Icon(Icons.add, size: 18),
-                            label: const Text('Add Category'),
+                            label: const Text('Tambah Kategori'),
                           ),
                         ],
                       ),
@@ -598,14 +599,14 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  'No category limits configured',
+                                  'Belum ada batas kategori',
                                   style: theme.textTheme.titleSmall?.copyWith(
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Tap "+ Add Category" to set individual spending limits for specific expense categories.',
+                                  'Ketuk "+ Tambah Kategori" untuk membatasi pengeluaran pada kategori tertentu.',
                                   textAlign: TextAlign.center,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
@@ -701,7 +702,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
                                         color: colorScheme.error,
                                         size: 20,
                                       ),
-                                      tooltip: 'Remove',
+                                      tooltip: 'Hapus',
                                       onPressed: () => _removeCategory(category),
                                     ),
                                   ],
@@ -738,7 +739,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
                       Icon(Icons.check, size: 20),
                       SizedBox(width: 8),
                       Text(
-                        'Save Budget',
+                        'Simpan Anggaran',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -783,14 +784,17 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Allocation Summary',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    'Ringkasan Alokasi',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
-                  '${(ratio * 100).toInt()}% allocated',
+                  '${(ratio * 100).toInt()}% dialokasikan',
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: progressColor,
                     fontWeight: FontWeight.bold,
@@ -804,7 +808,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
               child: LinearProgressIndicator(
                 value: ratio,
                 minHeight: 8,
-                semanticsLabel: 'Budget allocation progress',
+                semanticsLabel: 'Progres alokasi anggaran',
                 semanticsValue: '${(ratio * 100).toInt()}%',
                 backgroundColor: colorScheme.surfaceContainerHighest,
                 valueColor: AlwaysStoppedAnimation<Color>(progressColor),
@@ -816,7 +820,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
               children: [
                 Expanded(
                   child: _buildSummaryColumn(
-                    label: 'Allocated',
+                    label: 'Dialokasikan',
                     amount: CurrencyFormatter.format(allocated),
                     color: colorScheme.onSurface,
                     theme: theme,
@@ -825,7 +829,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildSummaryColumn(
-                    label: isOver ? 'Over Budget' : 'Unallocated',
+                    label: isOver ? 'Melebihi Anggaran' : 'Belum Dialokasikan',
                     amount: CurrencyFormatter.format(isOver ? (allocated - total) : unallocated),
                     color: isOver
                         ? AppColors.budgetDanger
@@ -856,7 +860,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Warning: Category limits (${CurrencyFormatter.format(allocated)}) exceed the total budget (${CurrencyFormatter.format(total)}) by ${CurrencyFormatter.format(allocated - total)}.',
+                          'Jumlah batas kategori (${CurrencyFormatter.format(allocated)}) melebihi total anggaran (${CurrencyFormatter.format(total)}) sebesar ${CurrencyFormatter.format(allocated - total)}.',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onErrorContainer,
                             fontWeight: FontWeight.w600,

@@ -41,10 +41,10 @@ void main() {
       await tester.pumpWidget(buildTestChart(report: emptyReport));
       await tester.pumpAndSettle();
 
-      expect(find.text('Spending Over Time'), findsOneWidget);
-      expect(find.text('No spending recorded'), findsOneWidget);
+      expect(find.text('Pengeluaran Harian'), findsOneWidget);
+      expect(find.text('Belum ada pengeluaran'), findsOneWidget);
       expect(
-        find.text('Transactions will appear here as daily bars'),
+        find.text('Transaksi akan tampil sebagai batang harian'),
         findsOneWidget,
       );
       expect(find.byType(BarChart), findsNothing);
@@ -76,21 +76,21 @@ void main() {
       await tester.pumpAndSettle();
 
       // Header & Stats
-      expect(find.text('Spending Over Time'), findsOneWidget);
-      expect(find.text('Avg Rp 100 rb/d'), findsOneWidget);
-      expect(find.text('Peak: 15 Oct (Rp 350.000)'), findsOneWidget);
+      expect(find.text('Pengeluaran Harian'), findsOneWidget);
+      expect(find.text('Rata-rata Rp 100 rb/hari'), findsOneWidget);
+      expect(find.text('Tertinggi: 15 Okt (Rp 350.000)'), findsOneWidget);
 
       // BarChart is present
       expect(find.byType(BarChart), findsOneWidget);
 
       // Week day titles are shown
-      expect(find.text('Mon'), findsOneWidget);
-      expect(find.text('Tue'), findsOneWidget);
-      expect(find.text('Wed'), findsOneWidget);
-      expect(find.text('Thu'), findsOneWidget);
-      expect(find.text('Fri'), findsOneWidget);
-      expect(find.text('Sat'), findsOneWidget);
-      expect(find.text('Sun'), findsOneWidget);
+      expect(find.text('Sen'), findsOneWidget);
+      expect(find.text('Sel'), findsOneWidget);
+      expect(find.text('Rab'), findsOneWidget);
+      expect(find.text('Kam'), findsOneWidget);
+      expect(find.text('Jum'), findsOneWidget);
+      expect(find.text('Sab'), findsOneWidget);
+      expect(find.text('Min'), findsOneWidget);
     });
 
     testWidgets('renders month view with interval day titles', (tester) async {
@@ -116,7 +116,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(BarChart), findsOneWidget);
-      expect(find.text('Spending Over Time'), findsOneWidget);
+      expect(find.text('Pengeluaran Harian'), findsOneWidget);
 
       // First day '1', interval days '5', '10', '15', '20', '25', '30', and last day '31'
       expect(find.text('1'), findsOneWidget);

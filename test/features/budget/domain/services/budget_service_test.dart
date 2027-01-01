@@ -49,7 +49,7 @@ void main() {
     await db.categoryDao.insertCategory(
       CategoriesCompanion(
         id: const drift.Value('cat-entertainment'),
-        name: const drift.Value('Entertainment'),
+        name: const drift.Value('Hiburan'),
         icon: const drift.Value('movie'),
         color: const drift.Value(0xFF9C27B0),
         sortOrder: const drift.Value(3),
@@ -100,7 +100,7 @@ void main() {
         amount: const drift.Value(350000),
         type: const drift.Value(TransactionType.expense),
         categoryId: const drift.Value('cat-food'),
-        source: const drift.Value('Cash'),
+        source: const drift.Value('Tunai'),
         date: drift.Value(DateTime(2026, 10, 12, 18, 0).toUtc()),
         createdAt: drift.Value(DateTime(2026, 10, 12, 18, 0).toUtc()),
       ),
@@ -302,7 +302,7 @@ void main() {
           amount: const drift.Value(300000),
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
-          source: const drift.Value('Cash'),
+          source: const drift.Value('Tunai'),
           date: drift.Value(DateTime(2026, 10, 26, 14, 0).toUtc()),
           createdAt: drift.Value(DateTime(2026, 10, 26, 14, 0).toUtc()),
         ),

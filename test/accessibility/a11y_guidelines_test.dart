@@ -64,7 +64,7 @@ void main() {
       );
 
       expect(
-        find.bySemanticsLabel(RegExp(r'Net Balance.*Rp\s*6\.000\.000.*Surplus')),
+        find.bySemanticsLabel(RegExp(r'Saldo bersih.*Rp\s*6\.000\.000.*Surplus')),
         findsOneWidget,
       );
     });
@@ -194,18 +194,18 @@ void main() {
       await tester.pumpAndSettle();
 
       // Check chevron tap target size (must be at least 48x48)
-      final prevChevron = tester.getSize(find.byTooltip('Previous month'));
+      final prevChevron = tester.getSize(find.byTooltip('Bulan sebelumnya'));
       expect(prevChevron.width, greaterThanOrEqualTo(48.0));
       expect(prevChevron.height, greaterThanOrEqualTo(48.0));
 
-      final nextChevron = tester.getSize(find.byTooltip('Next month'));
+      final nextChevron = tester.getSize(find.byTooltip('Bulan berikutnya'));
       expect(nextChevron.width, greaterThanOrEqualTo(48.0));
       expect(nextChevron.height, greaterThanOrEqualTo(48.0));
 
       // Check "This Month" jump chip tap target height (must be at least 48)
       final jumpChip = tester.getSize(
         find.ancestor(
-          of: find.text('This Month'),
+          of: find.text('Bulan Ini'),
           matching: find.byType(InkWell),
         ),
       );

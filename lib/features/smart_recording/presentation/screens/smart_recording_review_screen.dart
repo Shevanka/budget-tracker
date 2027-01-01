@@ -24,7 +24,7 @@ class SmartRecordingReviewScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Review Transactions'),
+        title: const Text('Tinjau Transaksi'),
         actions: [
           draftsAsync.maybeWhen(
             data: (drafts) {
@@ -42,7 +42,7 @@ class SmartRecordingReviewScreen extends ConsumerWidget {
                     );
                   },
                   icon: const Icon(Icons.done_all_rounded, size: 20),
-                  label: const Text('Confirm All'),
+                  label: const Text('Konfirmasi Semua'),
                 );
               }
               return const SizedBox.shrink();
@@ -54,7 +54,7 @@ class SmartRecordingReviewScreen extends ConsumerWidget {
       body: draftsAsync.when(
         loading: () => const AppLoadingState(message: 'Memuat draf transaksi...'),
         error: (error, _) => AppErrorState(
-          title: 'Failed to load draft transactions',
+          title: 'Gagal memuat draf transaksi',
           message: error.toString(),
           onRetry: () => ref.invalidate(pendingDraftTransactionsProvider),
         ),
@@ -105,14 +105,14 @@ class SmartRecordingReviewScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              'All Caught Up!',
+              'Semua Sudah Ditinjau!',
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'No pending draft transactions from notifications or receipts. New expenses will appear here for confirmation.',
+              'Tidak ada draf dari notifikasi. Transaksi baru akan muncul di sini untuk dikonfirmasi.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -164,9 +164,9 @@ class _DraftTransactionReviewCardState
     final categoryName = categoriesAsync.maybeWhen(
       data: (categories) {
         final match = categories.where((c) => c.id == _selectedCategoryId);
-        return match.isNotEmpty ? match.first.name : draft.suggestedCategoryName ?? 'Other';
+        return match.isNotEmpty ? match.first.name : draft.suggestedCategoryName ?? 'Lainnya';
       },
-      orElse: () => draft.suggestedCategoryName ?? 'Other',
+      orElse: () => draft.suggestedCategoryName ?? 'Lainnya',
     );
 
     final isSuggested = draft.suggestedCategoryId != null &&
@@ -227,7 +227,7 @@ class _DraftTransactionReviewCardState
                 ),
                 IconButton(
                   icon: const Icon(Icons.close_rounded, size: 20),
-                  tooltip: 'Skip / Discard',
+                  tooltip: 'Lewati',
                   visualDensity: VisualDensity.compact,
                   onPressed: _isDismissing ? null : _dismissDraft,
                 ),
@@ -301,7 +301,7 @@ class _DraftTransactionReviewCardState
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    'Auto-suggested from "$categoryName"',
+                    'Saran otomatis: $categoryName',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colorScheme.primary,
                       fontStyle: FontStyle.italic,
@@ -327,7 +327,7 @@ class _DraftTransactionReviewCardState
                     color: colorScheme.onSurfaceVariant,
                   ),
                   title: Text(
-                    'Raw notification text',
+                    'Teks asli notifikasi',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -359,7 +359,7 @@ class _DraftTransactionReviewCardState
                 OutlinedButton.icon(
                   onPressed: _openFullEditor,
                   icon: const Icon(Icons.edit_outlined, size: 18),
-                  label: const Text('Edit'),
+                  label: const Text('Ubah'),
                   style: OutlinedButton.styleFrom(
                     visualDensity: VisualDensity.compact,
                     shape: RoundedRectangleBorder(
@@ -374,7 +374,7 @@ class _DraftTransactionReviewCardState
                     visualDensity: VisualDensity.compact,
                     foregroundColor: colorScheme.error,
                   ),
-                  child: const Text('Skip'),
+                  child: const Text('Lewati'),
                 ),
                 const SizedBox(width: 8),
                 FilledButton.icon(
@@ -386,7 +386,7 @@ class _DraftTransactionReviewCardState
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.check_rounded, size: 18),
-                  label: const Text('Confirm'),
+                  label: const Text('Konfirmasi'),
                   style: FilledButton.styleFrom(
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -422,13 +422,13 @@ class _DraftTransactionReviewCardState
     if (success) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Saved: ${widget.draft.formattedAmount} at ${widget.draft.merchant}'),
+          content: Text('Tersimpan: ${widget.draft.formattedAmount} · ${widget.draft.merchant}'),
         ),
       );
     } else {
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Failed to confirm transaction'),
+          content: Text('Gagal mengonfirmasi transaksi'),
         ),
       );
     }
@@ -451,7 +451,7 @@ class _DraftTransactionReviewCardState
 
     if (success) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Notification dismissed')),
+        const SnackBar(content: Text('Notifikasi dilewati')),
       );
     }
   }

@@ -6,27 +6,27 @@ void main() {
   group('NotificationChannels Tests', () {
     test('budgetWarning channel is configured for 80% warnings with high importance', () {
       expect(NotificationChannels.budgetWarning.id, 'budget_warnings');
-      expect(NotificationChannels.budgetWarning.name, 'Budget Warnings (80%)');
+      expect(NotificationChannels.budgetWarning.name, 'Peringatan anggaran (80%)');
       expect(NotificationChannels.budgetWarning.importance, Importance.high);
       expect(
         NotificationChannels.budgetWarning.description,
-        contains('80% of budget limits'),
+        contains('80% dari batas anggaran'),
       );
     });
 
     test('budgetExceeded channel is configured for 100% exceeded with max importance', () {
       expect(NotificationChannels.budgetExceeded.id, 'budget_exceeded');
-      expect(NotificationChannels.budgetExceeded.name, 'Budget Exceeded (100%)');
+      expect(NotificationChannels.budgetExceeded.name, 'Anggaran terlampaui (100%)');
       expect(NotificationChannels.budgetExceeded.importance, Importance.max);
       expect(
         NotificationChannels.budgetExceeded.description,
-        contains('100% of budget limits'),
+        contains('melebihi batas anggaran'),
       );
     });
 
     test('budgetReminder channel is configured for reminders with default importance', () {
       expect(NotificationChannels.budgetReminder.id, 'budget_reminders');
-      expect(NotificationChannels.budgetReminder.name, 'Budget Reminders');
+      expect(NotificationChannels.budgetReminder.name, 'Pengingat catatan');
       expect(NotificationChannels.budgetReminder.importance, Importance.defaultImportance);
     });
 

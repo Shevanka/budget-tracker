@@ -25,7 +25,7 @@ void main() {
         amount: 18000,
         type: TransactionType.expense,
         categoryId: DefaultCategories.foodId,
-        source: 'Cash',
+        source: 'Tunai',
         date: now,
         createdAt: now,
       ),
@@ -60,12 +60,12 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.delete_outline));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Hapus'));
     await tester.pumpAndSettle();
     expect(find.byType(AddEditTransactionScreen), findsNothing);
     expect(await db.transactionDao.getTransactionById('lunch'), isNull);
 
-    await tester.tap(find.text('Undo'));
+    await tester.tap(find.text('Urungkan'));
     await tester.pumpAndSettle();
 
     expect(await db.transactionDao.getTransactionById('lunch'), isNotNull);

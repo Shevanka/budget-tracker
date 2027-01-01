@@ -52,7 +52,7 @@ void main() {
           amount: 15000,
           type: TransactionType.expense,
           categoryId: DefaultCategories.foodId,
-          source: 'Cash',
+          source: 'Tunai',
           date: date.toUtc(),
           createdAt: date.toUtc(),
         ),
@@ -129,7 +129,7 @@ void main() {
           amount: 12000,
           type: TransactionType.expense,
           categoryId: DefaultCategories.foodId,
-          source: 'Cash',
+          source: 'Tunai',
           date: now,
         );
     await pumpEventQueue(times: 50);
