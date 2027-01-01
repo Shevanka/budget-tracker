@@ -167,6 +167,11 @@ void main() {
     push('/categories');
     await save(tester, 'categories');
     await tester.tap(find.text('Tambah Kategori').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Kopi');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.local_cafe));
     await save(tester, 'category-form');
     await closeApp(tester);
   });

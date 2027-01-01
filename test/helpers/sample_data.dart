@@ -105,13 +105,13 @@ class SampleNotificationDrawer implements NotificationListenerWrapper {
           1,
           'com.bca',
           'BCA',
-          'Pembayaran QRIS sebesar Rp 32.000 ke KOPI KENANGAN berhasil.',
+          'Pembayaran QRIS sebesar Rp 32.000 ke KEDAI KOPI SENJA berhasil.',
         ),
         _event(
           2,
           'com.gojek.app',
           'GoPay',
-          'Pembayaran Rp 21.500 ke INDOMARET berhasil.',
+          'Pembayaran Rp 21.500 ke MINIMARKET MAJU berhasil.',
         ),
       ];
 
@@ -160,10 +160,10 @@ class SampleReceiptReader implements ReceiptOcrService {
     final day = now.day.toString().padLeft(2, '0');
     final month = now.month.toString().padLeft(2, '0');
     final lines = [
-      'INDOMARET',
+      'MINIMARKET MAJU',
       'JL. CONTOH NO. 1',
       '$day.$month.${now.year} 16:42',
-      'INDOMIE GORENG 5 3.100 15.500',
+      'MIE GORENG 5 3.100 15.500',
       'TELUR AYAM 1 14.000 14.000',
       'SUSU UHT 1L 1 18.900 18.900',
       'TOTAL 48.400',

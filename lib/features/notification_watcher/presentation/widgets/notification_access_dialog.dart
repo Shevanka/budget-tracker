@@ -74,7 +74,7 @@ class NotificationAccessDialog extends ConsumerWidget {
             _buildFeatureTile(
               context,
               icon: Icons.lock_outline,
-              title: 'Privasi & Offline 100%',
+              title: 'Diproses di HP Anda',
               subtitle: 'Data notifikasi dianalisis langsung di ponsel Anda dan tidak pernah dikirim ke internet.',
             ),
             const SizedBox(height: 10),

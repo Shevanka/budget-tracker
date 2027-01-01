@@ -1,212 +1,79 @@
 # Budget Tracker
 
-A personal finance application built with Flutter and Dart. Budget Tracker helps users record transactions, manage monthly budgets, organize spending categories, and understand their financial activity through dashboards and reports.
+An Android app for tracking spending in rupiah. It reads payment notifications from Indonesian banks and e-wallets, turns receipt photos into transactions, and warns you before a budget runs out. All data stays in a local database on the phone. The interface is in Indonesian.
+
+<p>
+  <img src="docs/images/dashboard.png" width="24%" alt="Dashboard with balance and budget progress">
+  <img src="docs/images/review.png" width="24%" alt="Transactions detected from notifications">
+  <img src="docs/images/receipt-review.png" width="24%" alt="Receipt turned into a transaction">
+  <img src="docs/images/reports.png" width="24%" alt="Spending report by category">
+</p>
+
+The screenshots come from the real screens, filled with made-up sample data.
 
 ## Features
 
-- Dashboard with income, expenses, net balance, and budget summaries
-- Add and edit financial transactions
-- Manage expense and income categories
-- Create and manage monthly budgets
-- View financial reports and spending insights
-- Local data storage using Drift and SQLite
-- Bottom navigation for Dashboard, Transactions, Reports, and Settings
-- Receipt and image input support
-- Smart recording functionality using text recognition
-- Local notifications support
-- Responsive Material Design interface
-- Android application support
+- **Automatic recording.** Detects payments and incoming money from 18 banks and e-wallets. Nothing is saved until you confirm it.
+- **Receipt scan.** Reads the shop, date, items and total from a photo, on the device.
+- **Budgets.** A monthly limit and a limit per category, with a notification at 80% and at 100%.
+- **Daily reminder.** Only appears when nothing was recorded that day. You choose the time.
+- **Reports.** Spending per category and per day, for a month, a week or any date range.
+- **Categories.** Add your own with an icon and a color.
 
-## Screens
+## Run it
 
-The application is organized around four main sections:
-
-- **Dashboard** – View current financial summaries and recent activity
-- **Transactions** – Add, edit, and review income and expenses
-- **Reports** – Analyze spending and budget performance
-- **Settings** – Configure application preferences
-
-## Technology Stack
-
-- **Flutter** – Cross-platform application framework
-- **Dart** – Programming language
-- **Riverpod** – State management and dependency injection
-- **GoRouter** – Application navigation
-- **Drift** – Local database and type-safe SQL access
-- **fl_chart** – Charts and financial data visualization
-- **Google ML Kit** – Text recognition for smart receipt recording
-- **Image Picker** – Selecting receipt images
-- **Flutter Local Notifications** – Local notification support
-
-## Project Structure
-
-```text
-lib/
-├── app.dart                         # Root application widget
-├── main.dart                        # Application entry point
-├── core/
-│   ├── constants/                   # Shared application constants
-│   ├── theme/                       # Colors, themes, and styling
-│   └── utils/                       # Shared utility functions
-├── database/
-│   ├── app_database.dart             # Drift database definition
-│   ├── database_provider.dart        # Database Riverpod providers
-│   ├── converters/                   # Database type converters
-│   ├── daos/                         # Data access objects
-│   └── tables/                       # Database table definitions
-├── features/
-│   ├── budget/                       # Budget management
-│   ├── categories/                   # Category management
-│   ├── dashboard/                    # Financial dashboard
-│   ├── reports/                      # Reports and analytics
-│   ├── settings/                     # Application settings
-│   ├── smart_recording/              # Receipt and text recognition
-│   └── transactions/                 # Income and expense transactions
-└── routing/
-    ├── app_router.dart               # GoRouter configuration
-    ├── app_routes.dart               # Application route definitions
-    └── scaffold_with_nested_navigation.dart
-```
-
-## Requirements
-
-Before running the project, install:
-
-- Flutter SDK
-- Dart SDK included with Flutter
-- Android Studio or another supported Android development environment
-- An Android emulator or physical Android device
-
-The project currently uses Dart SDK version `3.10.4` or compatible.
-
-## Getting Started
-
-Clone the repository:
+You need the Flutter SDK (Dart 3.11 or newer; tested with Flutter 3.47.9), the Android SDK and a phone or emulator with Android 7.0 or newer.
 
 ```bash
 git clone https://github.com/Shevanka/budget-tracker.git
 cd budget-tracker
-```
-
-Switch to the development branch if necessary:
-
-```bash
-git checkout dev
-```
-
-Install dependencies:
-
-```bash
 flutter pub get
-```
-
-Run static analysis:
-
-```bash
-flutter analyze
-```
-
-Run tests:
-
-```bash
-flutter test
-```
-
-Run the application:
-
-```bash
 flutter run
 ```
 
-## Code Generation
+To build an installable file, run `flutter build apk --release`. Signing and the Play Store are covered in [docs/rilis.md](docs/rilis.md).
 
-The project uses Drift and build tools for generated database code. If database models or Drift files are changed, run:
+## Check your changes
+
+```bash
+flutter analyze
+flutter test
+```
+
+After changing a table or a DAO, regenerate the database code:
 
 ```bash
 dart run build_runner build --delete-conflicting-outputs
 ```
 
-For continuous code generation during development:
+To render the screenshots again:
 
 ```bash
-dart run build_runner watch --delete-conflicting-outputs
+flutter test tool/screenshots/screenshots_test.dart
 ```
 
-## Testing
+## How it is built
 
-Tests are located in the `test/` directory. The test suite includes coverage for:
+| Part | Choice |
+| --- | --- |
+| UI and state | Flutter, Riverpod, GoRouter |
+| Storage | Drift (SQLite), shared_preferences |
+| Charts | fl_chart |
+| Receipt text | Google ML Kit, on the device |
+| Notifications | flutter_local_notifications, notification_listener_service |
 
-- Application startup
-- Dashboard rendering
-- Navigation tabs
-- Database behavior
-- Core functionality
-- Feature-specific behavior
+[PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) describes the structure and the rules the code relies on.
 
-Run all tests with:
+## Documentation
 
-```bash
-flutter test
-```
+The guides are in Indonesian.
 
-## Database
-
-Budget Tracker stores application data locally using Drift. The database includes tables for:
-
-- Categories
-- Transactions
-- Budgets
-- Budget categories
-- Notification logs
-
-The database also supports an in-memory configuration for testing.
-
-## Development Notes
-
-This project is being developed as a personal finance management application. Product functionality and user workflows may continue to evolve as new features are added.
-
-Before submitting changes, run:
-
-```bash
-flutter analyze
-flutter test
-```
-
-## Roadmap
-
-Planned improvements may include:
-
-- More detailed financial analytics
-- Improved receipt text recognition
-- Recurring transactions
-- Export and backup functionality
-- Additional currency and locale support
-- Improved notification scheduling
-- Cloud synchronization
-- Expanded test coverage
-- Production Android release configuration
-
-## Contributing
-
-Contributions, suggestions, and improvements are welcome.
-
-1. Fork the repository
-2. Create a feature branch
-
-```bash
-git checkout -b feature/your-feature
-```
-
-3. Make your changes
-4. Run the analyzer and tests
-5. Commit your changes
-
-```bash
-git commit -m "Add your feature"
-```
-
-6. Push the branch and open a pull request
+- [User guide](docs/panduan-pengguna.md)
+- [Testing guide](docs/uji-coba.md)
+- [Release guide](docs/rilis.md)
+- [Privacy policy draft](docs/kebijakan-privasi.md)
+- [Audit report](docs/audit-2027-01.md)
 
 ## License
 
-This project does not currently specify a license. Add a license file if you want to define how others may use, modify, and distribute the project.
+[MIT](LICENSE)
