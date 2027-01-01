@@ -24,7 +24,7 @@ class SmartRecordingReviewScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tinjau Transaksi'),
+        title: const Text('Tinjau'),
         actions: [
           draftsAsync.maybeWhen(
             data: (drafts) {
@@ -38,7 +38,7 @@ class SmartRecordingReviewScreen extends ConsumerWidget {
                         .read(draftTransactionControllerProvider.notifier)
                         .confirmAll(recognizedDrafts);
                     messenger.showSnackBar(
-                      SnackBar(content: Text('$count transactions confirmed')),
+                      SnackBar(content: Text('$count transaksi dikonfirmasi')),
                     );
                   },
                   icon: const Icon(Icons.done_all_rounded, size: 20),
@@ -354,44 +354,54 @@ class _DraftTransactionReviewCardState
             ],
 
             // Action Buttons: Edit, Skip, Confirm
-            Row(
+            OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.end,
+              spacing: 8,
+              overflowSpacing: 8,
               children: [
                 OutlinedButton.icon(
                   onPressed: _openFullEditor,
                   icon: const Icon(Icons.edit_outlined, size: 18),
                   label: const Text('Ubah'),
                   style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
                     visualDensity: VisualDensity.compact,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                 ),
-                const Spacer(),
-                TextButton(
-                  onPressed: _isDismissing ? null : _dismissDraft,
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    foregroundColor: colorScheme.error,
-                  ),
-                  child: const Text('Lewati'),
-                ),
-                const SizedBox(width: 8),
-                FilledButton.icon(
-                  onPressed: _isConfirming ? null : _confirmDraft,
-                  icon: _isConfirming
-                      ? const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.check_rounded, size: 18),
-                  label: const Text('Konfirmasi'),
-                  style: FilledButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextButton(
+                      onPressed: _isDismissing ? null : _dismissDraft,
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        foregroundColor: colorScheme.error,
+                      ),
+                      child: const Text('Lewati'),
                     ),
-                  ),
+                    const SizedBox(width: 8),
+                    FilledButton.icon(
+                      onPressed: _isConfirming ? null : _confirmDraft,
+                      icon: _isConfirming
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.check_rounded, size: 18),
+                      label: const Text('Konfirmasi'),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

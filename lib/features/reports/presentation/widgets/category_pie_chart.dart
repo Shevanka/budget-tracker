@@ -94,32 +94,36 @@ class _CategoryPieChartState extends State<CategoryPieChart> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: colorScheme.primary.withValues(alpha: 0.12),
-                        shape: BoxShape.circle,
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary.withValues(alpha: 0.12),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.pie_chart_rounded,
+                          size: 20,
+                          color: colorScheme.primary,
+                        ),
                       ),
-                      child: Icon(
-                        Icons.pie_chart_rounded,
-                        size: 20,
-                        color: colorScheme.primary,
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Text(
+                          'Pengeluaran per Kategori',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      'Pengeluaran per Kategori',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 if (report.hasData)
                   Text(
-                    '${report.items.length} ${report.items.length == 1 ? 'category' : 'categories'}',
+                    '${report.items.length} kategori',
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -328,6 +332,7 @@ class _CategoryPieChartState extends State<CategoryPieChart> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Center(
+                widthFactor: 1,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

@@ -34,7 +34,7 @@ class DetectedTransactionBanner extends ConsumerWidget {
             firstDraft.type == TransactionType.income ? 'dari' : 'di';
         final subtitle = count == 1
             ? '${firstDraft.formattedAmount} $preposition ${firstDraft.merchant} (${firstDraft.source})'
-            : 'Ketuk untuk meninjau dan mengonfirmasi transaksi dari bank & e-wallet';
+            : 'Ketuk untuk memeriksa sebelum dicatat';
 
         return Semantics(
           container: true,

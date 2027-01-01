@@ -132,7 +132,7 @@ void main() {
       expect(find.text('Rp 1.500.000'), findsWidgets);
 
       // Insights card
-      expect(find.text('Kategori Terboros'), findsOneWidget);
+      expect(find.text('Pengeluaran Terbesar'), findsOneWidget);
       expect(find.text('Food & Dining (100,0%)'), findsOneWidget);
 
       // Spending bar chart card

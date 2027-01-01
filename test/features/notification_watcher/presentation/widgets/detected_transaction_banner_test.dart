@@ -101,7 +101,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('2 Transaksi Baru Terdeteksi'), findsOneWidget);
-      expect(find.textContaining('Ketuk untuk meninjau dan mengonfirmasi'), findsOneWidget);
+      expect(find.textContaining('Ketuk untuk memeriksa'), findsOneWidget);
     });
 
     testWidgets('tapping Review button navigates to Smart Recording Review Screen', (tester) async {

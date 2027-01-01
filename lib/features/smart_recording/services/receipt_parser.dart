@@ -294,7 +294,34 @@ class ReceiptParser {
         }
       }
 
-      // Item Pattern 2: Single line item with name and price at end
+      // Item Pattern 2a: Minimarket row with quantity, unit price and total
+      // e.g. "INDOMIE GORENG 5 3.100 15.500"
+      final columnMatch = RegExp(
+        r'^(.+?)\s+(\d{1,3})\s+([\d.,]{3,})\s+([\d.,]{3,})$',
+      ).firstMatch(line);
+
+      if (columnMatch != null) {
+        final name = _cleanItemName(columnMatch.group(1)!);
+        final quantity = int.parse(columnMatch.group(2)!);
+        final unitPrice = CurrencyFormatter.tryParse(columnMatch.group(3)!);
+        final totalPrice = CurrencyFormatter.tryParse(columnMatch.group(4)!);
+        // The numbers only count as columns when they add up.
+        if (unitPrice != null &&
+            totalPrice != null &&
+            totalPrice > 0 &&
+            quantity * unitPrice == totalPrice &&
+            _hasAlphabeticWords(name)) {
+          items.add(ReceiptItem(
+            name: name,
+            quantity: quantity,
+            unitPrice: unitPrice,
+            totalPrice: totalPrice,
+          ));
+          continue;
+        }
+      }
+
+      // Item Pattern 2b: Single line item with name and price at end
       // e.g. "CHITATO SAPI PANGGANG  11.500" or "1 KOPI KENANGAN 24.000" or "2 X ROTI 30.000"
       final itemMatch = RegExp(
         r'^(?:(\d+)(?:\s*[xX@]\s*|\s+))?(.+?)\s+([\d]{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})?|\d{3,})\s*$',

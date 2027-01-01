@@ -48,28 +48,32 @@ class CategoryBreakdownList extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: colorScheme.primary.withValues(alpha: 0.12),
-                        shape: BoxShape.circle,
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary.withValues(alpha: 0.12),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.format_list_bulleted_rounded,
+                          size: 20,
+                          color: colorScheme.primary,
+                        ),
                       ),
-                      child: Icon(
-                        Icons.format_list_bulleted_rounded,
-                        size: 20,
-                        color: colorScheme.primary,
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Text(
+                          'Rincian Kategori',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      'Rincian Kategori',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 if (report.hasData)
                   Container(
@@ -119,7 +123,7 @@ class CategoryBreakdownList extends StatelessWidget {
 
   Widget _buildEmptyState(ThemeData theme, ColorScheme colorScheme) {
     return Container(
-      height: 120,
+      constraints: const BoxConstraints(minHeight: 120),
       alignment: Alignment.center,
       child: Column(
         mainAxisSize: MainAxisSize.min,

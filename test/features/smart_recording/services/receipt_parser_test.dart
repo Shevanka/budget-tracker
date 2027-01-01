@@ -159,6 +159,25 @@ void main() {
     });
 
     // -------------------------------------------------------------------------
+    // Item Extraction Tests
+    // -------------------------------------------------------------------------
+    test('splits minimarket rows into name, quantity and unit price', () {
+      const lines = [
+        'INDOMARET',
+        'INDOMIE GORENG 5 3.100 15.500',
+        'SUSU UHT 1L 1 18.900 18.900',
+        'TOTAL 34.400',
+      ];
+
+      final items = parser.extractItems(lines);
+
+      expect(items.map((i) => i.name), ['INDOMIE GORENG', 'SUSU UHT 1L']);
+      expect(items.map((i) => i.quantity), [5, 1]);
+      expect(items.map((i) => i.unitPrice), [3100, 18900]);
+      expect(items.map((i) => i.totalPrice), [15500, 18900]);
+    });
+
+    // -------------------------------------------------------------------------
     // Date & Timestamp Extraction Tests
     // -------------------------------------------------------------------------
     group('Date Extraction', () {

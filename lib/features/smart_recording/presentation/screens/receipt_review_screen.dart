@@ -55,7 +55,8 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
   @override
   void initState() {
     super.initState();
-    final receipt = widget.initialReceipt;
+    final receipt =
+        widget.initialReceipt ?? ref.read(latestParsedReceiptProvider);
     if (receipt != null) {
       _initFromReceipt(receipt);
     }

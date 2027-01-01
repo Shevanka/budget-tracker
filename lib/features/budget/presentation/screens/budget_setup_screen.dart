@@ -656,43 +656,45 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(
-                                      flex: 3,
-                                      child: Text(
-                                        category.name,
-                                        style: theme.textTheme.titleSmall?.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      flex: 4,
-                                      child: TextFormField(
-                                        controller: controller,
-                                        keyboardType: TextInputType.number,
-                                        inputFormatters: const [
-                                          CurrencyInputFormatter(),
-                                        ],
-                                        decoration: const InputDecoration(
-                                          prefixText: 'Rp ',
-                                          hintText: '0',
-                                          isDense: true,
-                                          contentPadding: EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 10,
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            category.name,
+                                            style: theme.textTheme.titleSmall?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                           ),
-                                          border: OutlineInputBorder(),
-                                        ),
-                                        validator: (val) {
-                                          if (val != null && val.trim().isNotEmpty) {
-                                            final amt =
-                                                CurrencyFormatter.tryParse(val);
-                                            if (amt == null || amt <= 0) {
-                                              return '> 0';
-                                            }
-                                          }
-                                          return null;
-                                        },
+                                          const SizedBox(height: 6),
+                                          TextFormField(
+                                            controller: controller,
+                                            keyboardType: TextInputType.number,
+                                            inputFormatters: const [
+                                              CurrencyInputFormatter(),
+                                            ],
+                                            decoration: const InputDecoration(
+                                              prefixText: 'Rp ',
+                                              hintText: '0',
+                                              isDense: true,
+                                              contentPadding: EdgeInsets.symmetric(
+                                                horizontal: 10,
+                                                vertical: 10,
+                                              ),
+                                              border: OutlineInputBorder(),
+                                            ),
+                                            validator: (val) {
+                                              if (val != null && val.trim().isNotEmpty) {
+                                                final amt =
+                                                    CurrencyFormatter.tryParse(val);
+                                                if (amt == null || amt <= 0) {
+                                                  return '> 0';
+                                                }
+                                              }
+                                              return null;
+                                            },
+                                          ),
+                                        ],
                                       ),
                                     ),
                                     const SizedBox(width: 4),

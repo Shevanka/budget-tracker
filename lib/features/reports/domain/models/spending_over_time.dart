@@ -82,10 +82,14 @@ class SpendingOverTimeReport {
     return max;
   }
 
-  /// Average daily expense over all days in the period.
+  /// Average daily expense over the days of the period that have passed,
+  /// today included.
   int get averageDailyExpense {
     if (items.isEmpty) return 0;
-    return (totalExpense / items.length).round();
+    final now = DateTime.now();
+    final today = DateTime.utc(now.year, now.month, now.day);
+    final passed = items.where((item) => !item.date.isAfter(today)).length;
+    return (totalExpense / (passed == 0 ? items.length : passed)).round();
   }
 
   @override

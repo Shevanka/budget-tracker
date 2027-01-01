@@ -201,7 +201,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SmartRecordingReviewScreen), findsOneWidget);
-      expect(find.text('Tinjau Transaksi'), findsOneWidget);
+      expect(find.text('Tinjau'), findsOneWidget);
     });
 
     testWidgets('navigates to Edit Transaction with parameter', (tester) async {

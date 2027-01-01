@@ -79,7 +79,7 @@ void main() {
 
       // Card Header
       expect(find.text('Pengeluaran per Kategori'), findsOneWidget);
-      expect(find.text('2 categories'), findsOneWidget);
+      expect(find.text('2 kategori'), findsOneWidget);
 
       // Default Center Donut Content
       expect(find.text('Total Pengeluaran'), findsOneWidget);

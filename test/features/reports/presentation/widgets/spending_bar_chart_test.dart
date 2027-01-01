@@ -125,8 +125,9 @@ void main() {
       expect(find.text('15'), findsOneWidget);
       expect(find.text('20'), findsOneWidget);
       expect(find.text('25'), findsOneWidget);
-      expect(find.text('30'), findsOneWidget);
       expect(find.text('31'), findsOneWidget);
+      // Would overlap with '31'.
+      expect(find.text('30'), findsNothing);
 
       // Non-interval day like '2' or '3' should not be present
       expect(find.text('2'), findsNothing);

@@ -193,12 +193,12 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
               segments: const [
                 ButtonSegment<TransactionType>(
                   value: TransactionType.expense,
-                  label: Text('Kategori Pengeluaran'),
+                  label: Text('Pengeluaran'),
                   icon: Icon(Icons.arrow_downward, color: AppColors.expense),
                 ),
                 ButtonSegment<TransactionType>(
                   value: TransactionType.income,
-                  label: Text('Kategori Pemasukan'),
+                  label: Text('Pemasukan'),
                   icon: Icon(Icons.arrow_upward, color: AppColors.income),
                 ),
               ],
@@ -317,7 +317,7 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
                                 : colorScheme.onSurfaceVariant,
                           ),
                         ),
-                        subtitle: Row(
+                        subtitle: Wrap(
                           children: [
                             if (cat.isDefault) ...[
                               Container(

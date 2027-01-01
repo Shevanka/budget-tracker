@@ -221,8 +221,8 @@ void main() {
       await pumpScreen(tester);
 
       expect(find.text('Kelola Kategori'), findsOneWidget);
-      expect(find.text('Kategori Pengeluaran'), findsOneWidget);
-      expect(find.text('Kategori Pemasukan'), findsOneWidget);
+      expect(find.text('Pengeluaran'), findsOneWidget);
+      expect(find.text('Pemasukan'), findsOneWidget);
       expect(find.text('Tambah Kategori'), findsOneWidget);
 
       // Default tab is Expense: shows Food & Dining and Transportation
@@ -237,7 +237,7 @@ void main() {
     testWidgets('switches to Income tab and displays income categories', (tester) async {
       await pumpScreen(tester);
 
-      await tester.tap(find.text('Kategori Pemasukan'));
+      await tester.tap(find.text('Pemasukan'));
       await tester.pumpAndSettle();
 
       expect(find.text('Monthly Salary'), findsOneWidget);

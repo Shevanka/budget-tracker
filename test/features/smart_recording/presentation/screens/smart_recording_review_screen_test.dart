@@ -218,7 +218,7 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => mockController.confirmAll(any())).called(1);
-      expect(find.text('2 transactions confirmed'), findsOneWidget);
+      expect(find.text('2 transaksi dikonfirmasi'), findsOneWidget);
     });
 
     testWidgets('tapping Edit navigates to AddEditTransactionScreen with pre-filled extra', (tester) async {
