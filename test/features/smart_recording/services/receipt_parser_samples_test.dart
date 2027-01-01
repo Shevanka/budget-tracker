@@ -41,11 +41,11 @@ TERIMA KASIH TELAH BERBELANJA
         expect(parsed.merchant, equals('ALFAMART TEBET TIMUR'));
         expect(parsed.amount, equals(47500));
         expect(parsed.formattedAmount, equals('Rp 47.500'));
-        expect(parsed.date?.day, equals(1));
-        expect(parsed.date?.month, equals(11));
-        expect(parsed.date?.year, equals(2026));
-        expect(parsed.date?.hour, equals(18));
-        expect(parsed.date?.minute, equals(22));
+        expect(parsed.date?.toLocal().day, equals(1));
+        expect(parsed.date?.toLocal().month, equals(11));
+        expect(parsed.date?.toLocal().year, equals(2026));
+        expect(parsed.date?.toLocal().hour, equals(18));
+        expect(parsed.date?.toLocal().minute, equals(22));
         expect(parsed.suggestedCategoryId, equals(DefaultCategories.shoppingId));
       });
 
@@ -77,9 +77,9 @@ SIMPAN STRUK INI SEBAGAI BUKTI
         expect(parsed.merchant, equals('SUPER INDO PANCORAN'));
         expect(parsed.amount, equals(187300));
         expect(parsed.formattedAmount, equals('Rp 187.300'));
-        expect(parsed.date?.day, equals(25));
-        expect(parsed.date?.month, equals(10));
-        expect(parsed.date?.year, equals(2026));
+        expect(parsed.date?.toLocal().day, equals(25));
+        expect(parsed.date?.toLocal().month, equals(10));
+        expect(parsed.date?.toLocal().year, equals(2026));
         expect(parsed.suggestedCategoryId, equals(DefaultCategories.shoppingId));
       });
 
@@ -104,8 +104,8 @@ SELAMAT DATANG KEMBALI
         expect(parsed.isRecognized, isTrue);
         expect(parsed.merchant, equals('HYPERMART CYBERPARK'));
         expect(parsed.amount, equals(139900));
-        expect(parsed.date?.day, equals(29));
-        expect(parsed.date?.month, equals(10));
+        expect(parsed.date?.toLocal().day, equals(29));
+        expect(parsed.date?.toLocal().month, equals(10));
         expect(parsed.suggestedCategoryId, equals(DefaultCategories.shoppingId));
       });
 
@@ -128,8 +128,8 @@ CHANGE                      8.000
         expect(parsed.isRecognized, isTrue);
         expect(parsed.merchant, equals('LAWSON STATION CIPETE'));
         expect(parsed.amount, equals(52000));
-        expect(parsed.date?.day, equals(31));
-        expect(parsed.date?.month, equals(10));
+        expect(parsed.date?.toLocal().day, equals(31));
+        expect(parsed.date?.toLocal().month, equals(10));
         expect(parsed.suggestedCategoryId, equals(DefaultCategories.foodId));
       });
     });
@@ -163,8 +163,8 @@ THANK YOU FOR VISITING STARBUCKS
         expect(parsed.isRecognized, isTrue);
         expect(parsed.merchant, equals('STARBUCKS COFFEE SENAYAN CITY'));
         expect(parsed.amount, equals(110000));
-        expect(parsed.date?.day, equals(28));
-        expect(parsed.date?.month, equals(10));
+        expect(parsed.date?.toLocal().day, equals(28));
+        expect(parsed.date?.toLocal().month, equals(10));
         expect(parsed.suggestedCategoryId, equals(DefaultCategories.foodId));
       });
 
@@ -192,8 +192,8 @@ NILAI SUDAH TERMASUK PAJAK
         expect(parsed.isRecognized, isTrue);
         expect(parsed.merchant, equals('MCDONALD\'S SARINAH THAMRIN'));
         expect(parsed.amount, equals(77000));
-        expect(parsed.date?.day, equals(30));
-        expect(parsed.date?.month, equals(10));
+        expect(parsed.date?.toLocal().day, equals(30));
+        expect(parsed.date?.toLocal().month, equals(10));
         expect(parsed.suggestedCategoryId, equals(DefaultCategories.foodId));
       });
 
@@ -219,8 +219,8 @@ KEMBALI                    27.400
         expect(parsed.isRecognized, isTrue);
         expect(parsed.merchant, equals('KFC KEMANG RAYA'));
         expect(parsed.amount, equals(72600));
-        expect(parsed.date?.day, equals(29));
-        expect(parsed.date?.month, equals(10));
+        expect(parsed.date?.toLocal().day, equals(29));
+        expect(parsed.date?.toLocal().month, equals(10));
         expect(parsed.suggestedCategoryId, equals(DefaultCategories.foodId));
       });
 
@@ -245,7 +245,7 @@ DANA                      120.450
         expect(parsed.isRecognized, isTrue);
         expect(parsed.merchant, equals('HOKBEN MALL ARTHA GADING'));
         expect(parsed.amount, equals(120450));
-        expect(parsed.date?.day, equals(27));
+        expect(parsed.date?.toLocal().day, equals(27));
         expect(parsed.suggestedCategoryId, equals(DefaultCategories.foodId));
       });
 
@@ -275,7 +275,7 @@ TERIMA KASIH ATAS KUNJUNGANNYA
         expect(parsed.isRecognized, isTrue);
         expect(parsed.merchant, equals('SOLARIA GRAND INDONESIA'));
         expect(parsed.amount, equals(120120));
-        expect(parsed.date?.day, equals(26));
+        expect(parsed.date?.toLocal().day, equals(26));
         expect(parsed.suggestedCategoryId, equals(DefaultCategories.foodId));
       });
 
@@ -377,7 +377,7 @@ TERIMA KASIH TELAH MEMILIH SHELL
         expect(parsed.isRecognized, isTrue);
         expect(parsed.merchant, equals('SHELL GATOT SUBROTO'));
         expect(parsed.amount, equals(334125));
-        expect(parsed.date?.day, equals(28));
+        expect(parsed.date?.toLocal().day, equals(28));
         expect(parsed.suggestedCategoryId, equals(DefaultCategories.transportId));
       });
 
@@ -644,11 +644,11 @@ TOTAL 35.000
         final parsed = parser.parseText(rawText: fullDateMonth);
 
         expect(parsed.isRecognized, isTrue);
-        expect(parsed.date?.year, equals(2026));
-        expect(parsed.date?.month, equals(10));
-        expect(parsed.date?.day, equals(28));
-        expect(parsed.date?.hour, equals(14));
-        expect(parsed.date?.minute, equals(35));
+        expect(parsed.date?.toLocal().year, equals(2026));
+        expect(parsed.date?.toLocal().month, equals(10));
+        expect(parsed.date?.toLocal().day, equals(28));
+        expect(parsed.date?.toLocal().hour, equals(14));
+        expect(parsed.date?.toLocal().minute, equals(35));
       });
 
       test('parses date with slash format "2026/12/31 23:59"', () {
@@ -661,11 +661,11 @@ TOTAL 45.000
         final parsed = parser.parseText(rawText: slashIsoDate);
 
         expect(parsed.isRecognized, isTrue);
-        expect(parsed.date?.year, equals(2026));
-        expect(parsed.date?.month, equals(12));
-        expect(parsed.date?.day, equals(31));
-        expect(parsed.date?.hour, equals(23));
-        expect(parsed.date?.minute, equals(59));
+        expect(parsed.date?.toLocal().year, equals(2026));
+        expect(parsed.date?.toLocal().month, equals(12));
+        expect(parsed.date?.toLocal().day, equals(31));
+        expect(parsed.date?.toLocal().hour, equals(23));
+        expect(parsed.date?.toLocal().minute, equals(59));
       });
 
       test('parses date with textual November format e.g. "12 November 2026"', () {
@@ -678,9 +678,9 @@ TOTAL 65.000
         final parsed = parser.parseText(rawText: novemberDate);
 
         expect(parsed.isRecognized, isTrue);
-        expect(parsed.date?.year, equals(2026));
-        expect(parsed.date?.month, equals(11));
-        expect(parsed.date?.day, equals(12));
+        expect(parsed.date?.toLocal().year, equals(2026));
+        expect(parsed.date?.toLocal().month, equals(11));
+        expect(parsed.date?.toLocal().day, equals(12));
       });
 
       test('handles completely non-receipt random text gracefully', () {

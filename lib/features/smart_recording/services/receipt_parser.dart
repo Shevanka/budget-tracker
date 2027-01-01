@@ -410,7 +410,8 @@ class ReceiptParser {
     }
 
     if (date != null) {
-      clean.add('Tanggal: ${date.day}/${date.month}/${date.year}');
+      final local = date.toLocal();
+      clean.add('Tanggal: ${local.day}/${local.month}/${local.year}');
     }
 
     if (items.isNotEmpty) {
@@ -430,6 +431,7 @@ class ReceiptParser {
   }
 
   /// Extracts the transaction date and optional time from the receipt lines.
+  /// Receipts print local time; the result is that moment as a UTC instant.
   DateTime? extractDate(List<String> lines) {
     if (lines.isEmpty) return null;
 
@@ -463,7 +465,7 @@ class ReceiptParser {
         if (day != null && month != null && rawYear != null) {
           final year = rawYear < 100 ? 2000 + rawYear : rawYear;
           if (_isValidDate(year, month, day)) {
-            return DateTime.utc(year, month, day, hour, minute);
+            return DateTime(year, month, day, hour, minute).toUtc();
           }
         }
       }
@@ -479,7 +481,7 @@ class ReceiptParser {
 
         if (year != null && month != null && day != null) {
           if (_isValidDate(year, month, day)) {
-            return DateTime.utc(year, month, day, hour, minute);
+            return DateTime(year, month, day, hour, minute).toUtc();
           }
         }
       }
@@ -496,7 +498,7 @@ class ReceiptParser {
         if (day != null && month != null && rawYear != null) {
           final year = rawYear < 100 ? 2000 + rawYear : rawYear;
           if (_isValidDate(year, month, day)) {
-            return DateTime.utc(year, month, day, hour, minute);
+            return DateTime(year, month, day, hour, minute).toUtc();
           }
         }
       }

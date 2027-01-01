@@ -44,13 +44,13 @@ class ReportsFilterNotifier extends Notifier<DateRangeFilter> {
   }
 
   void previousWeek() {
-    final prevDate = state.startDate.subtract(const Duration(days: 7));
-    state = DateRangeFilter.forWeek(prevDate);
+    final start = state.startDate.toLocal();
+    state = DateRangeFilter.forWeek(DateTime(start.year, start.month, start.day - 7));
   }
 
   void nextWeek() {
-    final nextDate = state.startDate.add(const Duration(days: 7));
-    state = DateRangeFilter.forWeek(nextDate);
+    final start = state.startDate.toLocal();
+    state = DateRangeFilter.forWeek(DateTime(start.year, start.month, start.day + 7));
   }
 
   void resetToCurrentWeek() {
@@ -189,22 +189,21 @@ final spendingOverTimeProvider =
         type: TransactionType.expense,
       )
       .map((txList) {
-        final startUtc = DateTime.utc(
-          filter.startDate.year,
-          filter.startDate.month,
-          filter.startDate.day,
-        );
-        final endUtc = DateTime.utc(
-          filter.endDate.year,
-          filter.endDate.month,
-          filter.endDate.day,
-        );
-        final dayCount = endUtc.difference(startUtc).inDays + 1;
+        // A calendar day is keyed as a UTC date so that every day is exactly
+        // 24 hours long; the day itself is taken from the local calendar.
+        DateTime calendarDay(DateTime instant) {
+          final local = instant.toLocal();
+          return DateTime.utc(local.year, local.month, local.day);
+        }
+
+        final firstDay = calendarDay(filter.startDate);
+        final lastDay = calendarDay(filter.endDate);
+        final dayCount = lastDay.difference(firstDay).inDays + 1;
 
         // Initialize daily map with zeroes for all calendar days
         final dailyMap = <DateTime, (int amount, int count)>{};
         for (var i = 0; i < dayCount; i++) {
-          final date = DateTime.utc(startUtc.year, startUtc.month, startUtc.day + i);
+          final date = DateTime.utc(firstDay.year, firstDay.month, firstDay.day + i);
           dailyMap[date] = (0, 0);
         }
 
@@ -214,8 +213,7 @@ final spendingOverTimeProvider =
           final amount = item.transaction.amount;
           totalExpense += amount;
 
-          final txDate = item.transaction.date;
-          final dayKey = DateTime.utc(txDate.year, txDate.month, txDate.day);
+          final dayKey = calendarDay(item.transaction.date);
 
           if (dailyMap.containsKey(dayKey)) {
             final current = dailyMap[dayKey]!;

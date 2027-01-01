@@ -27,7 +27,7 @@ void main() {
         icon: const drift.Value('restaurant'),
         color: const drift.Value(0xFF43A047),
         type: const drift.Value(TransactionType.expense),
-        createdAt: drift.Value(DateTime.utc(2026, 1, 1)),
+        createdAt: drift.Value(DateTime(2026, 1, 1).toUtc()),
       ),
     );
 
@@ -38,7 +38,7 @@ void main() {
         icon: const drift.Value('directions_bus'),
         color: const drift.Value(0xFF1E88E5),
         type: const drift.Value(TransactionType.expense),
-        createdAt: drift.Value(DateTime.utc(2026, 1, 1)),
+        createdAt: drift.Value(DateTime(2026, 1, 1).toUtc()),
       ),
     );
 
@@ -49,7 +49,7 @@ void main() {
         icon: const drift.Value('bolt'),
         color: const drift.Value(0xFFFB8C00),
         type: const drift.Value(TransactionType.expense),
-        createdAt: drift.Value(DateTime.utc(2026, 1, 1)),
+        createdAt: drift.Value(DateTime(2026, 1, 1).toUtc()),
       ),
     );
   });
@@ -73,8 +73,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
           source: const drift.Value('Cash'),
-          date: drift.Value(DateTime.utc(2026, 10, 1, 0, 0, 0, 0)),
-          createdAt: drift.Value(DateTime.utc(2026, 10, 1, 0, 0, 0, 0)),
+          date: drift.Value(DateTime(2026, 10, 1, 0, 0, 0, 0).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 10, 1, 0, 0, 0, 0).toUtc()),
         ),
       );
 
@@ -86,8 +86,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-transport'),
           source: const drift.Value('BCA'),
-          date: drift.Value(DateTime.utc(2026, 10, 31, 23, 59, 59, 999)),
-          createdAt: drift.Value(DateTime.utc(2026, 10, 31, 23, 59, 59, 999)),
+          date: drift.Value(DateTime(2026, 10, 31, 23, 59, 59, 999).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 10, 31, 23, 59, 59, 999).toUtc()),
         ),
       );
 
@@ -99,8 +99,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
           source: const drift.Value('Cash'),
-          date: drift.Value(DateTime.utc(2026, 9, 30, 23, 59, 59, 999)),
-          createdAt: drift.Value(DateTime.utc(2026, 9, 30, 23, 59, 59, 999)),
+          date: drift.Value(DateTime(2026, 9, 30, 23, 59, 59, 999).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 9, 30, 23, 59, 59, 999).toUtc()),
         ),
       );
 
@@ -112,8 +112,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
           source: const drift.Value('Cash'),
-          date: drift.Value(DateTime.utc(2026, 11, 1, 0, 0, 0, 0)),
-          createdAt: drift.Value(DateTime.utc(2026, 11, 1, 0, 0, 0, 0)),
+          date: drift.Value(DateTime(2026, 11, 1, 0, 0, 0, 0).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 11, 1, 0, 0, 0, 0).toUtc()),
         ),
       );
 
@@ -140,8 +140,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
           source: const drift.Value('Cash'),
-          date: drift.Value(DateTime.utc(2026, 10, 10)),
-          createdAt: drift.Value(DateTime.utc(2026, 10, 10)),
+          date: drift.Value(DateTime(2026, 10, 10).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 10, 10).toUtc()),
         ),
       );
 
@@ -153,8 +153,8 @@ void main() {
           type: const drift.Value(TransactionType.income),
           categoryId: const drift.Value('cat-food'),
           source: const drift.Value('Salary'),
-          date: drift.Value(DateTime.utc(2026, 10, 10)),
-          createdAt: drift.Value(DateTime.utc(2026, 10, 10)),
+          date: drift.Value(DateTime(2026, 10, 10).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 10, 10).toUtc()),
         ),
       );
 
@@ -179,8 +179,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
           source: const drift.Value('BCA'),
-          date: drift.Value(DateTime.utc(2026, 10, 2)),
-          createdAt: drift.Value(DateTime.utc(2026, 10, 2)),
+          date: drift.Value(DateTime(2026, 10, 2).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 10, 2).toUtc()),
         ),
       );
       await db.transactionDao.insertTransaction(
@@ -190,8 +190,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
           source: const drift.Value('Cash'),
-          date: drift.Value(DateTime.utc(2026, 10, 3)),
-          createdAt: drift.Value(DateTime.utc(2026, 10, 3)),
+          date: drift.Value(DateTime(2026, 10, 3).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 10, 3).toUtc()),
         ),
       );
 
@@ -203,8 +203,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-transport'),
           source: const drift.Value('GoPay'),
-          date: drift.Value(DateTime.utc(2026, 10, 5)),
-          createdAt: drift.Value(DateTime.utc(2026, 10, 5)),
+          date: drift.Value(DateTime(2026, 10, 5).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 10, 5).toUtc()),
         ),
       );
 
@@ -216,8 +216,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-utilities'),
           source: const drift.Value('BCA'),
-          date: drift.Value(DateTime.utc(2026, 10, 12)),
-          createdAt: drift.Value(DateTime.utc(2026, 10, 12)),
+          date: drift.Value(DateTime(2026, 10, 12).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 10, 12).toUtc()),
         ),
       );
 
@@ -259,8 +259,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
           source: const drift.Value('Cash'),
-          date: drift.Value(DateTime.utc(2026, 8, 15, 10, 0)),
-          createdAt: drift.Value(DateTime.utc(2026, 8, 15, 10, 0)),
+          date: drift.Value(DateTime(2026, 8, 15, 10, 0).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 8, 15, 10, 0).toUtc()),
         ),
       );
       await db.transactionDao.insertTransaction(
@@ -270,8 +270,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-transport'),
           source: const drift.Value('GoPay'),
-          date: drift.Value(DateTime.utc(2026, 8, 15, 16, 30)),
-          createdAt: drift.Value(DateTime.utc(2026, 8, 15, 16, 30)),
+          date: drift.Value(DateTime(2026, 8, 15, 16, 30).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 8, 15, 16, 30).toUtc()),
         ),
       );
 
@@ -301,8 +301,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
           source: const drift.Value('BCA'),
-          date: drift.Value(DateTime.utc(2026, 1, 15)),
-          createdAt: drift.Value(DateTime.utc(2026, 1, 15)),
+          date: drift.Value(DateTime(2026, 1, 15).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 1, 15).toUtc()),
         ),
       );
       await db.transactionDao.insertTransaction(
@@ -312,8 +312,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
           source: const drift.Value('BCA'),
-          date: drift.Value(DateTime.utc(2026, 2, 10)),
-          createdAt: drift.Value(DateTime.utc(2026, 2, 10)),
+          date: drift.Value(DateTime(2026, 2, 10).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 2, 10).toUtc()),
         ),
       );
       await db.transactionDao.insertTransaction(
@@ -323,8 +323,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
           source: const drift.Value('BCA'),
-          date: drift.Value(DateTime.utc(2026, 3, 20)),
-          createdAt: drift.Value(DateTime.utc(2026, 3, 20)),
+          date: drift.Value(DateTime(2026, 3, 20).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 3, 20).toUtc()),
         ),
       );
 
@@ -376,8 +376,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
           source: const drift.Value('Cash'),
-          date: drift.Value(DateTime.utc(2025, 12, 31, 22, 0)),
-          createdAt: drift.Value(DateTime.utc(2025, 12, 31, 22, 0)),
+          date: drift.Value(DateTime(2025, 12, 31, 22, 0).toUtc()),
+          createdAt: drift.Value(DateTime(2025, 12, 31, 22, 0).toUtc()),
         ),
       );
       await db.transactionDao.insertTransaction(
@@ -387,8 +387,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
           source: const drift.Value('Cash'),
-          date: drift.Value(DateTime.utc(2026, 1, 1, 10, 0)),
-          createdAt: drift.Value(DateTime.utc(2026, 1, 1, 10, 0)),
+          date: drift.Value(DateTime(2026, 1, 1, 10, 0).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 1, 1, 10, 0).toUtc()),
         ),
       );
 
@@ -416,8 +416,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
           source: const drift.Value('Cash'),
-          date: drift.Value(DateTime.utc(2026, 10, 5)),
-          createdAt: drift.Value(DateTime.utc(2026, 10, 5)),
+          date: drift.Value(DateTime(2026, 10, 5).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 10, 5).toUtc()),
         ),
       );
 
@@ -429,8 +429,8 @@ void main() {
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-transport'),
           source: const drift.Value('Cash'),
-          date: drift.Value(DateTime.utc(2026, 10, 20)),
-          createdAt: drift.Value(DateTime.utc(2026, 10, 20)),
+          date: drift.Value(DateTime(2026, 10, 20).toUtc()),
+          createdAt: drift.Value(DateTime(2026, 10, 20).toUtc()),
         ),
       );
 
@@ -470,8 +470,8 @@ void main() {
             type: const drift.Value(TransactionType.expense),
             categoryId: const drift.Value('cat-food'),
             source: const drift.Value('BCA'),
-            date: drift.Value(DateTime.utc(2026, 10, day, 9, 0)),
-            createdAt: drift.Value(DateTime.utc(2026, 10, day, 9, 0)),
+            date: drift.Value(DateTime(2026, 10, day, 9, 0).toUtc()),
+            createdAt: drift.Value(DateTime(2026, 10, day, 9, 0).toUtc()),
           ),
         );
         expectedFood += amount1;
@@ -484,8 +484,8 @@ void main() {
             type: const drift.Value(TransactionType.expense),
             categoryId: const drift.Value('cat-transport'),
             source: const drift.Value('GoPay'),
-            date: drift.Value(DateTime.utc(2026, 10, day, 13, 0)),
-            createdAt: drift.Value(DateTime.utc(2026, 10, day, 13, 0)),
+            date: drift.Value(DateTime(2026, 10, day, 13, 0).toUtc()),
+            createdAt: drift.Value(DateTime(2026, 10, day, 13, 0).toUtc()),
           ),
         );
         expectedTransport += amount2;
@@ -498,8 +498,8 @@ void main() {
             type: const drift.Value(TransactionType.expense),
             categoryId: const drift.Value('cat-utilities'),
             source: const drift.Value('Cash'),
-            date: drift.Value(DateTime.utc(2026, 10, day, 18, 0)),
-            createdAt: drift.Value(DateTime.utc(2026, 10, day, 18, 0)),
+            date: drift.Value(DateTime(2026, 10, day, 18, 0).toUtc()),
+            createdAt: drift.Value(DateTime(2026, 10, day, 18, 0).toUtc()),
           ),
         );
         expectedUtilities += amount3;
@@ -512,8 +512,8 @@ void main() {
             type: const drift.Value(TransactionType.income),
             categoryId: const drift.Value('cat-food'),
             source: const drift.Value('Salary'),
-            date: drift.Value(DateTime.utc(2026, 10, day, 8, 0)),
-            createdAt: drift.Value(DateTime.utc(2026, 10, day, 8, 0)),
+            date: drift.Value(DateTime(2026, 10, day, 8, 0).toUtc()),
+            createdAt: drift.Value(DateTime(2026, 10, day, 8, 0).toUtc()),
           ),
         );
       }

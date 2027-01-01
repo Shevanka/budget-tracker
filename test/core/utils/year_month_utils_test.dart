@@ -32,19 +32,19 @@ void main() {
       expect(RegExp(r'^\d{4}-\d{2}$').hasMatch(current), isTrue);
     });
 
-    test('getStartOfMonth returns start of month in UTC', () {
+    test('getStartOfMonth returns local midnight as a UTC instant', () {
       final start = YearMonthUtils.getStartOfMonth('2026-10');
-      expect(start, equals(DateTime.utc(2026, 10, 1, 0, 0, 0)));
+      expect(start, equals(DateTime(2026, 10, 1, 0, 0, 0).toUtc()));
       expect(start.isUtc, isTrue);
     });
 
-    test('getEndOfMonth returns end of month in UTC', () {
+    test('getEndOfMonth returns the last local millisecond as a UTC instant', () {
       final end = YearMonthUtils.getEndOfMonth('2026-10');
-      expect(end, equals(DateTime.utc(2026, 10, 31, 23, 59, 59, 999)));
+      expect(end, equals(DateTime(2026, 10, 31, 23, 59, 59, 999).toUtc()));
       expect(end.isUtc, isTrue);
 
       final leapFebEnd = YearMonthUtils.getEndOfMonth('2024-02');
-      expect(leapFebEnd, equals(DateTime.utc(2024, 2, 29, 23, 59, 59, 999)));
+      expect(leapFebEnd, equals(DateTime(2024, 2, 29, 23, 59, 59, 999).toUtc()));
     });
 
     test('previousYearMonth transitions months and years correctly', () {

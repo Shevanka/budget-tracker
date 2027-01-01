@@ -47,18 +47,9 @@ class DateRangeFilter {
 
   /// Creates a filter for a week containing [date] (defaults to today).
   factory DateRangeFilter.forWeek([DateTime? date]) {
-    final target = date ?? DateTime.now();
-    final targetUtc = DateTime.utc(target.year, target.month, target.day);
-    // Monday is weekday 1 in Dart
-    final monday = targetUtc.subtract(Duration(days: targetUtc.weekday - 1));
-    final sunday = DateTime.utc(monday.year, monday.month, monday.day + 6, 23, 59, 59, 999);
-
-    final now = DateTime.now();
-    final nowUtc = DateTime.utc(now.year, now.month, now.day);
-    final nowMonday = nowUtc.subtract(Duration(days: nowUtc.weekday - 1));
-    final isCurrent = monday.year == nowMonday.year &&
-        monday.month == nowMonday.month &&
-        monday.day == nowMonday.day;
+    final monday = _mondayOf(date ?? DateTime.now());
+    final sunday = DateTime(monday.year, monday.month, monday.day + 6, 23, 59, 59, 999);
+    final isCurrent = monday == _mondayOf(DateTime.now());
 
     final label = isCurrent
         ? 'This Week'
@@ -68,10 +59,17 @@ class DateRangeFilter {
 
     return DateRangeFilter(
       type: DateRangeType.week,
-      startDate: monday,
-      endDate: sunday,
+      startDate: monday.toUtc(),
+      endDate: sunday.toUtc(),
       label: label,
     );
+  }
+
+  /// Local midnight on the Monday of the week containing [date].
+  static DateTime _mondayOf(DateTime date) {
+    final local = date.toLocal();
+    // Monday is weekday 1 in Dart
+    return DateTime(local.year, local.month, local.day - (local.weekday - 1));
   }
 
   /// Creates a filter for the current calendar week (Monday to Sunday).
@@ -83,16 +81,16 @@ class DateRangeFilter {
     required DateTime end,
     String? label,
   }) {
-    final s = start.isBefore(end) ? start : end;
-    final e = start.isBefore(end) ? end : start;
-    final startUtc = DateTime.utc(s.year, s.month, s.day);
-    final endUtc = DateTime.utc(e.year, e.month, e.day, 23, 59, 59, 999);
-    final computedLabel = label ?? _formatCustomRange(startUtc, endUtc);
+    final s = (start.isBefore(end) ? start : end).toLocal();
+    final e = (start.isBefore(end) ? end : start).toLocal();
+    final firstDay = DateTime(s.year, s.month, s.day);
+    final lastDay = DateTime(e.year, e.month, e.day, 23, 59, 59, 999);
+    final computedLabel = label ?? _formatCustomRange(firstDay, lastDay);
 
     return DateRangeFilter(
       type: DateRangeType.custom,
-      startDate: startUtc,
-      endDate: endUtc,
+      startDate: firstDay.toUtc(),
+      endDate: lastDay.toUtc(),
       label: computedLabel,
     );
   }
@@ -113,12 +111,7 @@ class DateRangeFilter {
       return yearMonth == YearMonthUtils.currentYearMonth();
     }
     if (type == DateRangeType.week) {
-      final now = DateTime.now();
-      final nowUtc = DateTime.utc(now.year, now.month, now.day);
-      final nowMonday = nowUtc.subtract(Duration(days: nowUtc.weekday - 1));
-      return startDate.year == nowMonday.year &&
-          startDate.month == nowMonday.month &&
-          startDate.day == nowMonday.day;
+      return startDate.isAtSameMomentAs(_mondayOf(DateTime.now()));
     }
     return false;
   }
