@@ -40,7 +40,7 @@ abstract final class NotificationChannels {
     channelDescription: 'Notifications when spending reaches 80% of budget limits',
     importance: Importance.high,
     priority: Priority.high,
-    icon: '@mipmap/ic_launcher',
+    icon: 'ic_notification',
   );
 
   /// Android notification details for 100% exceeded alerts.
@@ -50,7 +50,7 @@ abstract final class NotificationChannels {
     channelDescription: 'Critical alerts when spending exceeds 100% of budget limits',
     importance: Importance.max,
     priority: Priority.max,
-    icon: '@mipmap/ic_launcher',
+    icon: 'ic_notification',
   );
 
   /// Android notification details for reminders.
@@ -60,6 +60,6 @@ abstract final class NotificationChannels {
     channelDescription: 'Daily reminders and review notifications',
     importance: Importance.defaultImportance,
     priority: Priority.defaultPriority,
-    icon: '@mipmap/ic_launcher',
+    icon: 'ic_notification',
   );
 }

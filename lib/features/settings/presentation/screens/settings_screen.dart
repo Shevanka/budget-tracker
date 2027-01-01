@@ -205,18 +205,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
             ),
             title: const Text('Daily Spending Reminder'),
             subtitle: Text(
-              isReminderEnabled
-                  ? 'Active at ${reminderTime.format(context)} — "Did you spend today?"'
-                  : 'Disabled — toggle to receive reminders when no spending is logged',
+              !isReminderEnabled
+                  ? 'Disabled — toggle to receive reminders when no spending is logged'
+                  : isAlertPermissionGranted
+                      ? 'Active at ${reminderTime.format(context)} — "Did you spend today?"'
+                      : 'Needs notification permission — turn on Budget Alert Notifications above',
             ),
             value: isReminderEnabled,
-            onChanged: (value) async {
+            onChanged: (value) {
               ref.read(smartReminderEnabledProvider.notifier).state = value;
-              final reminderService = ref.read(smartReminderServiceProvider);
-              if (value) {
-                reminderService.startPeriodicReminder();
-              } else {
-                await reminderService.cancelReminder();
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.schedule_outlined),
+            title: const Text('Reminder Time'),
+            subtitle: Text(reminderTime.format(context)),
+            trailing: const Icon(Icons.chevron_right),
+            enabled: isReminderEnabled,
+            onTap: () async {
+              final picked = await showTimePicker(
+                context: context,
+                initialTime: reminderTime,
+              );
+              if (picked != null) {
+                ref.read(smartReminderTimeProvider.notifier).state = picked;
               }
             },
           ),

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/preferences_service.dart';
 import '../../budget/providers/budget_provider.dart';
 import '../services/budget_alert_service.dart';
 import '../services/notification_service.dart';
@@ -9,13 +10,21 @@ final notificationServiceProvider = Provider<NotificationService>((ref) {
   return LocalNotificationService();
 });
 
+/// Preference key for the budget alerts that were already shown.
+const firedBudgetAlertsPrefKey = 'fired_budget_alerts';
+
 /// Provides the active [BudgetAlertService] singleton for tracking and triggering budget alerts.
+/// Shown alerts are remembered in [preferencesServiceProvider], so a restart does not repeat them.
 final budgetAlertServiceProvider = Provider<BudgetAlertService>((ref) {
   final budgetService = ref.watch(budgetServiceProvider);
   final notificationService = ref.watch(notificationServiceProvider);
+  final preferences = ref.watch(preferencesServiceProvider);
   return BudgetAlertService(
     budgetService: budgetService,
     notificationService: notificationService,
+    firedAlertKeys: preferences.getStringList(firedBudgetAlertsPrefKey)?.toSet(),
+    onFiredAlertKeysChanged: (keys) =>
+        preferences.setStringList(firedBudgetAlertsPrefKey, keys.toList()),
   );
 });
 

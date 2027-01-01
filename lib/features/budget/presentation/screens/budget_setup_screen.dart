@@ -75,6 +75,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
     final categoryDao = ref.read(categoryDaoProvider);
 
     final budget = await budgetDao.getBudgetForMonth(ym);
+    if (!mounted) return;
 
     // Dispose previous category controllers
     for (final controller in _categoryControllers.values) {
@@ -90,6 +91,7 @@ class _BudgetSetupScreenState extends ConsumerState<BudgetSetupScreen> {
 
       final budgetCategories = await budgetDao.getBudgetCategories(budget.id);
       final allCategories = await categoryDao.getAllCategories();
+      if (!mounted) return;
       final catMap = {for (final c in allCategories) c.id: c};
 
       for (final bc in budgetCategories) {

@@ -364,7 +364,8 @@ class _AddEditTransactionScreenState
                     final note = noteValue.text.trim();
                     if (note.isEmpty) return const SizedBox.shrink();
                     final suggestion = CategorySuggester.suggest(note);
-                    if (suggestion == null ||
+                    if (_selectedType == TransactionType.income ||
+                        suggestion == null ||
                         _selectedCategoryId == suggestion.categoryId) {
                       return const SizedBox.shrink();
                     }

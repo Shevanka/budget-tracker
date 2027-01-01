@@ -45,7 +45,7 @@ void main() {
       );
       expect(NotificationChannels.warningDetails.importance, Importance.high);
       expect(NotificationChannels.warningDetails.priority, Priority.high);
-      expect(NotificationChannels.warningDetails.icon, '@mipmap/ic_launcher');
+      expect(NotificationChannels.warningDetails.icon, 'ic_notification');
 
       expect(
         NotificationChannels.exceededDetails.channelId,
@@ -53,7 +53,7 @@ void main() {
       );
       expect(NotificationChannels.exceededDetails.importance, Importance.max);
       expect(NotificationChannels.exceededDetails.priority, Priority.max);
-      expect(NotificationChannels.exceededDetails.icon, '@mipmap/ic_launcher');
+      expect(NotificationChannels.exceededDetails.icon, 'ic_notification');
 
       expect(
         NotificationChannels.reminderDetails.channelId,
@@ -61,7 +61,7 @@ void main() {
       );
       expect(NotificationChannels.reminderDetails.importance, Importance.defaultImportance);
       expect(NotificationChannels.reminderDetails.priority, Priority.defaultPriority);
-      expect(NotificationChannels.reminderDetails.icon, '@mipmap/ic_launcher');
+      expect(NotificationChannels.reminderDetails.icon, 'ic_notification');
     });
   });
 }

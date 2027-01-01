@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../constants/notification_channels.dart';
 
@@ -43,7 +44,16 @@ abstract class NotificationService {
     String? payload,
   });
 
-  /// Cancels an active notification by id.
+  /// Asks Android to display a reminder at [at], even when the app is closed.
+  Future<void> scheduleReminder({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime at,
+    String? payload,
+  });
+
+  /// Cancels an active or scheduled notification by id.
   Future<void> cancel(int id);
 
   /// Cancels all active notifications.
@@ -66,7 +76,7 @@ class LocalNotificationService implements NotificationService {
   Future<bool> initialize({
     DidReceiveNotificationResponseCallback? onDidReceiveNotificationResponse,
   }) async {
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings('ic_notification');
     const initSettings = InitializationSettings(
       android: androidSettings,
     );
@@ -197,6 +207,45 @@ class LocalNotificationService implements NotificationService {
       );
     } catch (e) {
       debugPrint('Failed to show reminder notification: $e');
+    }
+  }
+
+  @override
+  Future<void> scheduleReminder({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime at,
+    String? payload,
+  }) async {
+    const details = NotificationDetails(
+      android: NotificationChannels.reminderDetails,
+    );
+    try {
+      await _plugin.zonedSchedule(
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: tz.TZDateTime.from(at, tz.UTC),
+        notificationDetails: details,
+        // Inexact alarms need no extra permission; a few minutes do not matter.
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: payload,
+      );
+    } catch (e) {
+      debugPrint('Failed to schedule reminder notification: $e');
+    }
+  }
+
+  /// The payload of the notification that started the app, if any.
+  Future<String?> launchPayload() async {
+    try {
+      final details = await _plugin.getNotificationAppLaunchDetails();
+      if (details?.didNotificationLaunchApp != true) return null;
+      return details?.notificationResponse?.payload;
+    } catch (e) {
+      debugPrint('Failed to read notification launch details: $e');
+      return null;
     }
   }
 

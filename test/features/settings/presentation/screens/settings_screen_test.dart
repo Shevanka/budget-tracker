@@ -23,6 +23,15 @@ void main() {
   late MockNotificationListenerWrapper mockListenerWrapper;
 
   setUp(() {
+    // Tall enough to lay out every settings tile at once.
+    final view = TestWidgetsFlutterBinding.ensureInitialized()
+        .platformDispatcher
+        .views
+        .first;
+    view.physicalSize = const Size(800, 2400);
+    view.devicePixelRatio = 1;
+    addTearDown(view.reset);
+
     db = AppDatabase.inMemory(seedDefaults: true);
     mockNotificationService = MockNotificationService();
     mockListenerWrapper = MockNotificationListenerWrapper();
@@ -172,7 +181,7 @@ void main() {
       );
 
       expect(find.text('Daily Spending Reminder'), findsOneWidget);
-      expect(find.textContaining('"Did you spend today?"'), findsOneWidget);
+      expect(find.textContaining('Active at 8:00 PM'), findsOneWidget);
 
       final reminderSwitch = find.descendant(
         of: find.widgetWithText(SwitchListTile, 'Daily Spending Reminder'),
@@ -185,6 +194,40 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Disabled — toggle to receive reminders'), findsOneWidget);
+    });
+
+    testWidgets('the reminder time can be changed', (tester) async {
+      when(() => mockNotificationService.isPermissionGranted()).thenAnswer((_) async => true);
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Reminder Time'),
+        50,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('8:00 PM'), findsOneWidget);
+
+      await tester.tap(find.text('Reminder Time'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('AM'));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('8:00 AM'), findsOneWidget);
+    });
+
+    testWidgets('the reminder asks for notification permission when missing', (tester) async {
+      when(() => mockNotificationService.isPermissionGranted()).thenAnswer((_) async => false);
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Daily Spending Reminder'),
+        50,
+        scrollable: find.byType(Scrollable).first,
+      );
+
+      expect(find.textContaining('Needs notification permission'), findsOneWidget);
+      expect(find.textContaining('Active at'), findsNothing);
     });
 
     testWidgets('tapping Test Spending Reminder evaluates and displays confirmation snackbar', (tester) async {

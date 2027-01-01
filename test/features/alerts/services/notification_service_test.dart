@@ -3,6 +3,7 @@ import 'package:budget_tracker/features/alerts/services/notification_service.dar
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 class MockFlutterLocalNotificationsPlugin extends Mock
     implements FlutterLocalNotificationsPlugin {}
@@ -18,10 +19,12 @@ void main() {
   setUpAll(() {
     registerFallbackValue(
       const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('ic_notification'),
       ),
     );
     registerFallbackValue(NotificationChannels.budgetWarning);
+    registerFallbackValue(tz.TZDateTime.utc(2026));
+    registerFallbackValue(AndroidScheduleMode.inexactAllowWhileIdle);
     registerFallbackValue(
       const NotificationDetails(
         android: NotificationChannels.warningDetails,
@@ -260,6 +263,58 @@ void main() {
           payload: 'reminder_daily',
         ),
       ).called(1);
+    });
+
+    test('scheduleReminder keeps the exact moment and the payload', () async {
+      when(
+        () => mockPlugin.zonedSchedule(
+          id: any(named: 'id'),
+          title: any(named: 'title'),
+          body: any(named: 'body'),
+          scheduledDate: any(named: 'scheduledDate'),
+          notificationDetails: any(named: 'notificationDetails'),
+          androidScheduleMode: any(named: 'androidScheduleMode'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      final at = DateTime(2026, 10, 30, 20);
+
+      await service.scheduleReminder(
+        id: 7,
+        title: 'Title',
+        body: 'Body',
+        at: at,
+        payload: '/transactions/add',
+      );
+
+      final captured = verify(
+        () => mockPlugin.zonedSchedule(
+          id: 7,
+          title: 'Title',
+          body: 'Body',
+          scheduledDate: captureAny(named: 'scheduledDate'),
+          notificationDetails: any(named: 'notificationDetails'),
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          payload: '/transactions/add',
+        ),
+      ).captured.single as DateTime;
+      expect(captured.isAtSameMomentAs(at), isTrue);
+    });
+
+    test('launchPayload is set only when a notification started the app', () async {
+      const response = NotificationResponse(
+        notificationResponseType: NotificationResponseType.selectedNotification,
+        payload: '/smart-recording/review',
+      );
+      when(() => mockPlugin.getNotificationAppLaunchDetails()).thenAnswer(
+        (_) async => const NotificationAppLaunchDetails(true, notificationResponse: response),
+      );
+      expect(await service.launchPayload(), '/smart-recording/review');
+
+      when(() => mockPlugin.getNotificationAppLaunchDetails()).thenAnswer(
+        (_) async => const NotificationAppLaunchDetails(false, notificationResponse: response),
+      );
+      expect(await service.launchPayload(), isNull);
     });
 
     test('cancel delegates to plugin.cancel', () async {

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/preferences_service.dart';
 import '../../../database/database_provider.dart';
 import '../../alerts/providers/alerts_provider.dart';
-import '../models/smart_reminder_status.dart';
 import '../services/smart_reminder_service.dart';
 
 /// Preference key for the smart reminder toggle.
@@ -20,12 +19,10 @@ const smartReminderMinutePrefKey = 'smart_reminder_minute';
 final smartReminderServiceProvider = Provider<SmartReminderService>((ref) {
   final db = ref.watch(databaseProvider);
   final notificationService = ref.watch(notificationServiceProvider);
-  final service = SmartReminderService(
+  return SmartReminderService(
     db: db,
     notificationService: notificationService,
   );
-  ref.onDispose(service.dispose);
-  return service;
 });
 
 /// State notifier managing whether daily smart spending reminders are enabled.
@@ -83,9 +80,21 @@ final smartReminderTimeProvider =
   SmartReminderTimeNotifier.new,
 );
 
-/// Evaluates today's transaction status for smart reminders asynchronously.
-final smartReminderStatusProvider =
-    FutureProvider.autoDispose<SmartReminderStatus>((ref) async {
+/// Keeps the reminders scheduled on the phone in line with the settings and the
+/// recorded transactions. The app root keeps this provider alive.
+final smartReminderSyncProvider = StreamProvider<void>((ref) {
   final service = ref.watch(smartReminderServiceProvider);
-  return service.evaluateAndRemind();
+  final enabled = ref.watch(smartReminderEnabledProvider);
+  final time = ref.watch(smartReminderTimeProvider);
+
+  return ref
+      .watch(transactionDaoProvider)
+      .watchRecentTransactions(limit: 1)
+      .asyncMap(
+        (_) => service.syncSchedule(
+          enabled: enabled,
+          hour: time.hour,
+          minute: time.minute,
+        ),
+      );
 });

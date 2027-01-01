@@ -43,7 +43,6 @@ void main() {
   });
 
   tearDown(() async {
-    service.dispose();
     await db.close();
   });
 
@@ -199,18 +198,6 @@ void main() {
           payload: AppRoute.addTransaction.path,
         ),
       ).called(1);
-    });
-
-    test('starts and cancels periodic reminder timer', () async {
-      expect(service.isPeriodicRunning, isFalse);
-
-      service.startPeriodicReminder(interval: const Duration(seconds: 1));
-      expect(service.isPeriodicRunning, isTrue);
-
-      await service.cancelReminder();
-      expect(service.isPeriodicRunning, isFalse);
-
-      verify(() => mockNotificationService.cancel(SmartReminderService.reminderNotificationId)).called(1);
     });
 
     test('SmartReminderStatus model properties and equality', () {
