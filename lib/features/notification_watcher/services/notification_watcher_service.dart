@@ -42,13 +42,18 @@ class NotificationWatcherService {
           _parser = parser;
 
   /// Processes an intercepted [ServiceNotificationEvent]:
-  /// 1. Persists the raw event to the database via [NotificationLogService].
-  /// 2. If valid and saved, parses the body/title with [NotificationParser].
-  /// 3. Returns an [IncomingNotificationPayload] combining the saved log and parsed result.
+  /// 1. Ignores messages that are not about a payment (chats, OTPs, promotions).
+  /// 2. Persists the raw event to the database via [NotificationLogService].
+  /// 3. If valid and not seen before, parses the body/title with [NotificationParser].
+  /// 4. Returns an [IncomingNotificationPayload] combining the saved log and parsed result.
   Future<IncomingNotificationPayload?> processEvent(
     ServiceNotificationEvent event, {
     Set<String>? watchedPackages,
   }) async {
+    if (!_parser.isPayment(title: event.title, body: event.content)) {
+      return null;
+    }
+
     final log = await _logService.logNotificationEvent(
       event,
       watchedPackages: watchedPackages,

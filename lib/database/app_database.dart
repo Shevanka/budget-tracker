@@ -38,7 +38,14 @@ class AppDatabase extends _$AppDatabase {
 
   /// In-memory database constructor for testing.
   AppDatabase.inMemory({QueryExecutor? executor, this.seedDefaults = false})
-      : super(executor ?? NativeDatabase.memory());
+      : super(
+          executor ??
+              // Without this, stream queries leave timers behind in widget tests.
+              DatabaseConnection(
+                NativeDatabase.memory(),
+                closeStreamsSynchronously: true,
+              ),
+        );
 
   /// Whether default categories should be seeded on initial database creation.
   final bool seedDefaults;

@@ -224,26 +224,18 @@ void main() {
       expect(payload.parsed!.suggestedCategoryId, equals(DefaultCategories.shoppingId));
     });
 
-    test('processEvent logs non-financial notification but marks parsed as null', () async {
-      final promoEvent = createEvent(
-        packageName: 'com.gojek.app',
-        title: 'Promo GoPay',
-        content: 'Dapatkan diskon 50% untuk pesanan makanan kamu hari ini!',
-      );
-
+    test('processEvent ignores a promotion without an amount', () async {
       final payload = await watcherService.processEvent(
-        promoEvent,
+        createEvent(
+          packageName: 'com.gojek.app',
+          title: 'Promo GoPay',
+          content: 'Dapatkan diskon 50% untuk pesanan makanan kamu hari ini!',
+        ),
         watchedPackages: WatchedApps.allPackageNames,
       );
 
-      expect(payload, isNotNull);
-      expect(payload!.isTransaction, isFalse);
-      expect(payload.parsed, isNull);
-
-      // Log was still safely recorded in the database
-      final fromDb = await logService.getLogById(payload.log.id);
-      expect(fromDb, isNotNull);
-      expect(fromDb!.body, contains('Dapatkan diskon 50%'));
+      expect(payload, isNull);
+      expect(await logService.getAllLogs(), isEmpty);
     });
 
     test('processEvent returns null when event is dismissed or unwatched', () async {

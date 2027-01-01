@@ -62,7 +62,7 @@ class ParsedNotification {
       id: Value(id),
       amount: Value(amount),
       type: Value(type),
-      categoryId: Value(suggestedCategoryId ?? DefaultCategories.otherId),
+      categoryId: Value(suggestedCategoryId ?? DefaultCategories.fallbackIdFor(type)),
       source: Value(source),
       date: Value(timestamp.toUtc()),
       note: Value(merchant),

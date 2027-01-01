@@ -22,6 +22,10 @@ abstract final class DefaultCategories {
   static const String freelanceId = 'c1000011-0000-4000-8000-000000000011';
   static const String otherIncomeId = 'c1000012-0000-4000-8000-000000000012';
 
+  /// The 'Other' category for [type], used when nothing better is known.
+  static String fallbackIdFor(TransactionType type) =>
+      type == TransactionType.income ? otherIncomeId : otherId;
+
   // Expense category names
   static const String foodName = 'Food';
   static const String transportName = 'Transport';

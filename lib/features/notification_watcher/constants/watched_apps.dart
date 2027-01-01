@@ -44,6 +44,7 @@ abstract final class WatchedApps {
     name: 'Bank Mandiri (Livin)',
     type: InstitutionType.bank,
     packageNames: [
+      'id.bmri.livin',
       'id.co.bankmandiri.livin',
       'com.bankmandiri.livin',
     ],
@@ -54,6 +55,8 @@ abstract final class WatchedApps {
     name: 'BNI (Mobile / wondr)',
     type: InstitutionType.bank,
     packageNames: [
+      'src.com.bni',
+      'id.bni.wondr',
       'id.co.bni.mobilebanking',
       'id.co.bni.wondr',
     ],
@@ -94,15 +97,18 @@ abstract final class WatchedApps {
     name: 'SeaBank',
     type: InstitutionType.bank,
     packageNames: [
+      'id.co.bankbkemobile.digitalbank',
       'com.seabank.id',
     ],
   );
 
   static const bsi = WatchedApp(
     id: 'bsi',
-    name: 'BSI Mobile',
+    name: 'BSI (BYOND / BSI Mobile)',
     type: InstitutionType.bank,
     packageNames: [
+      'co.id.bankbsi.superapp',
+      'com.bsm.activity2',
       'com.bsi.mobile',
     ],
   );
@@ -130,6 +136,7 @@ abstract final class WatchedApps {
     name: 'PermataBank (PermataME)',
     type: InstitutionType.bank,
     packageNames: [
+      'net.myinfosys.PermataMobileX',
       'id.co.permatabank.mobile.android',
     ],
   );

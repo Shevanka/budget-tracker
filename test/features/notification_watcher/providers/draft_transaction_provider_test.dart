@@ -121,7 +121,7 @@ void main() {
       expect(updatedLog.transactionId, equals(allTx.first.transaction.id));
     });
 
-    test('dismissDraft removes unconfirmed notification log from database', () async {
+    test('dismissDraft marks the log as handled without creating a transaction', () async {
       final container = ProviderContainer(
         overrides: [
           databaseProvider.overrideWithValue(db),
@@ -142,8 +142,11 @@ void main() {
 
       expect(success, isTrue);
 
-      final deletedLog = await logService.getLogById(rawLog.id);
-      expect(deletedLog, isNull);
+      final dismissed = await logService.getLogById(rawLog.id);
+      expect(dismissed!.parsed, isTrue);
+      expect(dismissed.transactionId, isNull);
+      expect(await logService.getUnparsedLogs(), isEmpty);
+      expect(await db.transactionDao.getTransactionsWithCategory(), isEmpty);
     });
 
     test('confirmAll confirms all recognized drafts in batch', () async {

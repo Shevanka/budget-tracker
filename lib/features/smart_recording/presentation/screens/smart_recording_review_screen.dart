@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/default_categories.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../../database/converters/transaction_type.dart';
 import '../../../../routing/app_routes.dart';
 import '../../../categories/presentation/widgets/category_picker_field.dart';
 import '../../../categories/providers/categories_provider.dart';
@@ -149,7 +150,8 @@ class _DraftTransactionReviewCardState
   void initState() {
     super.initState();
     _selectedCategoryId =
-        widget.draft.suggestedCategoryId ?? DefaultCategories.otherId;
+        widget.draft.suggestedCategoryId ??
+            DefaultCategories.fallbackIdFor(widget.draft.type);
   }
 
   @override
@@ -245,7 +247,9 @@ class _DraftTransactionReviewCardState
                         draft.formattedAmount,
                         style: theme.textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: AppColors.expense,
+                          color: draft.type == TransactionType.income
+                              ? AppColors.income
+                              : AppColors.expense,
                         ),
                       ),
                       const SizedBox(height: 4),
