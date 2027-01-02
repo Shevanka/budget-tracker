@@ -38,16 +38,28 @@ class AppDatabase extends _$AppDatabase {
 
   /// In-memory database constructor for testing.
   AppDatabase.inMemory({QueryExecutor? executor, this.seedDefaults = false})
-      : super(executor ?? NativeDatabase.memory());
+      : super(
+          executor ??
+              // Without this, stream queries leave timers behind in widget tests.
+              DatabaseConnection(
+                NativeDatabase.memory(),
+                closeStreamsSynchronously: true,
+              ),
+        );
 
   /// Whether default categories should be seeded on initial database creation.
   final bool seedDefaults;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (migrator, from, to) async {
+          if (from < 2) {
+            await categoryDao.renameDefaultsToIndonesian();
+          }
+        },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
           if (seedDefaults && details.wasCreated) {

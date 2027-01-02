@@ -44,22 +44,22 @@ class CategoryColorPicker extends StatelessWidget {
   ];
 
   static const Map<int, String> colorNames = {
-    0xFFE53935: 'Red',
-    0xFFD81B60: 'Pink',
-    0xFF8E24AA: 'Purple',
-    0xFF5E35B1: 'Deep Purple',
-    0xFF3949AB: 'Indigo',
-    0xFF1E88E5: 'Blue',
-    0xFF039BE5: 'Light Blue',
-    0xFF00ACC1: 'Cyan',
-    0xFF00897B: 'Teal',
-    0xFF43A047: 'Green',
-    0xFF7CB342: 'Light Green',
-    0xFFFDD835: 'Yellow',
-    0xFFFB8C00: 'Orange',
-    0xFFF4511E: 'Deep Orange',
-    0xFF6D4C41: 'Brown',
-    0xFF546E7A: 'Blue Grey',
+    0xFFE53935: 'Merah',
+    0xFFD81B60: 'Merah muda',
+    0xFF8E24AA: 'Ungu',
+    0xFF5E35B1: 'Ungu tua',
+    0xFF3949AB: 'Nila',
+    0xFF1E88E5: 'Biru',
+    0xFF039BE5: 'Biru muda',
+    0xFF00ACC1: 'Sian',
+    0xFF00897B: 'Toska',
+    0xFF43A047: 'Hijau',
+    0xFF7CB342: 'Hijau muda',
+    0xFFFDD835: 'Kuning',
+    0xFFFB8C00: 'Jingga',
+    0xFFF4511E: 'Jingga tua',
+    0xFF6D4C41: 'Cokelat',
+    0xFF546E7A: 'Abu-abu kebiruan',
   };
 
   @override
@@ -75,13 +75,13 @@ class CategoryColorPicker extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Color',
+              'Warna',
               style: theme.textTheme.labelLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             Text(
-              colorNames[selectedColor] ?? 'Custom',
+              colorNames[selectedColor] ?? 'Kustom',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w500,
@@ -99,7 +99,7 @@ class CategoryColorPicker extends StatelessWidget {
             itemBuilder: (context, index) {
               final colorInt = colors[index];
               final isSelected = colorInt == selectedColor;
-              final name = colorNames[colorInt] ?? 'Color ${index + 1}';
+              final name = colorNames[colorInt] ?? 'Warna ${index + 1}';
 
               return Tooltip(
                 message: name,

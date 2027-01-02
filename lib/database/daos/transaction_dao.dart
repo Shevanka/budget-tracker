@@ -37,8 +37,14 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
   }
 
   /// Deletes a transaction by id.
+  ///
+  /// A transaction recorded from a bank notification is referenced by its
+  /// notification log, so that link is removed first.
   Future<int> deleteTransaction(String id) {
-    return (delete(transactions)..where((tbl) => tbl.id.equals(id))).go();
+    return transaction(() async {
+      await attachedDatabase.notificationLogDao.unlinkTransaction(id);
+      return (delete(transactions)..where((tbl) => tbl.id.equals(id))).go();
+    });
   }
 
   /// Fetches a transaction by id.

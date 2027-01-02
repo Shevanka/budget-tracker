@@ -27,10 +27,10 @@ class AppErrorState extends StatelessWidget {
   const AppErrorState({
     super.key,
     this.icon = Icons.error_outline,
-    this.title = 'Something went wrong',
+    this.title = 'Terjadi kesalahan',
     this.message,
     this.onRetry,
-    this.retryLabel = 'Retry',
+    this.retryLabel = 'Coba Lagi',
     this.isCard = false,
     this.padding = const EdgeInsets.all(24),
   });

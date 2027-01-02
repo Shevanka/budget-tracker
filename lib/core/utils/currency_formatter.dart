@@ -172,7 +172,13 @@ class CurrencyInputFormatter extends TextInputFormatter {
   }
 }
 
-/// Convenience extension on [int] for IDR formatting.
+/// Extension on [double] for percentages.
+extension PercentX on double {
+  /// Formats the value with one decimal and a comma, e.g. "45,5%".
+  String toPercent() => '${toStringAsFixed(1).replaceFirst('.', ',')}%';
+}
+
+/// Extension on [int] for IDR formatting.
 extension CurrencyIntX on int {
   /// Formats the integer as IDR with standard "Rp " prefix.
   String toIdr({bool includeSymbol = true}) {

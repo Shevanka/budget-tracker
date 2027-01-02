@@ -34,7 +34,7 @@ class TransactionListTile extends StatelessWidget {
         : Icons.receipt_long;
 
     final hasNote = tx.note != null && tx.note!.trim().isNotEmpty;
-    final titleText = hasNote ? tx.note!.trim() : (cat?.name ?? 'Uncategorized');
+    final titleText = hasNote ? tx.note!.trim() : (cat?.name ?? 'Tanpa Kategori');
 
     final timeStr = DateFormat('HH:mm').format(tx.date.toLocal());
     final subtitleParts = <String>[];

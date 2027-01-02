@@ -7,9 +7,14 @@ import '../../../../database/app_database.dart';
 /// - [warning]: 80% to 99% of limit consumed
 /// - [danger]: >= 100% of limit consumed (exceeded or fully exhausted)
 enum BudgetStatusLevel {
-  safe,
-  warning,
-  danger,
+  safe('aman'),
+  warning('mendekati batas'),
+  danger('terlampaui');
+
+  const BudgetStatusLevel(this.label);
+
+  /// Spoken by screen readers.
+  final String label;
 }
 
 /// Represents the calculated budget consumption status for an individual category.

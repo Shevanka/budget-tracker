@@ -65,7 +65,7 @@ class MonthlyBudgetCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'No Budget Set for $displayMonth',
+                'Belum Ada Anggaran $displayMonth',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -73,7 +73,7 @@ class MonthlyBudgetCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Set monthly and category limits to keep your expenses on track.',
+                'Tetapkan batas bulanan dan kategori agar pengeluaran tetap terkendali.',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -82,7 +82,7 @@ class MonthlyBudgetCard extends StatelessWidget {
               if (status.totalSpent > 0) ...[
                 const SizedBox(height: 12),
                 Text(
-                  'Current spent: ${status.totalSpent.toIdr()}',
+                  'Terpakai: ${status.totalSpent.toIdr()}',
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
@@ -101,14 +101,14 @@ class MonthlyBudgetCard extends StatelessWidget {
                       icon: const Icon(Icons.history),
                       label: Text(
                         previousMonthDisplay != null
-                            ? 'Copy $previousMonthDisplay'
-                            : 'Copy Last Month',
+                            ? 'Salin $previousMonthDisplay'
+                            : 'Salin Bulan Lalu',
                       ),
                     ),
                   FilledButton.icon(
                     onPressed: onSetupBudget ?? onManageBudget,
                     icon: const Icon(Icons.add),
-                    label: const Text('Set Up Budget'),
+                    label: const Text('Atur Anggaran'),
                   ),
                 ],
               ),
@@ -139,29 +139,31 @@ class MonthlyBudgetCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Budget $displayMonth',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Anggaran $displayMonth',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Total monthly budget',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                      const SizedBox(height: 2),
+                      Text(
+                        'Total anggaran bulanan',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 if (onManageBudget != null)
                   IconButton(
                     onPressed: onManageBudget,
                     icon: const Icon(Icons.tune),
-                    tooltip: 'Edit Budget',
+                    tooltip: 'Ubah Anggaran',
                   ),
               ],
             ),
@@ -184,7 +186,7 @@ class MonthlyBudgetCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'of ${status.totalLimit.toIdr()}',
+                        'dari ${status.totalLimit.toIdr()}',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -239,14 +241,18 @@ class MonthlyBudgetCard extends StatelessWidget {
             const SizedBox(height: 12),
 
             // Footer Row: Remaining and optional unbudgeted note
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 4,
+                children: [
+                  Text(
                     status.isExceeded
-                        ? 'Exceeded by ${(-status.totalRemaining).toIdr()}'
-                        : 'Remaining: ${status.totalRemaining.toIdr()}',
+                        ? 'Lebih ${(-status.totalRemaining).toIdr()}'
+                        : 'Sisa: ${status.totalRemaining.toIdr()}',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: status.isExceeded
                           ? statusColor
@@ -256,15 +262,15 @@ class MonthlyBudgetCard extends StatelessWidget {
                           : FontWeight.normal,
                     ),
                   ),
-                ),
-                if (status.unbudgetedSpent > 0)
-                  Text(
-                    '+${status.unbudgetedSpent.toIdr()} unbudgeted',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                  if (status.unbudgetedSpent > 0)
+                    Text(
+                      '+${status.unbudgetedSpent.toIdr()} di luar anggaran',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ],
         ),

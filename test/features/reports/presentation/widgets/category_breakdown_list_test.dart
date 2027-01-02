@@ -65,9 +65,9 @@ void main() {
       await tester.pumpWidget(buildTestWidget(report: emptyReport));
       await tester.pumpAndSettle();
 
-      expect(find.text('Category Breakdown'), findsOneWidget);
-      expect(find.text('No expenses in this period'), findsOneWidget);
-      expect(find.text('Categorized expenses will appear here'), findsOneWidget);
+      expect(find.text('Rincian Kategori'), findsOneWidget);
+      expect(find.text('Tidak ada pengeluaran pada periode ini'), findsOneWidget);
+      expect(find.text('Pengeluaran per kategori akan tampil di sini'), findsOneWidget);
     });
 
     testWidgets('renders category items with amounts, percentages, tx count, and progress bars',
@@ -96,20 +96,20 @@ void main() {
       await tester.pumpAndSettle();
 
       // Card Header & Total Badge
-      expect(find.text('Category Breakdown'), findsOneWidget);
+      expect(find.text('Rincian Kategori'), findsOneWidget);
       expect(find.text('Rp 1.000.000'), findsOneWidget);
 
       // Item 1: Food & Dining
       expect(find.text('Food & Dining'), findsOneWidget);
       expect(find.text('Rp 750.000'), findsOneWidget);
-      expect(find.text('75.0%'), findsOneWidget);
-      expect(find.text('3 transactions'), findsOneWidget);
+      expect(find.text('75,0%'), findsOneWidget);
+      expect(find.text('3 transaksi'), findsOneWidget);
 
       // Item 2: Transportation
       expect(find.text('Transportation'), findsOneWidget);
       expect(find.text('Rp 250.000'), findsOneWidget);
-      expect(find.text('25.0%'), findsOneWidget);
-      expect(find.text('1 transaction'), findsOneWidget);
+      expect(find.text('25,0%'), findsOneWidget);
+      expect(find.text('1 transaksi'), findsOneWidget);
 
       // Linear progress indicators are present
       expect(find.byType(LinearProgressIndicator), findsNWidgets(2));

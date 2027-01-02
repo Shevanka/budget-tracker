@@ -64,7 +64,7 @@ void main() {
       );
 
       expect(find.byIcon(Icons.error_outline), findsOneWidget);
-      expect(find.text('Something went wrong'), findsOneWidget);
+      expect(find.text('Terjadi kesalahan'), findsOneWidget);
       expect(find.text('Network connection lost.'), findsOneWidget);
       expect(find.byType(FilledButton), findsNothing);
       expect(find.byType(Card), findsNothing);

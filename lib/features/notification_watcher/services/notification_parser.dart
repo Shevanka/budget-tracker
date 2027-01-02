@@ -1,4 +1,6 @@
+import '../../../core/constants/default_categories.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../database/converters/transaction_type.dart';
 import '../constants/watched_apps.dart';
 import '../models/notification_parser_rule.dart';
 import '../models/parsed_notification.dart';
@@ -298,10 +300,59 @@ class NotificationParser {
     ),
   ];
 
+  /// Money received: 'Transfer masuk Rp 500.000 dari BUDI'.
+  static final RegExp _incomingRegex = RegExp(
+    r'(?:(?:transfer|dana|uang|saldo|gaji)\s+(?:telah\s+)?masuk|menerima|terima\s+(?:uang|dana|transfer)|refund|pengembalian\s+dana)\b.*?(?:rp\.?|idr)\s*([\d.,]+)',
+    caseSensitive: false,
+  );
+
+  /// Words that describe money going out.
+  static final RegExp _outgoingRegex = RegExp(
+    r'\b(?:pembayaran|membayar|bayar|pembelian|beli|debit|kirim|keluar)\b',
+    caseSensitive: false,
+  );
+
+  static final RegExp _senderRegex = RegExp(
+    r'\bdari\s+(.+?)(?:\s+(?:ke|di|pada|telah|sudah|berhasil|sebesar)\b|\s*[.!(]|$)',
+    caseSensitive: false,
+  );
+
+  static final RegExp _salaryRegex = RegExp(
+    r'\b(?:gaji|payroll|thr)\b',
+    caseSensitive: false,
+  );
+
+  static final RegExp _amountRegex = RegExp(
+    r'(?:\brp\.?|\bidr)\s*\d',
+    caseSensitive: false,
+  );
+
+  static final RegExp _paymentRegex = RegExp(
+    r'\b(?:transaksi|transfer|debit|kredit|pembayaran|membayar|bayar|pembelian|penarikan|tarik|top\s?up|isi\s+saldo|nominal|masuk|keluar|menerima|refund)\b',
+    caseSensitive: false,
+  );
+
+  static final RegExp _promotionRegex = RegExp(
+    r'\b(?:promo|diskon|voucher|flash\s+sale|gratis|hemat|cashback\s+(?:hingga|sampai)|mulai\s+(?:dari\s+)?rp|hingga\s+rp)',
+    caseSensitive: false,
+  );
+
+  /// Whether the text is about a payment and therefore worth keeping.
+  ///
+  /// Payments in a wording that no rule knows yet also count, so the user can
+  /// still complete them by hand.
+  bool isPayment({String? title, String? body}) {
+    if (parse(body: body ?? '', title: title) != null) return true;
+    final text = '${title ?? ''} ${body ?? ''}';
+    return _amountRegex.hasMatch(text) &&
+        _paymentRegex.hasMatch(text) &&
+        !_promotionRegex.hasMatch(text);
+  }
+
   /// Parses a notification body with an optional package name, title, and timestamp.
   ///
   /// Returns a valid [ParsedNotification] if a rule matches and amounts are valid,
-  /// or `null` if the notification does not represent a supported expense transaction.
+  /// or `null` if the notification does not represent a supported transaction.
   ParsedNotification? parse({
     required String body,
     String? title,
@@ -314,6 +365,11 @@ class NotificationParser {
     final cleanTitle = title != null ? _normalizeText(title) : '';
     final combinedText = cleanTitle.isNotEmpty ? '$cleanTitle $cleanBody' : cleanBody;
     final now = timestamp ?? DateTime.now();
+
+    // Money coming in is checked first: the expense rules below would read
+    // 'Transfer masuk Rp 500.000 ke rekening Anda' as a payment.
+    final incoming = _tryParseIncoming(combinedText, appPackage, now);
+    if (incoming != null) return incoming;
 
     // 1. If package name is known, prioritize rules belonging to that package.
     if (appPackage != null && appPackage.isNotEmpty) {
@@ -356,6 +412,50 @@ class NotificationParser {
   /// `ParsedNotification? parseNotification(String body, String appPackage)`.
   ParsedNotification? parseNotification(String body, String appPackage) {
     return parse(body: body, appPackage: appPackage);
+  }
+
+  ParsedNotification? _tryParseIncoming(
+    String text,
+    String? appPackage,
+    DateTime timestamp,
+  ) {
+    final match = _incomingRegex.firstMatch(text);
+    if (match == null) return null;
+
+    // 'Bayar Rp 50.000 berhasil. Kamu menerima cashback Rp 500' is a payment.
+    if (_outgoingRegex.hasMatch(text.substring(0, match.start))) return null;
+
+    final amount = CurrencyFormatter.tryParse(match.group(1)!);
+    if (amount == null || amount <= 0) return null;
+
+    final sender = _senderRegex.firstMatch(text)?.group(1);
+    final isSalary = _salaryRegex.hasMatch(text);
+
+    return ParsedNotification(
+      amount: amount,
+      merchant: sender != null ? _cleanMerchant(sender) : 'Uang masuk',
+      type: TransactionType.income,
+      source: _sourceFor(appPackage),
+      suggestedCategoryId: isSalary
+          ? DefaultCategories.salaryId
+          : DefaultCategories.otherIncomeId,
+      suggestedCategoryName: isSalary
+          ? DefaultCategories.salaryName
+          : DefaultCategories.otherIncomeName,
+      rawText: text,
+      appPackage: appPackage,
+      timestamp: timestamp,
+    );
+  }
+
+  /// Short institution name used by the expense rules, e.g. 'BCA'.
+  String _sourceFor(String? appPackage) {
+    for (final rule in rules) {
+      if (appPackage != null && rule.matchesPackage(appPackage)) {
+        return rule.source;
+      }
+    }
+    return WatchedApps.findByPackage(appPackage)?.name ?? 'Bank / E-Wallet';
   }
 
   ParsedNotification? _tryMatchRule(
@@ -422,7 +522,7 @@ class NotificationParser {
     // Strip trailing payment methods like 'pakai GoPay', 'menggunakan ShopeePay', 'dengan OVO'
     cleaned = cleaned.replaceAll(RegExp(r'\s+(?:pakai|menggunakan|dengan|melalui)\s+.*$', caseSensitive: false), '').trim();
 
-    return cleaned.isEmpty ? 'Unknown' : cleaned;
+    return cleaned.isEmpty ? 'Tidak diketahui' : cleaned;
   }
 
   String _normalizeText(String input) {

@@ -33,14 +33,14 @@ class TransactionsEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              'No transactions yet',
+              'Belum ada transaksi',
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Tap + to record your first income or expense.',
+              'Ketuk + untuk mencatat pemasukan atau pengeluaran pertama.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -50,7 +50,7 @@ class TransactionsEmptyState extends StatelessWidget {
             FilledButton.icon(
               onPressed: () => context.push(AppRoute.addTransaction.path),
               icon: const Icon(Icons.add),
-              label: const Text('Add Transaction'),
+              label: const Text('Tambah Transaksi'),
             ),
           ],
         ),

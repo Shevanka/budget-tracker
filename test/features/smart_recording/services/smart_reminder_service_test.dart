@@ -43,7 +43,6 @@ void main() {
   });
 
   tearDown(() async {
-    service.dispose();
     await db.close();
   });
 
@@ -189,28 +188,16 @@ void main() {
       expect(status.didNotify, isTrue);
       expect(status.todayExpenseCount, 2);
       expect(status.todayExpenseSum, 50000);
-      expect(status.message, contains('2 expense(s) already logged'));
+      expect(status.message, contains('2 pengeluaran sudah dicatat'));
 
       verify(
         () => mockNotificationService.showReminder(
           id: SmartReminderService.reminderNotificationId,
           title: SmartReminderService.defaultTitle,
-          body: any(named: 'body', that: contains('2 expenses today')),
+          body: any(named: 'body', that: contains('2 pengeluaran sudah dicatat')),
           payload: AppRoute.addTransaction.path,
         ),
       ).called(1);
-    });
-
-    test('starts and cancels periodic reminder timer', () async {
-      expect(service.isPeriodicRunning, isFalse);
-
-      service.startPeriodicReminder(interval: const Duration(seconds: 1));
-      expect(service.isPeriodicRunning, isTrue);
-
-      await service.cancelReminder();
-      expect(service.isPeriodicRunning, isFalse);
-
-      verify(() => mockNotificationService.cancel(SmartReminderService.reminderNotificationId)).called(1);
     });
 
     test('SmartReminderStatus model properties and equality', () {
@@ -218,7 +205,7 @@ void main() {
         didNotify: true,
         todayExpenseCount: 0,
         todayExpenseSum: 0,
-        message: 'No expenses',
+        message: 'Tidak ada pengeluaran',
         notificationTitle: 'Title',
         notificationBody: 'Body',
       );
@@ -226,7 +213,7 @@ void main() {
         didNotify: true,
         todayExpenseCount: 0,
         todayExpenseSum: 0,
-        message: 'No expenses',
+        message: 'Tidak ada pengeluaran',
         notificationTitle: 'Title',
         notificationBody: 'Body',
       );

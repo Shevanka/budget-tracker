@@ -23,6 +23,15 @@ class NotificationLogDao extends DatabaseAccessor<AppDatabase>
     return into(notificationLogs).insert(_normalizeUtc(entry));
   }
 
+  /// Inserts [entry] unless a log with the same id already exists.
+  /// Returns the new row, or `null` when it was already there.
+  Future<NotificationLog?> insertLogIfNew(NotificationLogsCompanion entry) {
+    return into(notificationLogs).insertReturningOrNull(
+      _normalizeUtc(entry),
+      mode: InsertMode.insertOrIgnore,
+    );
+  }
+
   /// Fetches a notification log by id.
   Future<NotificationLog?> getLogById(String id) {
     return (select(notificationLogs)..where((tbl) => tbl.id.equals(id)))
@@ -85,6 +94,38 @@ class NotificationLogDao extends DatabaseAccessor<AppDatabase>
         parsed: const Value(true),
         transactionId: Value(transactionId),
       ),
+    );
+  }
+
+  /// Marks a log as handled without creating a transaction from it.
+  ///
+  /// The row is kept because Android keeps reporting the notification until the
+  /// user clears it; without the row it would show up as a new draft again.
+  Future<int> dismissLog(String id) {
+    return (update(notificationLogs)..where((tbl) => tbl.id.equals(id)))
+        .write(const NotificationLogsCompanion(parsed: Value(true)));
+  }
+
+  /// Detaches logs from a transaction that is about to be deleted.
+  Future<int> unlinkTransaction(String transactionId) {
+    return (update(notificationLogs)
+          ..where((tbl) => tbl.transactionId.equals(transactionId)))
+        .write(const NotificationLogsCompanion(transactionId: Value(null)));
+  }
+
+  /// Erases the text of handled logs received before [cutoff].
+  ///
+  /// The rows stay, because their id is what identifies a repeated read of the
+  /// same notification.
+  Future<int> eraseHandledTextBefore(DateTime cutoff) {
+    return (update(notificationLogs)
+          ..where(
+            (tbl) =>
+                tbl.parsed.equals(true) &
+                tbl.receivedAt.isSmallerThanValue(cutoff.toUtc()),
+          ))
+        .write(
+      const NotificationLogsCompanion(title: Value(null), body: Value(null)),
     );
   }
 

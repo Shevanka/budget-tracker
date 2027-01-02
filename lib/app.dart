@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme/theme.dart';
+import 'core/utils/app_locale.dart';
 import 'core/utils/currency_formatter.dart';
+import 'database/converters/transaction_type.dart';
 import 'features/alerts/providers/alerts_provider.dart';
 import 'features/notification_watcher/providers/notification_watcher_provider.dart';
 import 'features/notification_watcher/services/notification_watcher_service.dart';
+import 'features/smart_recording/providers/smart_reminder_provider.dart';
 import 'routing/app_router.dart';
 
 /// Root application widget configuring MaterialApp.router, AppTheme,
@@ -27,6 +31,7 @@ class _BudgetTrackerAppState extends ConsumerState<BudgetTrackerApp>
     // Initial sync of active notifications sitting in the drawer
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _syncDrawerNotifications();
+      ref.read(notificationLogServiceProvider).eraseOldText();
     });
   }
 
@@ -40,6 +45,8 @@ class _BudgetTrackerAppState extends ConsumerState<BudgetTrackerApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       ref.read(notificationAccessPermissionProvider.notifier).refresh();
+      // It may be a new day since the app was last in front.
+      ref.invalidate(smartReminderSyncProvider);
       _syncDrawerNotifications();
     }
   }
@@ -78,7 +85,9 @@ class _BudgetTrackerAppState extends ConsumerState<BudgetTrackerApp>
     notificationService.showReminder(
       id: payload.log.id.hashCode,
       title: 'Transaksi Terdeteksi: ${parsed.source}',
-      body: '$formatted di ${parsed.merchant}. Ketuk untuk meninjau.',
+      body: parsed.type == TransactionType.income
+          ? '$formatted dari ${parsed.merchant}. Ketuk untuk meninjau.'
+          : '$formatted di ${parsed.merchant}. Ketuk untuk meninjau.',
       payload: '/smart-recording/review',
     );
   }
@@ -96,12 +105,18 @@ class _BudgetTrackerAppState extends ConsumerState<BudgetTrackerApp>
       },
     );
 
+    // Keeps the daily reminders on the phone up to date.
+    ref.listen(smartReminderSyncProvider, (_, _) {});
+
     final router = ref.watch(appRouterProvider);
 
     return MaterialApp.router(
       title: 'Budget Tracker',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      locale: appLocale,
+      supportedLocales: const [appLocale],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: router,
     );
   }

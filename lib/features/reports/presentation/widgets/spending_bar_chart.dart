@@ -37,55 +37,65 @@ class SpendingBarChart extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: colorScheme.primary.withValues(alpha: 0.12),
-                        shape: BoxShape.circle,
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary.withValues(alpha: 0.12),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.bar_chart_rounded,
+                          size: 20,
+                          color: colorScheme.primary,
+                        ),
                       ),
-                      child: Icon(
-                        Icons.bar_chart_rounded,
-                        size: 20,
-                        color: colorScheme.primary,
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Text(
+                          'Pengeluaran Harian',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      'Spending Over Time',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-                if (report.hasData)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      'Avg ${report.averageDailyExpense.toCompactIdr()}/d',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    ],
                   ),
+                ),
               ],
             ),
             const SizedBox(height: 8),
 
-            // Peak Day Subtitle if available
+            // Daily average and the most expensive day
             if (report.hasData && report.highestSpendingDay != null) ...[
-              Text(
-                'Peak: ${report.highestSpendingDay!.formattedDate} (${report.highestSpendingDay!.amount.toIdr()})',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    'Rata-rata ${report.averageDailyExpense.toCompactIdr()}/hari',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
+                  Text(
+                    'Tertinggi: ${report.highestSpendingDay!.formattedDate} (${report.highestSpendingDay!.amount.toIdr()})',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
             ] else
@@ -97,8 +107,8 @@ class SpendingBarChart extends StatelessWidget {
             else
               Semantics(
                 container: true,
-                label: 'Spending over time chart. Average daily spending: ${report.averageDailyExpense.toCompactIdr()}. '
-                    '${report.highestSpendingDay != null ? "Peak spending on ${report.highestSpendingDay!.formattedDate}: ${report.highestSpendingDay!.amount.toIdr()}" : ""}',
+                label: 'Grafik pengeluaran harian. Rata-rata per hari: ${report.averageDailyExpense.toCompactIdr()}. '
+                    '${report.highestSpendingDay != null ? "Tertinggi pada ${report.highestSpendingDay!.formattedDate}: ${report.highestSpendingDay!.amount.toIdr()}" : ""}',
                 child: SizedBox(
                   height: 200,
                   child: ExcludeSemantics(
@@ -118,7 +128,7 @@ class SpendingBarChart extends StatelessWidget {
 
   Widget _buildEmptyState(ThemeData theme, ColorScheme colorScheme) {
     return Container(
-      height: 160,
+      constraints: const BoxConstraints(minHeight: 160),
       alignment: Alignment.center,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -130,7 +140,7 @@ class SpendingBarChart extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'No spending recorded',
+            'Belum ada pengeluaran',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w600,
@@ -138,7 +148,7 @@ class SpendingBarChart extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            'Transactions will appear here as daily bars',
+            'Transaksi akan tampil sebagai batang harian',
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
             ),
@@ -229,7 +239,11 @@ class SpendingBarChart extends StatelessWidget {
                   ? (day == 1 || day == 15)
                   : (report.items.length <= 14 ? (index % 2 == 0) : day % 5 == 0);
 
-              if (!isFirst && !isLast && !isInterval) {
+              // '30' would run into '31'.
+              final isCrowded =
+                  index == report.items.length - 2 && report.items.length > 14;
+
+              if (!isFirst && !isLast && (!isInterval || isCrowded)) {
                 return const SizedBox.shrink();
               }
 

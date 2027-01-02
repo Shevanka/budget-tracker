@@ -4,13 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('DateRangeFilter Model Tests', () {
-    test('forMonth creates start and end UTC timestamps with label', () {
+    test('forMonth spans the local month as UTC instants with label', () {
       final filter = DateRangeFilter.forMonth('2026-10');
 
       expect(filter.type, DateRangeType.month);
       expect(filter.yearMonth, '2026-10');
-      expect(filter.startDate, DateTime.utc(2026, 10, 1, 0, 0, 0));
-      expect(filter.endDate, DateTime.utc(2026, 10, 31, 23, 59, 59, 999));
+      expect(filter.startDate, DateTime(2026, 10, 1, 0, 0, 0).toUtc());
+      expect(filter.endDate, DateTime(2026, 10, 31, 23, 59, 59, 999).toUtc());
       expect(filter.label, YearMonthUtils.formatDisplay('2026-10'));
     });
 
@@ -29,8 +29,8 @@ void main() {
       final filter = DateRangeFilter.currentWeek();
 
       expect(filter.type, DateRangeType.week);
-      expect(filter.label, 'This Week');
-      expect(filter.startDate.weekday, DateTime.monday);
+      expect(filter.label, 'Minggu Ini');
+      expect(filter.startDate.toLocal().weekday, DateTime.monday);
       expect(filter.endDate.weekday, DateTime.sunday);
       expect(filter.endDate.isAfter(filter.startDate), isTrue);
       expect(filter.isCurrent, isTrue);
@@ -42,9 +42,9 @@ void main() {
       final filter = DateRangeFilter.forWeek(pastDate);
 
       expect(filter.type, DateRangeType.week);
-      expect(filter.startDate, DateTime.utc(2026, 5, 11, 0, 0, 0)); // Monday
-      expect(filter.endDate, DateTime.utc(2026, 5, 17, 23, 59, 59, 999)); // Sunday
-      expect(filter.label, '11 May – 17 May 2026');
+      expect(filter.startDate, DateTime(2026, 5, 11, 0, 0, 0).toUtc()); // Monday
+      expect(filter.endDate, DateTime(2026, 5, 17, 23, 59, 59, 999).toUtc()); // Sunday
+      expect(filter.label, '11 Mei – 17 Mei 2026');
       expect(filter.isCurrent, isFalse);
     });
 
@@ -58,8 +58,8 @@ void main() {
       );
 
       expect(filter.type, DateRangeType.custom);
-      expect(filter.startDate, DateTime.utc(2026, 5, 10));
-      expect(filter.endDate, DateTime.utc(2026, 5, 20, 23, 59, 59, 999));
+      expect(filter.startDate, DateTime(2026, 5, 10).toUtc());
+      expect(filter.endDate, DateTime(2026, 5, 20, 23, 59, 59, 999).toUtc());
       expect(filter.label, 'Vacation');
       expect(filter.isCurrent, isFalse);
     });
@@ -69,18 +69,18 @@ void main() {
       final end = DateTime(2026, 10, 5);
       final filter = DateRangeFilter.custom(start: start, end: end);
 
-      expect(filter.startDate, DateTime.utc(2026, 10, 5));
-      expect(filter.endDate, DateTime.utc(2026, 10, 20, 23, 59, 59, 999));
-      expect(filter.label, '5 Oct – 20 Oct 2026');
+      expect(filter.startDate, DateTime(2026, 10, 5).toUtc());
+      expect(filter.endDate, DateTime(2026, 10, 20, 23, 59, 59, 999).toUtc());
+      expect(filter.label, '5 Okt – 20 Okt 2026');
     });
 
     test('custom formats single-day range correctly', () {
       final day = DateTime(2026, 10, 15);
       final filter = DateRangeFilter.custom(start: day, end: day);
 
-      expect(filter.startDate, DateTime.utc(2026, 10, 15));
-      expect(filter.endDate, DateTime.utc(2026, 10, 15, 23, 59, 59, 999));
-      expect(filter.label, '15 Oct 2026');
+      expect(filter.startDate, DateTime(2026, 10, 15).toUtc());
+      expect(filter.endDate, DateTime(2026, 10, 15, 23, 59, 59, 999).toUtc());
+      expect(filter.label, '15 Okt 2026');
     });
 
     test('copyWith updates specified fields', () {

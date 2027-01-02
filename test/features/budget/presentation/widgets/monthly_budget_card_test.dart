@@ -41,14 +41,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Budget October 2026'), findsOneWidget);
-      expect(find.text('Total monthly budget'), findsOneWidget);
+      expect(find.text('Anggaran Oktober 2026'), findsOneWidget);
+      expect(find.text('Total anggaran bulanan'), findsOneWidget);
       expect(find.text('Rp 1.500.000'), findsOneWidget);
-      expect(find.text('of Rp 5.000.000'), findsOneWidget);
+      expect(find.text('dari Rp 5.000.000'), findsOneWidget);
       expect(find.text('30%'), findsOneWidget);
       expect(find.byType(BudgetProgressBar), findsOneWidget);
-      expect(find.text('Remaining: Rp 3.500.000'), findsOneWidget);
-      expect(find.text('+Rp 200.000 unbudgeted'), findsOneWidget);
+      expect(find.text('Sisa: Rp 3.500.000'), findsOneWidget);
+      expect(find.text('+Rp 200.000 di luar anggaran'), findsOneWidget);
 
       // Tap manage icon
       final editButton = find.byIcon(Icons.tune);
@@ -74,7 +74,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Exceeded by Rp 500.000'), findsOneWidget);
+      expect(find.text('Lebih Rp 500.000'), findsOneWidget);
       expect(find.text('125%'), findsOneWidget);
       expect(find.byIcon(Icons.error_outline), findsOneWidget);
     });
@@ -101,11 +101,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('No Budget Set for October 2026'), findsOneWidget);
-      expect(find.text('Current spent: Rp 300.000'), findsOneWidget);
+      expect(find.text('Belum Ada Anggaran Oktober 2026'), findsOneWidget);
+      expect(find.text('Terpakai: Rp 300.000'), findsOneWidget);
       expect(find.byType(BudgetProgressBar), findsNothing);
 
-      final setupButton = find.text('Set Up Budget');
+      final setupButton = find.text('Atur Anggaran');
       expect(setupButton, findsOneWidget);
       await tester.tap(setupButton);
       expect(setupTapped, isTrue);
@@ -134,7 +134,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final copyButton = find.text('Copy September 2026');
+      final copyButton = find.text('Salin September 2026');
       expect(copyButton, findsOneWidget);
       await tester.tap(copyButton);
       expect(copyTapped, isTrue);

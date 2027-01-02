@@ -12,7 +12,9 @@ final pendingDraftTransactionsProvider =
   final logService = ref.watch(notificationLogServiceProvider);
 
   return logService.watchUnparsedLogs().map((logs) {
-    return logs.map((log) {
+    return logs
+        .where((log) => parser.isPayment(title: log.title, body: log.body))
+        .map((log) {
       final parsed = parser.parse(
         body: log.body ?? '',
         title: log.title,
@@ -86,11 +88,11 @@ class DraftTransactionController extends AutoDisposeAsyncNotifier<void> {
     }
   }
 
-  /// Dismisses / deletes an unconfirmed notification log so it no longer appears in review.
+  /// Dismisses an unconfirmed notification log so it no longer appears in review.
   Future<bool> dismissDraft(String logId) async {
     try {
       final logService = ref.read(notificationLogServiceProvider);
-      await logService.deleteLog(logId);
+      await logService.dismissLog(logId);
       return true;
     } catch (e, st) {
       state = AsyncValue.error(e, st);
@@ -103,8 +105,8 @@ class DraftTransactionController extends AutoDisposeAsyncNotifier<void> {
     var confirmedCount = 0;
     for (final draft in drafts) {
       if (draft.isRecognized && draft.amount > 0) {
-        final categoryId =
-            draft.suggestedCategoryId ?? DefaultCategories.otherId;
+        final categoryId = draft.suggestedCategoryId ??
+            DefaultCategories.fallbackIdFor(draft.type);
         final success = await confirmDraft(
           draft: draft,
           categoryId: categoryId,

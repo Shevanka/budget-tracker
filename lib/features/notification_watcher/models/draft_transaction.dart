@@ -42,7 +42,7 @@ class DraftTransaction {
 
   /// Detected merchant or note.
   String get merchant =>
-      parsed?.merchant ?? (log.title?.isNotEmpty == true ? log.title! : 'Unknown');
+      parsed?.merchant ?? (log.title?.isNotEmpty == true ? log.title! : 'Tidak diketahui');
 
   /// Name of the financial institution.
   String get source =>

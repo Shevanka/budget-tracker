@@ -39,17 +39,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Dashboard'),
+        title: const Text('Beranda'),
         actions: [
           IconButton(
             onPressed: () => context.push(AppRoute.budgetSetup.path),
             icon: const Icon(Icons.tune_rounded),
-            tooltip: 'Budget Setup',
+            tooltip: 'Atur Anggaran',
           ),
           IconButton(
             onPressed: () => context.push(AppRoute.categoryManager.path),
             icon: const Icon(Icons.category_outlined),
-            tooltip: 'Categories',
+            tooltip: 'Kategori',
           ),
         ],
       ),
@@ -93,11 +93,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 summaryAsync.when(
                   loading: () => const AppLoadingState(
                     height: 220,
-                    message: 'Loading financial summary...',
+                    message: 'Memuat ringkasan keuangan...',
                   ),
                   error: (error, _) => AppErrorState(
                     isCard: true,
-                    title: 'Failed to load financial summary',
+                    title: 'Gagal memuat ringkasan keuangan',
                     message: error.toString(),
                     onRetry: () => ref.invalidate(
                       monthlyFinancialSummaryProvider(selectedMonth),
@@ -143,12 +143,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     FilledButton.icon(
                       onPressed: () => context.push(AppRoute.addTransaction.path),
                       icon: const Icon(Icons.add),
-                      label: const Text('Add Transaction'),
+                      label: const Text('Tambah Transaksi'),
                     ),
                     OutlinedButton.icon(
                       onPressed: () => context.push(AppRoute.budgetSetup.path),
                       icon: const Icon(Icons.tune),
-                      label: const Text('Setup Budget'),
+                      label: const Text('Atur Anggaran'),
                     ),
                   ],
                 ),
@@ -159,7 +159,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.push(AppRoute.addTransaction.path),
-        tooltip: 'Add Transaction',
+        tooltip: 'Tambah Transaksi',
         child: const Icon(Icons.add),
       ),
     );

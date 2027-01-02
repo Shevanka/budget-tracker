@@ -22,21 +22,25 @@ abstract final class DefaultCategories {
   static const String freelanceId = 'c1000011-0000-4000-8000-000000000011';
   static const String otherIncomeId = 'c1000012-0000-4000-8000-000000000012';
 
+  /// The 'Other' category for [type], used when nothing better is known.
+  static String fallbackIdFor(TransactionType type) =>
+      type == TransactionType.income ? otherIncomeId : otherId;
+
   // Expense category names
-  static const String foodName = 'Food';
-  static const String transportName = 'Transport';
-  static const String billsName = 'Bills';
-  static const String shoppingName = 'Shopping';
-  static const String healthName = 'Health';
-  static const String entertainmentName = 'Entertainment';
-  static const String otherName = 'Other';
+  static const String foodName = 'Makanan';
+  static const String transportName = 'Transportasi';
+  static const String billsName = 'Tagihan';
+  static const String shoppingName = 'Belanja';
+  static const String healthName = 'Kesehatan';
+  static const String entertainmentName = 'Hiburan';
+  static const String otherName = 'Lainnya';
 
   // Income category names
-  static const String salaryName = 'Salary';
-  static const String investmentName = 'Investment';
-  static const String allowanceName = 'Bonus & Allowance';
-  static const String freelanceName = 'Side Job';
-  static const String otherIncomeName = 'Other Income';
+  static const String salaryName = 'Gaji';
+  static const String investmentName = 'Investasi';
+  static const String allowanceName = 'Bonus & Uang Saku';
+  static const String freelanceName = 'Kerja Sampingan';
+  static const String otherIncomeName = 'Pemasukan Lain';
 
   /// Standard list of default expense category names.
   static const List<String> expenseNames = [

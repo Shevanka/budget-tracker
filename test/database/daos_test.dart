@@ -19,7 +19,7 @@ void main() {
       await db.categoryDao.insertCategory(
         CategoriesCompanion(
           id: const drift.Value('cat-1'),
-          name: const drift.Value('Food'),
+          name: const drift.Value('Makanan'),
           icon: const drift.Value('restaurant'),
           color: const drift.Value(0xFF43A047),
           sortOrder: const drift.Value(1),
@@ -30,7 +30,7 @@ void main() {
       await db.categoryDao.insertCategory(
         CategoriesCompanion(
           id: const drift.Value('cat-2'),
-          name: const drift.Value('Transport'),
+          name: const drift.Value('Transportasi'),
           icon: const drift.Value('directions_car'),
           color: const drift.Value(0xFF1E88E5),
           sortOrder: const drift.Value(2),
@@ -40,15 +40,15 @@ void main() {
 
       final active = await db.categoryDao.getActiveCategories();
       expect(active.length, 2);
-      expect(active.first.name, 'Food');
-      expect(active.last.name, 'Transport');
+      expect(active.first.name, 'Makanan');
+      expect(active.last.name, 'Transportasi');
     });
 
     test('soft delete category marks isActive as false', () async {
       await db.categoryDao.insertCategory(
         CategoriesCompanion(
           id: const drift.Value('cat-1'),
-          name: const drift.Value('Bills'),
+          name: const drift.Value('Tagihan'),
           icon: const drift.Value('receipt'),
           color: const drift.Value(0xFFE53935),
           createdAt: drift.Value(DateTime.utc(2026, 10, 1)),
@@ -71,7 +71,7 @@ void main() {
       await db.categoryDao.insertCategory(
         CategoriesCompanion(
           id: const drift.Value('cat-1'),
-          name: const drift.Value('Bills'),
+          name: const drift.Value('Tagihan'),
           icon: const drift.Value('receipt'),
           color: const drift.Value(0xFFE53935),
           createdAt: drift.Value(DateTime.utc(2026, 10, 1)),
@@ -97,7 +97,7 @@ void main() {
       await db.categoryDao.insertCategory(
         CategoriesCompanion(
           id: const drift.Value('cat-exp-active'),
-          name: const drift.Value('Food'),
+          name: const drift.Value('Makanan'),
           icon: const drift.Value('restaurant'),
           color: const drift.Value(0xFF43A047),
           type: const drift.Value(TransactionType.expense),
@@ -118,7 +118,7 @@ void main() {
       await db.categoryDao.insertCategory(
         CategoriesCompanion(
           id: const drift.Value('cat-inc-active'),
-          name: const drift.Value('Salary'),
+          name: const drift.Value('Gaji'),
           icon: const drift.Value('payments'),
           color: const drift.Value(0xFF2E7D32),
           type: const drift.Value(TransactionType.income),
@@ -149,7 +149,7 @@ void main() {
       await db.categoryDao.insertCategory(
         CategoriesCompanion(
           id: const drift.Value('cat-food'),
-          name: const drift.Value('Food'),
+          name: const drift.Value('Makanan'),
           icon: const drift.Value('restaurant'),
           color: const drift.Value(0xFF43A047),
           createdAt: drift.Value(DateTime.utc(2026, 10, 1)),
@@ -158,7 +158,7 @@ void main() {
       await db.categoryDao.insertCategory(
         CategoriesCompanion(
           id: const drift.Value('cat-transport'),
-          name: const drift.Value('Transport'),
+          name: const drift.Value('Transportasi'),
           icon: const drift.Value('directions_car'),
           color: const drift.Value(0xFF1E88E5),
           createdAt: drift.Value(DateTime.utc(2026, 10, 1)),
@@ -172,7 +172,7 @@ void main() {
         amount: const drift.Value(50000), // Rp 50.000
         type: const drift.Value(TransactionType.expense),
         categoryId: const drift.Value('cat-food'),
-        source: const drift.Value('Cash'),
+        source: const drift.Value('Tunai'),
         date: drift.Value(DateTime.utc(2026, 10, 3, 12, 0)),
         createdAt: drift.Value(DateTime.utc(2026, 10, 3, 12, 0)),
       );
@@ -251,7 +251,7 @@ void main() {
           amount: const drift.Value(100000),
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
-          source: const drift.Value('Cash'),
+          source: const drift.Value('Tunai'),
           date: drift.Value(DateTime.utc(2026, 9, 20)),
           createdAt: drift.Value(DateTime.utc(2026, 9, 20)),
         ),
@@ -296,7 +296,7 @@ void main() {
             amount: drift.Value(i * 10000),
             type: const drift.Value(TransactionType.expense),
             categoryId: const drift.Value('cat-food'),
-            source: const drift.Value('Cash'),
+            source: const drift.Value('Tunai'),
             date: drift.Value(DateTime.utc(2026, 10, i)),
             createdAt: drift.Value(DateTime.utc(2026, 10, i)),
           ),
@@ -320,7 +320,7 @@ void main() {
             amount: drift.Value(i * 15000),
             type: const drift.Value(TransactionType.expense),
             categoryId: const drift.Value('cat-food'),
-            source: const drift.Value('Cash'),
+            source: const drift.Value('Tunai'),
             date: drift.Value(DateTime.utc(2026, 10, i)),
             createdAt: drift.Value(DateTime.utc(2026, 10, i)),
           ),
@@ -334,7 +334,7 @@ void main() {
           amount: const drift.Value(50000),
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
-          source: const drift.Value('Cash'),
+          source: const drift.Value('Tunai'),
           date: drift.Value(DateTime.utc(2026, 9, 30)),
           createdAt: drift.Value(DateTime.utc(2026, 9, 30)),
         ),
@@ -347,7 +347,7 @@ void main() {
       expect(recentWithCat.length, 5);
       expect(recentWithCat.first.transaction.id, 'tx-range-7');
       expect(recentWithCat.last.transaction.id, 'tx-range-3');
-      expect(recentWithCat.first.category?.name, 'Food');
+      expect(recentWithCat.first.category?.name, 'Makanan');
 
       final getRecentWithCat = await db.transactionDao
           .getRecentTransactionsWithCategoryByDateRange(start, end, limit: 5);
@@ -363,7 +363,7 @@ void main() {
             amount: const drift.Value(0),
             type: const drift.Value(TransactionType.expense),
             categoryId: const drift.Value('cat-food'),
-            source: const drift.Value('Cash'),
+            source: const drift.Value('Tunai'),
             date: drift.Value(DateTime.utc(2026, 10, 1)),
             createdAt: drift.Value(DateTime.utc(2026, 10, 1)),
           ),
@@ -378,7 +378,7 @@ void main() {
             amount: const drift.Value(-50000),
             type: const drift.Value(TransactionType.expense),
             categoryId: const drift.Value('cat-food'),
-            source: const drift.Value('Cash'),
+            source: const drift.Value('Tunai'),
             date: drift.Value(DateTime.utc(2026, 10, 1)),
             createdAt: drift.Value(DateTime.utc(2026, 10, 1)),
           ),
@@ -435,7 +435,7 @@ void main() {
           amount: const drift.Value(20000),
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-transport'),
-          source: const drift.Value('Cash'),
+          source: const drift.Value('Tunai'),
           date: drift.Value(DateTime.utc(2026, 10, 11, 8, 30)),
           createdAt: drift.Value(DateTime.utc(2026, 10, 11, 8, 30)),
           note: const drift.Value('Bus ticket'),
@@ -447,11 +447,11 @@ void main() {
 
       // Ordered by date desc: tx-transport (Oct 11) then tx-food (Oct 10)
       expect(list.first.transaction.id, 'tx-transport');
-      expect(list.first.category?.name, 'Transport');
+      expect(list.first.category?.name, 'Transportasi');
       expect(list.first.category?.icon, 'directions_car');
 
       expect(list.last.transaction.id, 'tx-food');
-      expect(list.last.category?.name, 'Food');
+      expect(list.last.category?.name, 'Makanan');
       expect(list.last.category?.icon, 'restaurant');
 
       final streamed = await db.transactionDao.watchTransactionsWithCategory().first;
@@ -468,7 +468,7 @@ void main() {
           amount: const drift.Value(50000),
           type: const drift.Value(TransactionType.expense),
           categoryId: const drift.Value('cat-food'),
-          source: const drift.Value('Cash'),
+          source: const drift.Value('Tunai'),
           date: drift.Value(DateTime.utc(2026, 10, 1)),
           createdAt: drift.Value(DateTime.utc(2026, 10, 1)),
         ),
@@ -496,7 +496,7 @@ void main() {
       await db.categoryDao.insertCategory(
         CategoriesCompanion(
           id: const drift.Value('cat-food'),
-          name: const drift.Value('Food'),
+          name: const drift.Value('Makanan'),
           icon: const drift.Value('restaurant'),
           color: const drift.Value(0xFF43A047),
           createdAt: drift.Value(DateTime.utc(2026, 10, 1)),
@@ -505,7 +505,7 @@ void main() {
       await db.categoryDao.insertCategory(
         CategoriesCompanion(
           id: const drift.Value('cat-bills'),
-          name: const drift.Value('Bills'),
+          name: const drift.Value('Tagihan'),
           icon: const drift.Value('receipt'),
           color: const drift.Value(0xFFE53935),
           createdAt: drift.Value(DateTime.utc(2026, 10, 1)),
@@ -713,7 +713,7 @@ void main() {
       await db.categoryDao.insertCategory(
         CategoriesCompanion(
           id: const drift.Value('cat-food'),
-          name: const drift.Value('Food'),
+          name: const drift.Value('Makanan'),
           icon: const drift.Value('restaurant'),
           color: const drift.Value(0xFF43A047),
           createdAt: drift.Value(DateTime.utc(2026, 10, 1)),

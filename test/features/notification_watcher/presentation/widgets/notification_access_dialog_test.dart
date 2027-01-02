@@ -45,7 +45,7 @@ void main() {
 
       expect(find.text('Akses Notifikasi'), findsOneWidget);
       expect(find.text('Pencatatan Otomatis'), findsOneWidget);
-      expect(find.text('Privasi & Offline 100%'), findsOneWidget);
+      expect(find.text('Diproses di HP Anda'), findsOneWidget);
       expect(find.text('Efisien & Hemat Baterai'), findsOneWidget);
       expect(find.text('Langkah Aktivasi:'), findsOneWidget);
       expect(find.text('Batal'), findsOneWidget);

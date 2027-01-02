@@ -66,7 +66,7 @@ class BudgetProgressBar extends StatelessWidget {
       height: height,
       animate: animate,
       semanticsLabel: semanticsLabel ??
-          '${status.category.name} budget progress: ${status.percentage}%, ${status.statusLevel.name}',
+          'Progres anggaran ${status.category.name}: ${status.percentage}%, ${status.statusLevel.label}',
     );
   }
 
@@ -85,7 +85,7 @@ class BudgetProgressBar extends StatelessWidget {
       height: height,
       animate: animate,
       semanticsLabel: semanticsLabel ??
-          'Monthly budget progress: ${status.percentage}%, ${status.statusLevel.name}',
+          'Progres anggaran bulanan: ${status.percentage}%, ${status.statusLevel.label}',
     );
   }
 
@@ -123,7 +123,7 @@ class BudgetProgressBar extends StatelessWidget {
     final targetRatio = (percentage / 100.0).clamp(0.0, 1.0);
 
     final String label = semanticsLabel ??
-        'Budget progress: $percentage%, ${effectiveStatusLevel.name}';
+        'Progres anggaran: $percentage%, ${effectiveStatusLevel.label}';
 
     return Semantics(
       label: label,

@@ -19,7 +19,7 @@ class TransactionsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Transactions'),
+        title: const Text('Transaksi'),
       ),
       body: groupedAsync.when(
         data: (groups) {
@@ -75,9 +75,9 @@ class TransactionsScreen extends ConsumerWidget {
             },
           );
         },
-        loading: () => const AppLoadingState(message: 'Loading transactions...'),
+        loading: () => const AppLoadingState(message: 'Memuat transaksi...'),
         error: (error, stack) => AppErrorState(
-          title: 'Failed to load transactions',
+          title: 'Gagal memuat transaksi',
           message: error.toString(),
           onRetry: () => ref.invalidate(groupedTransactionsProvider),
         ),
@@ -85,7 +85,7 @@ class TransactionsScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(AppRoute.addTransaction.path),
         icon: const Icon(Icons.add),
-        label: const Text('Add Transaction'),
+        label: const Text('Tambah Transaksi'),
       ),
     );
   }

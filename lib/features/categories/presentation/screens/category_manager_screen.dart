@@ -60,11 +60,11 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Cannot Delete Category'),
+          title: const Text('Kategori Tidak Bisa Dihapus'),
           content: Text(
-            'Cannot delete "${category.name}" because it is linked to $count '
-            'transaction${count == 1 ? '' : 's'}.\n\n'
-            'Please reassign or delete these transactions before deleting this category.',
+            '"${category.name}" masih dipakai oleh $count '
+            'transaksi.\n\n'
+            'Pindahkan atau hapus transaksi tersebut sebelum menghapus kategori ini.',
           ),
           actions: [
             FilledButton(
@@ -80,15 +80,15 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Category'),
+        title: const Text('Hapus Kategori'),
         content: Text(
-          'Are you sure you want to delete "${category.name}"?\n\n'
-          'Existing transactions will preserve this category, but it will no longer be available for new transactions.',
+          'Hapus "${category.name}"?\n\n'
+          'Transaksi lama tetap memakai kategori ini, tetapi kategori tidak bisa dipilih untuk transaksi baru.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -96,7 +96,7 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
               foregroundColor: Theme.of(dialogContext).colorScheme.onError,
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Delete'),
+            child: const Text('Hapus'),
           ),
         ],
       ),
@@ -111,9 +111,9 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Category "${category.name}" deleted'),
+              content: Text('Kategori "${category.name}" dihapus'),
               action: SnackBarAction(
-                label: 'Undo',
+                label: 'Urungkan',
                 onPressed: () {
                   ref
                       .read(categoryControllerProvider.notifier)
@@ -127,7 +127,7 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to delete category: $e'),
+              content: Text('Gagal menghapus kategori: $e'),
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
           );
@@ -144,7 +144,7 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Category "${category.name}" restored'),
+          content: Text('Kategori "${category.name}" dipulihkan'),
         ),
       );
     }
@@ -164,13 +164,13 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Category Manager'),
+        title: const Text('Kelola Kategori'),
         actions: [
           IconButton(
             icon: Icon(
               _showInactive ? Icons.visibility : Icons.visibility_off_outlined,
             ),
-            tooltip: _showInactive ? 'Hide inactive' : 'Show inactive',
+            tooltip: _showInactive ? 'Sembunyikan yang nonaktif' : 'Tampilkan yang nonaktif',
             onPressed: () {
               setState(() {
                 _showInactive = !_showInactive;
@@ -182,7 +182,7 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAddCategorySheet,
         icon: const Icon(Icons.add),
-        label: const Text('Add Category'),
+        label: const Text('Tambah Kategori'),
       ),
       body: Column(
         children: [
@@ -193,12 +193,12 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
               segments: const [
                 ButtonSegment<TransactionType>(
                   value: TransactionType.expense,
-                  label: Text('Expense Categories'),
+                  label: Text('Pengeluaran'),
                   icon: Icon(Icons.arrow_downward, color: AppColors.expense),
                 ),
                 ButtonSegment<TransactionType>(
                   value: TransactionType.income,
-                  label: Text('Income Categories'),
+                  label: Text('Pemasukan'),
                   icon: Icon(Icons.arrow_upward, color: AppColors.income),
                 ),
               ],
@@ -214,9 +214,9 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
           // Categories List
           Expanded(
             child: categoriesAsync.when(
-              loading: () => const AppLoadingState(message: 'Loading categories...'),
+              loading: () => const AppLoadingState(message: 'Memuat kategori...'),
               error: (err, _) => AppErrorState(
-                title: 'Failed to load categories',
+                title: 'Gagal memuat kategori',
                 message: err.toString(),
                 onRetry: () => ref.invalidate(categoriesByFilterProvider),
               ),
@@ -235,14 +235,14 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
                           ),
                           const SizedBox(height: 16),
                           Text(
-                            'No ${_selectedType.name} categories',
+                            'Belum ada kategori ${_selectedType == TransactionType.income ? 'pemasukan' : 'pengeluaran'}',
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Tap the button below to add your first ${_selectedType.name} category.',
+                            'Ketuk tombol di bawah untuk menambahkan kategori ${_selectedType == TransactionType.income ? 'pemasukan' : 'pengeluaran'} pertama.',
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onSurfaceVariant,
@@ -253,7 +253,7 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
                             onPressed: _openAddCategorySheet,
                             icon: const Icon(Icons.add),
                             label: Text(
-                              'Add ${_selectedType == TransactionType.income ? 'Income' : 'Expense'} Category',
+                              'Tambah Kategori ${_selectedType == TransactionType.income ? 'Pemasukan' : 'Pengeluaran'}',
                             ),
                           ),
                         ],
@@ -317,7 +317,7 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
                                 : colorScheme.onSurfaceVariant,
                           ),
                         ),
-                        subtitle: Row(
+                        subtitle: Wrap(
                           children: [
                             if (cat.isDefault) ...[
                               Container(
@@ -331,7 +331,7 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
-                                  'Default',
+                                  'Bawaan',
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                     fontSize: 10,
@@ -351,7 +351,7 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
-                                  'Inactive',
+                                  'Nonaktif',
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     color: colorScheme.onErrorContainer,
                                     fontSize: 10,
@@ -368,7 +368,7 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
                             if (cat.isActive) ...[
                               IconButton(
                                 icon: const Icon(Icons.edit_outlined),
-                                tooltip: 'Edit',
+                                tooltip: 'Ubah',
                                 iconSize: 20,
                                 onPressed: () => _openEditCategorySheet(cat),
                               ),
@@ -377,7 +377,7 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
                                   Icons.delete_outline,
                                   color: colorScheme.error,
                                 ),
-                                tooltip: 'Delete',
+                                tooltip: 'Hapus',
                                 iconSize: 20,
                                 onPressed: () => _confirmDeleteCategory(cat),
                               ),
@@ -387,7 +387,7 @@ class _CategoryManagerScreenState extends ConsumerState<CategoryManagerScreen> {
                                   Icons.restore,
                                   color: colorScheme.primary,
                                 ),
-                                tooltip: 'Restore',
+                                tooltip: 'Pulihkan',
                                 iconSize: 20,
                                 onPressed: () => _restoreCategory(cat),
                               ),

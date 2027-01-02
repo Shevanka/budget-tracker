@@ -34,7 +34,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Reports'),
+        title: const Text('Laporan'),
       ),
       body: RefreshIndicator(
         onRefresh: () async {
@@ -61,11 +61,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               reportAsync.when(
                 loading: () => const AppLoadingState(
                   height: 280,
-                  message: 'Loading spending report...',
+                  message: 'Memuat laporan pengeluaran...',
                 ),
                 error: (error, _) => AppErrorState(
                   isCard: true,
-                  title: 'Failed to load spending report',
+                  title: 'Gagal memuat laporan pengeluaran',
                   message: error.toString(),
                   onRetry: () => ref.invalidate(
                     categorySpendingReportProvider(currentFilter),
@@ -87,7 +87,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     if (report.hasData)
                       Semantics(
                         container: true,
-                        label: 'Kategori pengeluaran terbesar: ${report.topCategory!.category.name}, ${report.topCategory!.percentage.toStringAsFixed(1)} persen, total ${report.topCategory!.amount.toIdr()}',
+                        label: 'Kategori pengeluaran terbesar: ${report.topCategory!.category.name}, ${report.topCategory!.percentage.toPercent()}, total ${report.topCategory!.amount.toIdr()}',
                         child: Card(
                           elevation: 0,
                           shape: RoundedRectangleBorder(
@@ -121,14 +121,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Top Spending Category',
+                                        'Pengeluaran Terbesar',
                                         style: theme.textTheme.labelMedium?.copyWith(
                                           color: colorScheme.onSurfaceVariant,
                                         ),
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        '${report.topCategory!.category.name} (${report.topCategory!.percentage.toStringAsFixed(1)}%)',
+                                        '${report.topCategory!.category.name} (${report.topCategory!.percentage.toPercent()})',
                                         style: theme.textTheme.titleSmall?.copyWith(
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -156,11 +156,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               overTimeAsync.when(
                 loading: () => const AppLoadingState(
                   height: 200,
-                  message: 'Loading spending trends...',
+                  message: 'Memuat tren pengeluaran...',
                 ),
                 error: (error, _) => AppErrorState(
                   isCard: true,
-                  title: 'Failed to load spending trends',
+                  title: 'Gagal memuat tren pengeluaran',
                   message: error.toString(),
                   onRetry: () => ref.invalidate(
                     spendingOverTimeProvider(currentFilter),
@@ -203,17 +203,17 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           segments: const [
             ButtonSegment<DateRangeType>(
               value: DateRangeType.month,
-              label: Text('Month'),
+              label: Text('Bulan'),
               icon: Icon(Icons.calendar_month_outlined, size: 16),
             ),
             ButtonSegment<DateRangeType>(
               value: DateRangeType.week,
-              label: Text('Week'),
+              label: Text('Minggu'),
               icon: Icon(Icons.date_range_outlined, size: 16),
             ),
             ButtonSegment<DateRangeType>(
               value: DateRangeType.custom,
-              label: Text('Custom'),
+              label: Text('Kustom'),
               icon: Icon(Icons.tune_rounded, size: 16),
             ),
           ],
@@ -229,7 +229,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               notifier.setCustom(
                 now.subtract(const Duration(days: 29)),
                 now,
-                'Last 30 Days',
+                '30 Hari Terakhir',
               );
             }
           },
@@ -260,56 +260,60 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         IconButton(
           onPressed: notifier.previousMonth,
           icon: const Icon(Icons.chevron_left_rounded),
-          tooltip: 'Previous month',
+          tooltip: 'Bulan sebelumnya',
         ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              filter.label,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
+        Flexible(
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              Text(
+                filter.label,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            if (!filter.isCurrent) ...[
-              const SizedBox(width: 8),
-              Semantics(
-                button: true,
-                label: 'Jump to current month',
-                child: InkWell(
-                  onTap: notifier.resetToCurrentMonth,
-                  borderRadius: BorderRadius.circular(12),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          'This Month',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onPrimaryContainer,
-                            fontWeight: FontWeight.bold,
+              if (!filter.isCurrent) ...[
+                Semantics(
+                  button: true,
+                  label: 'Kembali ke bulan ini',
+                  child: InkWell(
+                    onTap: notifier.resetToCurrentMonth,
+                    borderRadius: BorderRadius.circular(12),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Center(
+                        widthFactor: 1,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colorScheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            'Bulan Ini',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colorScheme.onPrimaryContainer,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
         IconButton(
           onPressed: notifier.nextMonth,
           icon: const Icon(Icons.chevron_right_rounded),
-          tooltip: 'Next month',
+          tooltip: 'Bulan berikutnya',
         ),
       ],
     );
@@ -328,56 +332,60 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         IconButton(
           onPressed: notifier.previousWeek,
           icon: const Icon(Icons.chevron_left_rounded),
-          tooltip: 'Previous week',
+          tooltip: 'Minggu sebelumnya',
         ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              filter.label,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
+        Flexible(
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              Text(
+                filter.label,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            if (!filter.isCurrent) ...[
-              const SizedBox(width: 8),
-              Semantics(
-                button: true,
-                label: 'Jump to current week',
-                child: InkWell(
-                  onTap: notifier.resetToCurrentWeek,
-                  borderRadius: BorderRadius.circular(12),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          'This Week',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onPrimaryContainer,
-                            fontWeight: FontWeight.bold,
+              if (!filter.isCurrent) ...[
+                Semantics(
+                  button: true,
+                  label: 'Kembali ke minggu ini',
+                  child: InkWell(
+                    onTap: notifier.resetToCurrentWeek,
+                    borderRadius: BorderRadius.circular(12),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Center(
+                        widthFactor: 1,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colorScheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            'Minggu Ini',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colorScheme.onPrimaryContainer,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
         IconButton(
           onPressed: notifier.nextWeek,
           icon: const Icon(Icons.chevron_right_rounded),
-          tooltip: 'Next week',
+          tooltip: 'Minggu berikutnya',
         ),
       ],
     );
@@ -416,37 +424,37 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               FilterChip(
-                label: const Text('Last 7 Days'),
-                selected: filter.label == 'Last 7 Days',
+                label: const Text('7 Hari Terakhir'),
+                selected: filter.label == '7 Hari Terakhir',
                 onSelected: (_) {
                   notifier.setCustom(
                     now.subtract(const Duration(days: 6)),
                     now,
-                    'Last 7 Days',
+                    '7 Hari Terakhir',
                   );
                 },
               ),
               const SizedBox(width: 8),
               FilterChip(
-                label: const Text('Last 30 Days'),
-                selected: filter.label == 'Last 30 Days',
+                label: const Text('30 Hari Terakhir'),
+                selected: filter.label == '30 Hari Terakhir',
                 onSelected: (_) {
                   notifier.setCustom(
                     now.subtract(const Duration(days: 29)),
                     now,
-                    'Last 30 Days',
+                    '30 Hari Terakhir',
                   );
                 },
               ),
               const SizedBox(width: 8),
               FilterChip(
-                label: Text('This Year (${now.year})'),
-                selected: filter.label == 'This Year (${now.year})',
+                label: Text('Tahun Ini (${now.year})'),
+                selected: filter.label == 'Tahun Ini (${now.year})',
                 onSelected: (_) {
                   notifier.setCustom(
                     DateTime(now.year, 1, 1),
                     DateTime(now.year, 12, 31),
-                    'This Year (${now.year})',
+                    'Tahun Ini (${now.year})',
                   );
                 },
               ),
@@ -478,8 +486,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       initialDateRange: initialRange,
       firstDate: DateTime(2020),
       lastDate: DateTime(2035, 12, 31),
-      helpText: 'Select Date Range',
-      saveText: 'Apply',
+      helpText: 'Pilih Rentang Tanggal',
+      saveText: 'Terapkan',
     );
 
     if (picked != null) {

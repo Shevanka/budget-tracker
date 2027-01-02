@@ -23,6 +23,15 @@ void main() {
   late MockNotificationListenerWrapper mockListenerWrapper;
 
   setUp(() {
+    // Tall enough to lay out every settings tile at once.
+    final view = TestWidgetsFlutterBinding.ensureInitialized()
+        .platformDispatcher
+        .views
+        .first;
+    view.physicalSize = const Size(800, 2400);
+    view.devicePixelRatio = 1;
+    addTearDown(view.reset);
+
     db = AppDatabase.inMemory(seedDefaults: true);
     mockNotificationService = MockNotificationService();
     mockListenerWrapper = MockNotificationListenerWrapper();
@@ -61,23 +70,23 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      expect(find.text('Categories'), findsOneWidget);
-      expect(find.text('Budget Setup'), findsOneWidget);
-      expect(find.text('Smart Recording Review'), findsOneWidget);
-      expect(find.text('Budget Alert Notifications'), findsOneWidget);
+      expect(find.text('Kategori'), findsOneWidget);
+      expect(find.text('Atur Anggaran'), findsOneWidget);
+      expect(find.text('Tinjau Transaksi Terdeteksi'), findsOneWidget);
+      expect(find.text('Notifikasi Anggaran'), findsOneWidget);
       expect(
-        find.text('Disabled — tap to request notification permission'),
+        find.text('Nonaktif — ketuk untuk memberi izin notifikasi'),
         findsOneWidget,
       );
 
       final alertSwitch = find.descendant(
-        of: find.widgetWithText(SwitchListTile, 'Budget Alert Notifications'),
+        of: find.widgetWithText(SwitchListTile, 'Notifikasi Anggaran'),
         matching: find.byType(Switch),
       );
       expect(tester.widget<Switch>(alertSwitch).value, isFalse);
 
       final testAlertTile = tester.widget<ListTile>(
-        find.widgetWithText(ListTile, 'Test Budget Alert'),
+        find.widgetWithText(ListTile, 'Coba Peringatan Anggaran'),
       );
       expect(testAlertTile.enabled, isFalse);
     });
@@ -90,20 +99,20 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      expect(find.text('Budget Alert Notifications'), findsOneWidget);
+      expect(find.text('Notifikasi Anggaran'), findsOneWidget);
       expect(
-        find.text('Enabled — 80% warning and 100% exceeded alerts active'),
+        find.text('Aktif — peringatan saat 80% dan 100%'),
         findsOneWidget,
       );
 
       final alertSwitch = find.descendant(
-        of: find.widgetWithText(SwitchListTile, 'Budget Alert Notifications'),
+        of: find.widgetWithText(SwitchListTile, 'Notifikasi Anggaran'),
         matching: find.byType(Switch),
       );
       expect(tester.widget<Switch>(alertSwitch).value, isTrue);
 
       final testAlertTile = tester.widget<ListTile>(
-        find.widgetWithText(ListTile, 'Test Budget Alert'),
+        find.widgetWithText(ListTile, 'Coba Peringatan Anggaran'),
       );
       expect(testAlertTile.enabled, isTrue);
     });
@@ -119,7 +128,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final alertSwitch = find.descendant(
-        of: find.widgetWithText(SwitchListTile, 'Budget Alert Notifications'),
+        of: find.widgetWithText(SwitchListTile, 'Notifikasi Anggaran'),
         matching: find.byType(Switch),
       );
       await tester.tap(alertSwitch);
@@ -143,7 +152,7 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Test Budget Alert'));
+      await tester.tap(find.text('Coba Peringatan Anggaran'));
       await tester.pumpAndSettle();
 
       verify(
@@ -156,7 +165,7 @@ void main() {
       ).called(1);
 
       expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.text('Test notification sent!'), findsOneWidget);
+      expect(find.text('Contoh notifikasi terkirim!'), findsOneWidget);
     });
 
     testWidgets('renders daily spending reminder switch and toggles state', (tester) async {
@@ -166,16 +175,16 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
-        find.text('Daily Spending Reminder'),
+        find.text('Pengingat Harian'),
         50,
         scrollable: find.byType(Scrollable).first,
       );
 
-      expect(find.text('Daily Spending Reminder'), findsOneWidget);
-      expect(find.textContaining('"Did you spend today?"'), findsOneWidget);
+      expect(find.text('Pengingat Harian'), findsOneWidget);
+      expect(find.textContaining('Aktif pukul 8:00 PM'), findsOneWidget);
 
       final reminderSwitch = find.descendant(
-        of: find.widgetWithText(SwitchListTile, 'Daily Spending Reminder'),
+        of: find.widgetWithText(SwitchListTile, 'Pengingat Harian'),
         matching: find.byType(Switch),
       );
       expect(reminderSwitch, findsOneWidget);
@@ -184,7 +193,41 @@ void main() {
       await tester.tap(reminderSwitch);
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Disabled — toggle to receive reminders'), findsOneWidget);
+      expect(find.textContaining('Nonaktif — nyalakan untuk diingatkan'), findsOneWidget);
+    });
+
+    testWidgets('the reminder time can be changed', (tester) async {
+      when(() => mockNotificationService.isPermissionGranted()).thenAnswer((_) async => true);
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Jam Pengingat'),
+        50,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('8:00 PM'), findsOneWidget);
+
+      await tester.tap(find.text('Jam Pengingat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('AM'));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('8:00 AM'), findsOneWidget);
+    });
+
+    testWidgets('the reminder asks for notification permission when missing', (tester) async {
+      when(() => mockNotificationService.isPermissionGranted()).thenAnswer((_) async => false);
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Pengingat Harian'),
+        50,
+        scrollable: find.byType(Scrollable).first,
+      );
+
+      expect(find.textContaining('Perlu izin notifikasi'), findsOneWidget);
+      expect(find.textContaining('Aktif pukul'), findsNothing);
     });
 
     testWidgets('tapping Test Spending Reminder evaluates and displays confirmation snackbar', (tester) async {
@@ -202,20 +245,20 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
-        find.text('Test Spending Reminder'),
+        find.text('Coba Pengingat Harian'),
         50,
         scrollable: find.byType(Scrollable).first,
       );
 
-      expect(find.text('Test Spending Reminder'), findsOneWidget);
-      await tester.tap(find.text('Test Spending Reminder'));
+      expect(find.text('Coba Pengingat Harian'), findsOneWidget);
+      await tester.tap(find.text('Coba Pengingat Harian'));
       await tester.pumpAndSettle();
 
       expect(find.byType(SnackBar), findsOneWidget);
       expect(
         find.descendant(
           of: find.byType(SnackBar),
-          matching: find.textContaining('Reminder sent'),
+          matching: find.textContaining('terkirim'),
         ),
         findsOneWidget,
       );
@@ -235,14 +278,14 @@ void main() {
       await tester.drag(find.byType(ListView), const Offset(0, -300));
       await tester.pumpAndSettle();
 
-      expect(find.text('Notification Watcher (Auto-Record)'), findsOneWidget);
-      expect(find.text('Bank & E-Wallet Watcher'), findsOneWidget);
-      expect(find.text('Notification Access Status'), findsOneWidget);
+      expect(find.text('Catat Otomatis dari Notifikasi'), findsOneWidget);
+      expect(find.text('Pantau Bank & E-Wallet'), findsOneWidget);
+      expect(find.text('Status Akses Notifikasi'), findsOneWidget);
       expect(
-        find.text('Access required — tap to grant Notification Access'),
+        find.text('Perlu izin — ketuk untuk memberi Akses Notifikasi'),
         findsOneWidget,
       );
-      expect(find.text('Grant'), findsOneWidget);
+      expect(find.text('Izinkan'), findsOneWidget);
     });
 
     testWidgets('toggling Bank & E-Wallet Watcher when access not granted shows dialog',
@@ -261,7 +304,7 @@ void main() {
 
       // Find the watcher switch
       final watcherSwitch = find.descendant(
-        of: find.widgetWithText(SwitchListTile, 'Bank & E-Wallet Watcher'),
+        of: find.widgetWithText(SwitchListTile, 'Pantau Bank & E-Wallet'),
         matching: find.byType(Switch),
       );
       expect(watcherSwitch, findsOneWidget);
@@ -289,12 +332,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Granted — passive & battery-efficient listener'),
+        find.text('Diizinkan — pasif dan hemat baterai'),
         findsOneWidget,
       );
 
       final watcherSwitch = find.descendant(
-        of: find.widgetWithText(SwitchListTile, 'Bank & E-Wallet Watcher'),
+        of: find.widgetWithText(SwitchListTile, 'Pantau Bank & E-Wallet'),
         matching: find.byType(Switch),
       );
       expect(watcherSwitch, findsOneWidget);
@@ -303,7 +346,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Active — auto-capturing BCA, Mandiri, BNI, GoPay, etc.'),
+        find.text('Aktif — membaca BCA, Mandiri, BNI, GoPay, dll.'),
         findsOneWidget,
       );
     });
@@ -317,15 +360,15 @@ void main() {
       await tester.drag(find.byType(ListView), const Offset(0, -400));
       await tester.pumpAndSettle();
 
-      expect(find.text('Watched Applications'), findsOneWidget);
+      expect(find.text('Aplikasi yang Dipantau'), findsOneWidget);
       expect(
-        find.text('All 18 banks & e-wallets active (BCA, Mandiri, GoPay, etc.)'),
+        find.text('Semua 18 bank & e-wallet aktif (BCA, Mandiri, GoPay, dll.)'),
         findsOneWidget,
       );
       expect(find.text('18'), findsOneWidget);
 
       // Tap Watched Applications
-      await tester.tap(find.text('Watched Applications'));
+      await tester.tap(find.text('Aplikasi yang Dipantau'));
       await tester.pumpAndSettle();
 
       expect(find.byType(WatchedAppsDialog), findsOneWidget);
@@ -347,7 +390,7 @@ void main() {
       await tester.drag(find.byType(ListView), const Offset(0, -400));
       await tester.pumpAndSettle();
 
-      expect(find.text('2 of 18 institutions active'), findsOneWidget);
+      expect(find.text('2 dari 18 bank & e-wallet aktif'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
     });
   });

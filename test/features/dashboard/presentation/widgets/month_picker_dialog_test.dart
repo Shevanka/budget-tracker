@@ -51,14 +51,14 @@ void main() {
         'Feb',
         'Mar',
         'Apr',
-        'May',
+        'Mei',
         'Jun',
         'Jul',
-        'Aug',
+        'Agu',
         'Sep',
-        'Oct',
+        'Okt',
         'Nov',
-        'Dec'
+        'Des'
       ]) {
         expect(find.text(m), findsOneWidget);
       }
@@ -68,8 +68,8 @@ void main() {
       expect(filledBtn, findsOneWidget);
 
       // Check footer actions
-      expect(find.text('This Month'), findsOneWidget);
-      expect(find.text('Cancel'), findsOneWidget);
+      expect(find.text('Bulan Ini'), findsOneWidget);
+      expect(find.text('Batal'), findsOneWidget);
     });
 
     testWidgets('navigates years with chevron buttons and respects min/max boundaries',
@@ -125,7 +125,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap 'Oct'
-      await tester.tap(find.text('Oct'));
+      await tester.tap(find.text('Okt'));
       await tester.pumpAndSettle();
 
       // Dialog closed
@@ -179,7 +179,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap 'This Month'
-      await tester.tap(find.text('This Month'));
+      await tester.tap(find.text('Bulan Ini'));
       await tester.pumpAndSettle();
 
       expect(find.byType(MonthPickerDialog), findsNothing);
@@ -199,7 +199,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap 'Cancel'
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text('Batal'));
       await tester.pumpAndSettle();
 
       expect(find.byType(MonthPickerDialog), findsNothing);

@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import '../../core/constants/default_categories.dart';
 import '../app_database.dart';
 import '../converters/transaction_type.dart';
 import '../tables/categories.dart';
@@ -137,6 +138,34 @@ class CategoryDao extends DatabaseAccessor<AppDatabase>
     final total = await countTotalCategories();
     if (total == 0 && defaultEntries != null && defaultEntries.isNotEmpty) {
       await seedCategories(defaultEntries);
+    }
+  }
+
+  /// Renames the English default categories of app version 1.
+  /// Names the user changed are left alone.
+  Future<void> renameDefaultsToIndonesian() async {
+    const englishNames = {
+      DefaultCategories.foodId: 'Food',
+      DefaultCategories.transportId: 'Transport',
+      DefaultCategories.billsId: 'Bills',
+      DefaultCategories.shoppingId: 'Shopping',
+      DefaultCategories.healthId: 'Health',
+      DefaultCategories.entertainmentId: 'Entertainment',
+      DefaultCategories.otherId: 'Other',
+      DefaultCategories.salaryId: 'Salary',
+      DefaultCategories.investmentId: 'Investment',
+      DefaultCategories.allowanceId: 'Bonus & Allowance',
+      DefaultCategories.freelanceId: 'Side Job',
+      DefaultCategories.otherIncomeId: 'Other Income',
+    };
+    for (final category in DefaultCategories.getCompanions()) {
+      await (update(categories)
+            ..where(
+              (tbl) =>
+                  tbl.id.equals(category.id.value) &
+                  tbl.name.equals(englishNames[category.id.value]!),
+            ))
+          .write(CategoriesCompanion(name: category.name));
     }
   }
 }

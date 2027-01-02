@@ -60,7 +60,7 @@ class _AddEditTransactionScreenState
   bool _isSaving = false;
 
   static const List<String> _commonSources = [
-    'Cash',
+    'Tunai',
     'BCA',
     'Mandiri',
     'GoPay',
@@ -76,7 +76,7 @@ class _AddEditTransactionScreenState
       _isLoadingInitial = true;
       _loadExistingTransaction();
     } else {
-      _sourceController.text = widget.initialSource ?? 'Cash';
+      _sourceController.text = widget.initialSource ?? 'Tunai';
       if (widget.initialAmount != null && widget.initialAmount! > 0) {
         _amountController.text = CurrencyFormatter.format(
           widget.initialAmount!,
@@ -135,7 +135,7 @@ class _AddEditTransactionScreenState
     if (_isLoadingInitial) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(widget.isEditing ? 'Edit Transaction' : 'Add Transaction'),
+          title: Text(widget.isEditing ? 'Ubah Transaksi' : 'Tambah Transaksi'),
         ),
         body: const Center(child: CircularProgressIndicator()),
       );
@@ -143,12 +143,12 @@ class _AddEditTransactionScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.isEditing ? 'Edit Transaction' : 'Add Transaction'),
+        title: Text(widget.isEditing ? 'Ubah Transaksi' : 'Tambah Transaksi'),
         actions: [
           if (widget.isEditing)
             IconButton(
               icon: const Icon(Icons.delete_outline),
-              tooltip: 'Delete Transaction',
+              tooltip: 'Hapus Transaksi',
               onPressed: _confirmDelete,
             ),
         ],
@@ -166,12 +166,12 @@ class _AddEditTransactionScreenState
                   segments: const [
                     ButtonSegment<TransactionType>(
                       value: TransactionType.expense,
-                      label: Text('Expense'),
+                      label: Text('Pengeluaran'),
                       icon: Icon(Icons.arrow_downward, color: AppColors.expense),
                     ),
                     ButtonSegment<TransactionType>(
                       value: TransactionType.income,
-                      label: Text('Income'),
+                      label: Text('Pemasukan'),
                       icon: Icon(Icons.arrow_upward, color: AppColors.income),
                     ),
                   ],
@@ -204,7 +204,7 @@ class _AddEditTransactionScreenState
                         : AppColors.income,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'Amount',
+                    labelText: 'Jumlah',
                     prefixText: 'Rp ',
                     prefixStyle: theme.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.bold,
@@ -220,11 +220,11 @@ class _AddEditTransactionScreenState
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Please enter an amount';
+                      return 'Isi jumlah';
                     }
                     final parsed = CurrencyFormatter.tryParse(value);
                     if (parsed == null || parsed <= 0) {
-                      return 'Please enter a valid amount greater than 0';
+                      return 'Isi jumlah lebih dari 0';
                     }
                     return null;
                   },
@@ -250,8 +250,8 @@ class _AddEditTransactionScreenState
                   controller: _sourceController,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(
-                    labelText: 'Payment Method / Source',
-                    hintText: 'e.g. Cash, BCA, GoPay',
+                    labelText: 'Metode Pembayaran',
+                    hintText: 'mis. Tunai, BCA, GoPay',
                     prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -261,7 +261,7 @@ class _AddEditTransactionScreenState
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Please specify the payment method or source';
+                      return 'Isi metode pembayaran';
                     }
                     return null;
                   },
@@ -316,7 +316,7 @@ class _AddEditTransactionScreenState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Transaction Date',
+                                'Tanggal Transaksi',
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: colorScheme.onSurfaceVariant,
                                 ),
@@ -348,8 +348,8 @@ class _AddEditTransactionScreenState
                   textCapitalization: TextCapitalization.sentences,
                   maxLines: 2,
                   decoration: InputDecoration(
-                    labelText: 'Note (Optional)',
-                    hintText: 'e.g. Lunch with colleagues',
+                    labelText: 'Catatan (opsional)',
+                    hintText: 'mis. Makan siang di kantin',
                     prefixIcon: const Icon(Icons.notes_outlined),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -364,7 +364,8 @@ class _AddEditTransactionScreenState
                     final note = noteValue.text.trim();
                     if (note.isEmpty) return const SizedBox.shrink();
                     final suggestion = CategorySuggester.suggest(note);
-                    if (suggestion == null ||
+                    if (_selectedType == TransactionType.income ||
+                        suggestion == null ||
                         _selectedCategoryId == suggestion.categoryId) {
                       return const SizedBox.shrink();
                     }
@@ -430,7 +431,7 @@ class _AddEditTransactionScreenState
                 OutlinedButton.icon(
                   onPressed: _scanReceipt,
                   icon: const Icon(Icons.document_scanner_outlined),
-                  label: const Text('Scan Receipt (OCR)'),
+                  label: const Text('Pindai Struk'),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
@@ -456,7 +457,7 @@ class _AddEditTransactionScreenState
                           child: CircularProgressIndicator(strokeWidth: 2.5),
                         )
                       : Text(
-                          widget.isEditing ? 'Update Transaction' : 'Save Transaction',
+                          widget.isEditing ? 'Simpan Perubahan' : 'Simpan Transaksi',
                           style: theme.textTheme.titleMedium?.copyWith(
                             color: colorScheme.onPrimary,
                             fontWeight: FontWeight.bold,
@@ -524,7 +525,7 @@ class _AddEditTransactionScreenState
 
   Future<void> _saveTransaction() async {
     setState(() {
-      _categoryError = _selectedCategoryId == null ? 'Please select a category' : null;
+      _categoryError = _selectedCategoryId == null ? 'Pilih kategori' : null;
     });
 
     final isValid = _formKey.currentState?.validate() ?? false;
@@ -564,14 +565,14 @@ class _AddEditTransactionScreenState
       final messenger = ScaffoldMessenger.of(context);
       if (success) {
         messenger.showSnackBar(
-          const SnackBar(content: Text('Transaction updated')),
+          const SnackBar(content: Text('Transaksi diperbarui')),
         );
         if (context.canPop()) {
           context.pop();
         }
       } else {
         messenger.showSnackBar(
-          const SnackBar(content: Text('Failed to update transaction')),
+          const SnackBar(content: Text('Gagal memperbarui transaksi')),
         );
       }
     } else {
@@ -601,14 +602,14 @@ class _AddEditTransactionScreenState
       final messenger = ScaffoldMessenger.of(context);
       if (created != null) {
         messenger.showSnackBar(
-          const SnackBar(content: Text('Transaction saved')),
+          const SnackBar(content: Text('Transaksi tersimpan')),
         );
         if (context.canPop()) {
           context.pop();
         }
       } else {
         messenger.showSnackBar(
-          const SnackBar(content: Text('Failed to save transaction')),
+          const SnackBar(content: Text('Gagal menyimpan transaksi')),
         );
       }
     }
@@ -619,21 +620,21 @@ class _AddEditTransactionScreenState
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Delete Transaction'),
+          title: const Text('Hapus Transaksi'),
           content: const Text(
-            'Are you sure you want to delete this transaction?',
+            'Hapus transaksi ini?',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: const Text('Batal'),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.expense,
               ),
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Delete'),
+              child: const Text('Hapus'),
             ),
           ],
         );
@@ -654,9 +655,9 @@ class _AddEditTransactionScreenState
         }
         messenger.showSnackBar(
           SnackBar(
-            content: const Text('Transaction deleted'),
+            content: const Text('Transaksi dihapus'),
             action: SnackBarAction(
-              label: 'Undo',
+              label: 'Urungkan',
               onPressed: () {
                 controller.restoreTransaction(deletedTx);
               },
@@ -665,7 +666,7 @@ class _AddEditTransactionScreenState
         );
       } else {
         messenger.showSnackBar(
-          const SnackBar(content: Text('Failed to delete transaction')),
+          const SnackBar(content: Text('Gagal menghapus transaksi')),
         );
       }
     }

@@ -5,24 +5,24 @@ abstract final class NotificationChannels {
   /// Channel for 80% budget threshold warning alerts.
   static const budgetWarning = AndroidNotificationChannel(
     'budget_warnings',
-    'Budget Warnings (80%)',
-    description: 'Notifications when spending reaches 80% of budget limits',
+    'Peringatan anggaran (80%)',
+    description: 'Muncul saat pengeluaran mencapai 80% dari batas anggaran',
     importance: Importance.high,
   );
 
   /// Channel for 100% budget threshold exceeded alerts.
   static const budgetExceeded = AndroidNotificationChannel(
     'budget_exceeded',
-    'Budget Exceeded (100%)',
-    description: 'Critical alerts when spending exceeds 100% of budget limits',
+    'Anggaran terlampaui (100%)',
+    description: 'Muncul saat pengeluaran melebihi batas anggaran',
     importance: Importance.max,
   );
 
   /// Channel for daily reminders and review notifications.
   static const budgetReminder = AndroidNotificationChannel(
     'budget_reminders',
-    'Budget Reminders',
-    description: 'Daily reminders and review notifications',
+    'Pengingat catatan',
+    description: 'Pengingat harian dan transaksi yang perlu ditinjau',
     importance: Importance.defaultImportance,
   );
 
@@ -36,30 +36,30 @@ abstract final class NotificationChannels {
   /// Android notification details for 80% warning alerts.
   static const warningDetails = AndroidNotificationDetails(
     'budget_warnings',
-    'Budget Warnings (80%)',
-    channelDescription: 'Notifications when spending reaches 80% of budget limits',
+    'Peringatan anggaran (80%)',
+    channelDescription: 'Muncul saat pengeluaran mencapai 80% dari batas anggaran',
     importance: Importance.high,
     priority: Priority.high,
-    icon: '@mipmap/ic_launcher',
+    icon: 'ic_notification',
   );
 
   /// Android notification details for 100% exceeded alerts.
   static const exceededDetails = AndroidNotificationDetails(
     'budget_exceeded',
-    'Budget Exceeded (100%)',
-    channelDescription: 'Critical alerts when spending exceeds 100% of budget limits',
+    'Anggaran terlampaui (100%)',
+    channelDescription: 'Muncul saat pengeluaran melebihi batas anggaran',
     importance: Importance.max,
     priority: Priority.max,
-    icon: '@mipmap/ic_launcher',
+    icon: 'ic_notification',
   );
 
   /// Android notification details for reminders.
   static const reminderDetails = AndroidNotificationDetails(
     'budget_reminders',
-    'Budget Reminders',
-    channelDescription: 'Daily reminders and review notifications',
+    'Pengingat catatan',
+    channelDescription: 'Pengingat harian dan transaksi yang perlu ditinjau',
     importance: Importance.defaultImportance,
     priority: Priority.defaultPriority,
-    icon: '@mipmap/ic_launcher',
+    icon: 'ic_notification',
   );
 }

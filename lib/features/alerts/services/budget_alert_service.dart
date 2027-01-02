@@ -65,14 +65,17 @@ class BudgetAlertService {
   final BudgetService _budgetService;
   final NotificationService _notificationService;
   final Set<String> _firedAlertKeys;
+  final void Function(Set<String> keys)? _onFiredAlertKeysChanged;
 
   BudgetAlertService({
     required BudgetService budgetService,
     required NotificationService notificationService,
     Set<String>? firedAlertKeys,
+    void Function(Set<String> keys)? onFiredAlertKeysChanged,
   })  : _budgetService = budgetService,
         _notificationService = notificationService,
-        _firedAlertKeys = firedAlertKeys ?? <String>{};
+        _firedAlertKeys = firedAlertKeys ?? <String>{},
+        _onFiredAlertKeysChanged = onFiredAlertKeysChanged;
 
   /// Set of deduplication keys that have already been fired.
   Set<String> get firedAlertKeys => Set.unmodifiable(_firedAlertKeys);
@@ -122,6 +125,7 @@ class BudgetAlertService {
 
     final yearMonth = YearMonthUtils.toYearMonth(transaction.date);
     final triggeredAlerts = <BudgetAlertResult>[];
+    final keysBefore = Set.of(_firedAlertKeys);
 
     // 1. Check category-level budget alert
     try {
@@ -146,7 +150,17 @@ class BudgetAlertService {
       debugPrint('Failed to evaluate monthly budget alert: $e');
     }
 
+    if (!setEquals(keysBefore, _firedAlertKeys)) {
+      _onFiredAlertKeysChanged?.call(_firedAlertKeys);
+    }
     return triggeredAlerts;
+  }
+
+  /// Forgets thresholds that spending is below again, for example after the
+  /// budget was raised, so crossing them later alerts once more.
+  void _rearm(int percentage, {required String key80, required String key100}) {
+    if (percentage < 100) _firedAlertKeys.remove(key100);
+    if (percentage < 80) _firedAlertKeys.remove(key80);
   }
 
   Future<BudgetAlertResult?> _checkCategoryAlert({
@@ -164,6 +178,19 @@ class BudgetAlertService {
 
     final categoryName = status.category.name;
     final percentage = status.percentage;
+    _rearm(
+      percentage,
+      key80: getCategoryAlertKey(
+        yearMonth: yearMonth,
+        categoryId: categoryId,
+        threshold: BudgetAlertThreshold.warning80,
+      ),
+      key100: getCategoryAlertKey(
+        yearMonth: yearMonth,
+        categoryId: categoryId,
+        threshold: BudgetAlertThreshold.exceeded100,
+      ),
+    );
     final spentFormatted = CurrencyFormatter.format(status.spent);
     final limitFormatted = CurrencyFormatter.format(status.limit);
 
@@ -279,6 +306,17 @@ class BudgetAlertService {
     }
 
     final percentage = status.percentage;
+    _rearm(
+      percentage,
+      key80: getMonthlyAlertKey(
+        yearMonth: yearMonth,
+        threshold: BudgetAlertThreshold.warning80,
+      ),
+      key100: getMonthlyAlertKey(
+        yearMonth: yearMonth,
+        threshold: BudgetAlertThreshold.exceeded100,
+      ),
+    );
     final spentFormatted = CurrencyFormatter.format(status.totalSpent);
     final limitFormatted = CurrencyFormatter.format(status.totalLimit);
 

@@ -69,6 +69,10 @@ class NotificationLogService {
   }
 
   /// Inserts a raw notification log entry with explicit fields.
+  ///
+  /// The id is derived from the content and the time it was posted, so the same
+  /// notification is stored once no matter how often it is read.
+  /// Returns `null` if it was already stored.
   Future<NotificationLog?> logRaw({
     required String appPackage,
     String? title,
@@ -104,8 +108,13 @@ class NotificationLogService {
       }
     }
 
-    final id = IdGenerator.generate();
     final timestamp = (receivedAt ?? DateTime.now()).toUtc();
+    final id = IdGenerator.fromContent([
+      cleanPackage,
+      cleanTitle,
+      cleanBody,
+      timestamp.microsecondsSinceEpoch,
+    ]);
 
     final companion = NotificationLogsCompanion(
       id: Value(id),
@@ -117,8 +126,7 @@ class NotificationLogService {
       transactionId: const Value(null),
     );
 
-    await _dao.insertLog(companion);
-    return _dao.getLogById(id);
+    return _dao.insertLogIfNew(companion);
   }
 
   /// Fetches a specific notification log by its [id].
@@ -145,6 +153,14 @@ class NotificationLogService {
   }) {
     return _dao.markAsParsed(logId, transactionId);
   }
+
+  /// Marks a notification as handled without recording a transaction.
+  Future<int> dismissLog(String id) => _dao.dismissLog(id);
+
+  /// Erases the text of handled notifications older than [maxAge], because bank
+  /// notifications contain balances and account numbers.
+  Future<int> eraseOldText({Duration maxAge = const Duration(days: 30)}) =>
+      _dao.eraseHandledTextBefore(DateTime.now().subtract(maxAge));
 
   /// Deletes a notification log entry by [id].
   Future<int> deleteLog(String id) => _dao.deleteLog(id);

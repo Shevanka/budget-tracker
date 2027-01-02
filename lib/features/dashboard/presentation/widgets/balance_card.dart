@@ -29,13 +29,13 @@ class BalanceCard extends StatelessWidget {
 
     final statusText = isPositive
         ? (summary.netBalance == 0
-            ? 'No transactions recorded yet'
-            : 'Surplus for this month')
-        : 'Deficit (spending exceeds income)';
+            ? 'Belum ada transaksi'
+            : 'Surplus bulan ini')
+        : 'Defisit (pengeluaran melebihi pemasukan)';
 
     return Semantics(
       container: true,
-      label: 'Net Balance bulan $displayMonth: ${summary.netBalance.toIdr()}. $statusText',
+      label: 'Saldo bersih $displayMonth: ${summary.netBalance.toIdr()}. $statusText',
       child: Card(
         elevation: 0,
         margin: EdgeInsets.zero,
@@ -54,32 +54,36 @@ class BalanceCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      ExcludeSemantics(
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: colorScheme.primary.withValues(alpha: 0.12),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.account_balance_wallet,
-                            size: 18,
-                            color: colorScheme.primary,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        ExcludeSemantics(
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: colorScheme.primary.withValues(alpha: 0.12),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.account_balance_wallet,
+                              size: 18,
+                              color: colorScheme.primary,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Net Balance',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.5,
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'Saldo Bersih',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   Container(
                     padding:

@@ -41,8 +41,8 @@ void main() {
 
       expect(find.text(YearMonthUtils.formatDisplay('2026-10')), findsOneWidget);
       expect(find.byIcon(Icons.calendar_month_outlined), findsOneWidget);
-      expect(find.byTooltip('Previous month'), findsOneWidget);
-      expect(find.byTooltip('Next month'), findsOneWidget);
+      expect(find.byTooltip('Bulan sebelumnya'), findsOneWidget);
+      expect(find.byTooltip('Bulan berikutnya'), findsOneWidget);
     });
 
     testWidgets('triggers onPrevious and onNext callbacks on chevron taps',
@@ -59,10 +59,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Previous month'));
+      await tester.tap(find.byTooltip('Bulan sebelumnya'));
       expect(prevCalled, isTrue);
 
-      await tester.tap(find.byTooltip('Next month'));
+      await tester.tap(find.byTooltip('Bulan berikutnya'));
       expect(nextCalled, isTrue);
     });
 
@@ -79,7 +79,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final thisMonthChip = find.text('This Month');
+      final thisMonthChip = find.text('Bulan Ini');
       expect(thisMonthChip, findsOneWidget);
 
       await tester.tap(thisMonthChip);
@@ -96,7 +96,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('This Month'), findsNothing);
+      expect(find.text('Bulan Ini'), findsNothing);
     });
 
     testWidgets('does not render "This Month" chip when onResetCurrent is null',
@@ -109,7 +109,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('This Month'), findsNothing);
+      expect(find.text('Bulan Ini'), findsNothing);
     });
 
     testWidgets(
@@ -135,7 +135,7 @@ void main() {
       expect(find.byType(MonthPickerDialog), findsOneWidget);
 
       // Pick 'Dec'
-      await tester.tap(find.text('Dec'));
+      await tester.tap(find.text('Des'));
       await tester.pumpAndSettle();
 
       expect(find.byType(MonthPickerDialog), findsNothing);

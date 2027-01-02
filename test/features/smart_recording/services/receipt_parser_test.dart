@@ -159,6 +159,25 @@ void main() {
     });
 
     // -------------------------------------------------------------------------
+    // Item Extraction Tests
+    // -------------------------------------------------------------------------
+    test('splits minimarket rows into name, quantity and unit price', () {
+      const lines = [
+        'INDOMARET',
+        'INDOMIE GORENG 5 3.100 15.500',
+        'SUSU UHT 1L 1 18.900 18.900',
+        'TOTAL 34.400',
+      ];
+
+      final items = parser.extractItems(lines);
+
+      expect(items.map((i) => i.name), ['INDOMIE GORENG', 'SUSU UHT 1L']);
+      expect(items.map((i) => i.quantity), [5, 1]);
+      expect(items.map((i) => i.unitPrice), [3100, 18900]);
+      expect(items.map((i) => i.totalPrice), [15500, 18900]);
+    });
+
+    // -------------------------------------------------------------------------
     // Date & Timestamp Extraction Tests
     // -------------------------------------------------------------------------
     group('Date Extraction', () {
@@ -171,11 +190,11 @@ void main() {
 
         final date = parser.extractDate(lines);
         expect(date, isNotNull);
-        expect(date!.year, equals(2026));
-        expect(date.month, equals(10));
-        expect(date.day, equals(28));
-        expect(date.hour, equals(14));
-        expect(date.minute, equals(35));
+        expect(date!.toLocal().year, equals(2026));
+        expect(date.toLocal().month, equals(10));
+        expect(date.toLocal().day, equals(28));
+        expect(date.toLocal().hour, equals(14));
+        expect(date.toLocal().minute, equals(35));
       });
 
       test('extracts DD-MM-YY short year format', () {
@@ -187,9 +206,9 @@ void main() {
 
         final date = parser.extractDate(lines);
         expect(date, isNotNull);
-        expect(date!.year, equals(2026));
-        expect(date.month, equals(10));
-        expect(date.day, equals(29));
+        expect(date!.toLocal().year, equals(2026));
+        expect(date.toLocal().month, equals(10));
+        expect(date.toLocal().day, equals(29));
       });
 
       test('extracts Indonesian textual month (e.g. 30-Okt-2026)', () {
@@ -201,11 +220,11 @@ void main() {
 
         final date = parser.extractDate(lines);
         expect(date, isNotNull);
-        expect(date!.year, equals(2026));
-        expect(date.month, equals(10));
-        expect(date.day, equals(30));
-        expect(date.hour, equals(11));
-        expect(date.minute, equals(45));
+        expect(date!.toLocal().year, equals(2026));
+        expect(date.toLocal().month, equals(10));
+        expect(date.toLocal().day, equals(30));
+        expect(date.toLocal().hour, equals(11));
+        expect(date.toLocal().minute, equals(45));
       });
 
       test('extracts YYYY-MM-DD ISO date format', () {
@@ -217,9 +236,9 @@ void main() {
 
         final date = parser.extractDate(lines);
         expect(date, isNotNull);
-        expect(date!.year, equals(2026));
-        expect(date.month, equals(10));
-        expect(date.day, equals(27));
+        expect(date!.toLocal().year, equals(2026));
+        expect(date.toLocal().month, equals(10));
+        expect(date.toLocal().day, equals(27));
       });
 
       test('returns null when no valid date is present', () {
@@ -264,9 +283,9 @@ TERIMA KASIH
         expect(parsed.merchant, equals('INDOMARET POINT'));
         expect(parsed.amount, equals(34000));
         expect(parsed.formattedAmount, equals('Rp 34.000'));
-        expect(parsed.date?.day, equals(28));
-        expect(parsed.date?.month, equals(10));
-        expect(parsed.date?.year, equals(2026));
+        expect(parsed.date?.toLocal().day, equals(28));
+        expect(parsed.date?.toLocal().month, equals(10));
+        expect(parsed.date?.toLocal().year, equals(2026));
         expect(parsed.suggestedCategoryId, equals(DefaultCategories.shoppingId));
       });
 
@@ -292,8 +311,8 @@ THANK YOU FOR VISITING!
         expect(parsed.isRecognized, isTrue);
         expect(parsed.merchant, equals('KOPI KENANGAN'));
         expect(parsed.amount, equals(36300));
-        expect(parsed.date?.month, equals(10));
-        expect(parsed.date?.day, equals(30));
+        expect(parsed.date?.toLocal().month, equals(10));
+        expect(parsed.date?.toLocal().day, equals(30));
         expect(parsed.suggestedCategoryId, equals(DefaultCategories.foodId));
       });
 
@@ -319,7 +338,7 @@ PASTIKAN KENDARAAN ANDA MATI
         expect(parsed.isRecognized, isTrue);
         expect(parsed.merchant, equals('SPBU PERTAMINA 31.123.01'));
         expect(parsed.amount, equals(320000));
-        expect(parsed.date?.day, equals(27));
+        expect(parsed.date?.toLocal().day, equals(27));
         expect(parsed.suggestedCategoryId, equals(DefaultCategories.transportId));
       });
 

@@ -166,24 +166,24 @@ void main() {
     test('CategorySuggestion equality and toString', () {
       const s1 = CategorySuggestion(
         categoryId: DefaultCategories.foodId,
-        categoryName: 'Food',
+        categoryName: 'Makanan',
         matchedKeyword: 'kopi',
       );
       const s2 = CategorySuggestion(
         categoryId: DefaultCategories.foodId,
-        categoryName: 'Food',
+        categoryName: 'Makanan',
         matchedKeyword: 'kopi',
       );
       const s3 = CategorySuggestion(
         categoryId: DefaultCategories.foodId,
-        categoryName: 'Food',
+        categoryName: 'Makanan',
         matchedKeyword: 'resto',
       );
 
       expect(s1, equals(s2));
       expect(s1.hashCode, equals(s2.hashCode));
       expect(s1, isNot(equals(s3)));
-      expect(s1.toString(), contains('Food'));
+      expect(s1.toString(), contains('Makanan'));
       expect(s1.toString(), contains('kopi'));
     });
   });

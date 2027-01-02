@@ -132,7 +132,7 @@ class CategoryBudgetProgressTile extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    'No Limit',
+                    'Tanpa Batas',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -157,8 +157,8 @@ class CategoryBudgetProgressTile extends StatelessWidget {
                 children: [
                   Text(
                     status.isExceeded
-                        ? 'Exceeded by ${(-status.remaining).toIdr()}'
-                        : 'Remaining: ${status.remaining.toIdr()}',
+                        ? 'Lebih ${(-status.remaining).toIdr()}'
+                        : 'Sisa: ${status.remaining.toIdr()}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: status.isExceeded
                           ? statusColor
@@ -169,7 +169,7 @@ class CategoryBudgetProgressTile extends StatelessWidget {
                   ),
                   if (status.isNearLimit)
                     Text(
-                      'Near limit',
+                      'Mendekati batas',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: statusColor,
                         fontWeight: FontWeight.bold,

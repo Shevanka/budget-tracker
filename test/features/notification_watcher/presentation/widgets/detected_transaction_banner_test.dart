@@ -90,7 +90,7 @@ void main() {
 
       expect(find.text('Transaksi Baru Terdeteksi'), findsOneWidget);
       expect(find.textContaining('Rp 45.000 di INDOMARET (BCA)'), findsOneWidget);
-      expect(find.text('Review'), findsOneWidget);
+      expect(find.text('Tinjau'), findsOneWidget);
     });
 
     testWidgets('renders multiple detected transactions summary count', (tester) async {
@@ -101,7 +101,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('2 Transaksi Baru Terdeteksi'), findsOneWidget);
-      expect(find.textContaining('Ketuk untuk meninjau dan mengonfirmasi'), findsOneWidget);
+      expect(find.textContaining('Ketuk untuk memeriksa'), findsOneWidget);
     });
 
     testWidgets('tapping Review button navigates to Smart Recording Review Screen', (tester) async {
@@ -110,7 +110,7 @@ void main() {
       await tester.pumpWidget(buildTestWidget(drafts: [draft]));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Review'));
+      await tester.tap(find.text('Tinjau'));
       await tester.pumpAndSettle();
 
       expect(find.text('Review Screen Page'), findsOneWidget);

@@ -85,7 +85,7 @@ class ParsedReceipt {
         categoryIdOverride ?? suggestedCategoryId ?? DefaultCategories.otherId,
       ),
       date: Value((dateOverride ?? date ?? now).toUtc()),
-      note: Value(noteOverride ?? merchant ?? 'Receipt Scan'),
+      note: Value(noteOverride ?? merchant ?? 'Pindai Struk'),
       source: const Value('receipt'),
       createdAt: Value(now),
       updatedAt: const Value(null),

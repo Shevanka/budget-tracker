@@ -100,7 +100,7 @@ class _AddEditCategorySheetState extends ConsumerState<AddEditCategorySheet> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to save category: $e'),
+            content: Text('Gagal menyimpan kategori: $e'),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -144,14 +144,14 @@ class _AddEditCategorySheetState extends ConsumerState<AddEditCategorySheet> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      isEditing ? 'Edit Category' : 'Add Category',
+                      isEditing ? 'Ubah Kategori' : 'Tambah Kategori',
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close),
-                      tooltip: 'Close',
+                      tooltip: 'Tutup',
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -200,7 +200,7 @@ class _AddEditCategorySheetState extends ConsumerState<AddEditCategorySheet> {
                               builder: (context, value, _) {
                                 final text = value.text.trim();
                                 return Text(
-                                  text.isEmpty ? 'Category Name' : text,
+                                  text.isEmpty ? 'Nama Kategori' : text,
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.bold,
                                     color: text.isEmpty
@@ -226,8 +226,8 @@ class _AddEditCategorySheetState extends ConsumerState<AddEditCategorySheet> {
                               ),
                               child: Text(
                                 _selectedType == TransactionType.income
-                                    ? 'Income Category'
-                                    : 'Expense Category',
+                                    ? 'Kategori Pemasukan'
+                                    : 'Kategori Pengeluaran',
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   fontWeight: FontWeight.w600,
                                   color: _selectedType == TransactionType.income
@@ -249,12 +249,12 @@ class _AddEditCategorySheetState extends ConsumerState<AddEditCategorySheet> {
                   segments: const [
                     ButtonSegment<TransactionType>(
                       value: TransactionType.expense,
-                      label: Text('Expense'),
+                      label: Text('Pengeluaran'),
                       icon: Icon(Icons.arrow_downward, color: AppColors.expense),
                     ),
                     ButtonSegment<TransactionType>(
                       value: TransactionType.income,
-                      label: Text('Income'),
+                      label: Text('Pemasukan'),
                       icon: Icon(Icons.arrow_upward, color: AppColors.income),
                     ),
                   ],
@@ -272,8 +272,8 @@ class _AddEditCategorySheetState extends ConsumerState<AddEditCategorySheet> {
                   controller: _nameController,
                   textCapitalization: TextCapitalization.words,
                   decoration: const InputDecoration(
-                    labelText: 'Category Name',
-                    hintText: 'e.g. Groceries, Streaming, Freelance',
+                    labelText: 'Nama Kategori',
+                    hintText: 'mis. Belanja Dapur, Langganan, Lepas',
                     prefixIcon: Icon(Icons.label_outline),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -281,10 +281,10 @@ class _AddEditCategorySheetState extends ConsumerState<AddEditCategorySheet> {
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Please enter a category name';
+                      return 'Isi nama kategori';
                     }
                     if (value.trim().length > 40) {
-                      return 'Category name must be 40 characters or less';
+                      return 'Nama kategori maksimal 40 karakter';
                     }
                     return null;
                   },
@@ -325,7 +325,7 @@ class _AddEditCategorySheetState extends ConsumerState<AddEditCategorySheet> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text('Cancel'),
+                        child: const Text('Batal'),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -347,7 +347,7 @@ class _AddEditCategorySheetState extends ConsumerState<AddEditCategorySheet> {
                                   color: Colors.white,
                                 ),
                               )
-                            : Text(isEditing ? 'Save Changes' : 'Create Category'),
+                            : Text(isEditing ? 'Simpan Perubahan' : 'Buat Kategori'),
                       ),
                     ),
                   ],

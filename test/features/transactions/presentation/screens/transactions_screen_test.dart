@@ -28,7 +28,7 @@ void main() {
 
   final testIncomeCategory = Category(
     id: 'cat-salary',
-    name: 'Salary',
+    name: 'Gaji',
     icon: 'attach_money',
     color: 0xFF2E7D32,
     type: TransactionType.income,
@@ -87,9 +87,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(TransactionsEmptyState), findsOneWidget);
-      expect(find.text('No transactions yet'), findsOneWidget);
+      expect(find.text('Belum ada transaksi'), findsOneWidget);
       expect(
-        find.text('Tap + to record your first income or expense.'),
+        find.text('Ketuk + untuk mencatat pemasukan atau pengeluaran pertama.'),
         findsOneWidget,
       );
       expect(find.byType(FloatingActionButton), findsOneWidget);
@@ -106,7 +106,7 @@ void main() {
       // Find the "Add Transaction" button inside TransactionsEmptyState
       final emptyStateButton = find.descendant(
         of: find.byType(TransactionsEmptyState),
-        matching: find.text('Add Transaction'),
+        matching: find.text('Tambah Transaksi'),
       );
       expect(emptyStateButton, findsOneWidget);
 
@@ -152,7 +152,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Failed to load transactions'), findsOneWidget);
+      expect(find.text('Gagal memuat transaksi'), findsOneWidget);
       expect(find.text('Database failure'), findsOneWidget);
       expect(find.byIcon(Icons.error_outline), findsOneWidget);
     });
@@ -226,8 +226,8 @@ void main() {
 
       // Headers
       expect(find.byType(DailyGroupHeader), findsNWidgets(2));
-      expect(find.text('Today'), findsOneWidget);
-      expect(find.text('Yesterday'), findsOneWidget);
+      expect(find.text('Hari Ini'), findsOneWidget);
+      expect(find.text('Kemarin'), findsOneWidget);
 
       // Daily totals formatted in headers
       expect(find.text('-Rp 50.000'), findsWidgets);
@@ -258,7 +258,7 @@ void main() {
               amount: 10000,
               type: TransactionType.expense,
               categoryId: 'cat-nonexistent',
-              source: 'Cash',
+              source: 'Tunai',
               date: DateTime(now.year, now.month, now.day, 10, 0).toUtc(),
               createdAt: DateTime(now.year, now.month, now.day, 10, 0).toUtc(),
               note: null,
@@ -278,7 +278,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // When note is null and category is null, displays 'Uncategorized'
-      expect(find.text('Uncategorized'), findsOneWidget);
+      expect(find.text('Tanpa Kategori'), findsOneWidget);
       expect(find.text('-Rp 10.000'), findsWidgets);
     });
   });

@@ -8,7 +8,7 @@ void main() {
   group('DailyTransactionGroup', () {
     final foodCategory = Category(
       id: 'cat-food',
-      name: 'Food',
+      name: 'Makanan',
       icon: 'restaurant',
       color: 0xFF43A047,
       type: TransactionType.expense,
@@ -20,7 +20,7 @@ void main() {
 
     final salaryCategory = Category(
       id: 'cat-salary',
-      name: 'Salary',
+      name: 'Gaji',
       icon: 'attach_money',
       color: 0xFF2E7D32,
       type: TransactionType.income,
@@ -56,7 +56,7 @@ void main() {
           amount: 25000,
           type: TransactionType.expense,
           categoryId: 'cat-food',
-          source: 'Cash',
+          source: 'Tunai',
           date: DateTime(2026, 10, 15, 14, 0).toUtc(),
           createdAt: DateTime(2026, 10, 15, 14, 0).toUtc(),
           note: 'Snack',
@@ -106,7 +106,7 @@ void main() {
         totalExpense: 10000,
         totalIncome: 0,
       );
-      expect(todayGroup.getDateHeaderLabel(referenceNow: now), 'Today');
+      expect(todayGroup.getDateHeaderLabel(referenceNow: now), 'Hari Ini');
 
       final yesterdayGroup = DailyTransactionGroup(
         date: DateTime(2026, 10, 14),
@@ -114,7 +114,7 @@ void main() {
         totalExpense: 20000,
         totalIncome: 0,
       );
-      expect(yesterdayGroup.getDateHeaderLabel(referenceNow: now), 'Yesterday');
+      expect(yesterdayGroup.getDateHeaderLabel(referenceNow: now), 'Kemarin');
 
       final pastGroup = DailyTransactionGroup(
         date: DateTime(2026, 10, 10),
@@ -122,7 +122,7 @@ void main() {
         totalExpense: 30000,
         totalIncome: 0,
       );
-      expect(pastGroup.getDateHeaderLabel(referenceNow: now), contains('10 Oct 2026'));
+      expect(pastGroup.getDateHeaderLabel(referenceNow: now), contains('10 Okt 2026'));
     });
   });
 }

@@ -125,7 +125,7 @@ void main() {
       final semanticsFinder = find.byWidgetPredicate(
         (widget) =>
             widget is Semantics &&
-            widget.properties.label == 'Budget progress: 85%, warning' &&
+            widget.properties.label == 'Progres anggaran: 85%, mendekati batas' &&
             widget.properties.value == '85%',
       );
       expect(semanticsFinder, findsOneWidget);
