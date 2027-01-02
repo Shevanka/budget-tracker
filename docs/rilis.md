@@ -33,7 +33,7 @@ flutter build apk --release        # untuk dibagikan langsung
 flutter build appbundle --release  # untuk Google Play
 ```
 
-Hasilnya ada di `build/app/outputs/`. Jalankan [uji di HP](uji-coba.md#uji-di-hp) dengan hasil build ini sebelum dibagikan.
+Hasilnya ada di `build/app/outputs/`. APK gabungan berukuran sekitar 99 MB karena berisi tiga jenis prosesor. Untuk dibagikan langsung, `flutter build apk --release --split-per-abi` menghasilkan berkas terpisah yang lebih kecil; kebanyakan HP sekarang memakai yang `arm64-v8a`. Jalankan [uji di HP](uji-coba.md#uji-di-hp) dengan hasil build ini sebelum dibagikan.
 
 ## 4. Google Play
 
